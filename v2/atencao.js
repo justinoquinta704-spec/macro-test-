@@ -1,5 +1,6 @@
 /* atencao.js: attention check (is the student looking at the screen?)
-   Runs on the student's phone. No video or photo leaves the phone: only "looking / not looking" is sent. */
+   Runs on the student's phone while the student is in the classroom.
+   No video or photo leaves the phone: only "looking / not looking" is sent. */
 (function () {
   const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
   const MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
@@ -14,6 +15,8 @@
     '#attBox.hide{display:none}' +
     '.eye{display:inline-flex;align-items:center;gap:3px;color:#94a3b8;font-size:12px;font-weight:700}' +
     '.eye.g{color:#22c55e}.eye svg{width:22px;height:22px}' +
+    '#attTag{position:fixed;left:10px;top:54px;z-index:30;background:rgba(15,23,42,.85);color:#fff;border-radius:999px;padding:5px 10px;font-size:12px;font-family:system-ui,sans-serif;display:none}' +
+    '#attTag i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ef4444;margin-right:6px}' +
     '#attConsent{position:fixed;inset:0;background:#071d3df2;z-index:70;display:none;align-items:center;justify-content:center;padding:16px;font-family:system-ui,sans-serif}' +
     '#attConsent .b{background:#fff;color:#1a2238;border-radius:16px;padding:18px;max-width:420px}' +
     '#attConsent h2{margin:0 0 8px;color:#0b2a5b;font-size:20px}#attConsent ul{padding-left:18px;margin:8px 0}' +
@@ -111,7 +114,7 @@
   function askConsent() {
     if (!el('attConsent')) {
       const d = document.createElement('div'); d.id = 'attConsent';
-      d.innerHTML = '<div class="b"><h2>Attention check</h2><p>During calls, your phone camera checks whether you are looking at the screen.</p>' +
+      d.innerHTML = '<div class="b"><h2>Attention check</h2><p>While you are in the classroom, your phone camera checks whether you are looking at the screen.</p>' +
         '<ul><li>No video or photo is recorded, saved or sent.</li><li>Your teacher only sees if you are looking at the screen or not.</li><li>You can turn it off at any time in the menu.</li></ul>' +
         '<button id="attYes" style="background:#143d78;color:#fff">Allow</button><button id="attNo" style="background:#e8f0fe;color:#0b2a5b">No thanks</button></div>';
       document.body.appendChild(d);
@@ -132,28 +135,25 @@
     };
   }
   function tag() {
-    const cb = el('callbar');
-    if (!cb) return;
     let t = el('attTag');
-    if (!t) { t = document.createElement('span'); t.id = 'attTag'; t.style.cssText = 'font-size:12px;opacity:.8'; t.textContent = 'Attention check on'; cb.insertBefore(t, cb.firstChild.nextSibling); }
-    t.style.display = A.on ? '' : 'none';
+    if (!t) { t = document.createElement('div'); t.id = 'attTag'; t.innerHTML = '<i></i>Camera check on'; document.body.appendChild(t); }
+    t.style.display = A.on ? 'block' : 'none';
   }
 
   function studentLoop() {
-    if (typeof pc === 'undefined') return;
     drawerSection(); tag();
     if (el('attTxt')) {
       const c = consent();
-      el('attTxt').textContent = A.on ? 'On: your camera checks, on your phone only, whether you are looking at the screen.' : (c === 'yes' ? 'Ready: it starts automatically during calls.' : 'Off.');
+      el('attTxt').textContent = A.on ? 'On: your camera checks, on your phone only, whether you are looking at the screen.' : (c === 'yes' ? 'Ready: it starts when you enter the classroom.' : 'Off.');
       el('attBtn').textContent = (A.on || c === 'yes') ? 'Turn off' : 'Turn on';
     }
-    const inCall = !!pc;
-    if (inCall && !A.on && !A.starting && Date.now() - A.failedAt > 30000) {
+    const inRoom = (typeof roomId !== 'undefined') && !!roomId;
+    if (inRoom && !A.on && !A.starting && Date.now() - A.failedAt > 30000) {
       const c = consent();
       if (c === 'yes') start();
       else if (c !== 'no' && !A.asked) askConsent();
     }
-    if (!inCall && (A.on || A.starting)) stop();
+    if (!inRoom && (A.on || A.starting)) stop();
   }
 
   /* ============ TEACHER SIDE ============ */
@@ -179,7 +179,6 @@
       '<span class="eye' + (r.on ? ' g' : '') + '" title="' + esc2(r.name) + ': ' + (r.on ? 'looking at the screen' : (r.fresh ? 'not looking' : 'camera off')) + '">' +
       EYE + (uids.length > 1 ? '<b>' + esc2((r.name || '?')[0].toUpperCase()) + '</b>' : '') + '</span>').join('');
     box.classList.toggle('hide', !rows.some(r => r.fresh || r.offRecent));
-    /* place it right next to the topic */
     const t = el('topic'), sr = stage.getBoundingClientRect();
     if (t && !t.classList.contains('hide')) { const r = t.getBoundingClientRect(); box.style.left = (r.right - sr.left + 6) + 'px'; box.style.transform = 'none'; }
     else { box.style.left = '50%'; box.style.transform = 'translateX(-50%)'; }

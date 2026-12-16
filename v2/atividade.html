@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Activity</title>
+<style>
+body{margin:0;font-family:Roboto,system-ui,sans-serif;background:#eef2f8;color:#1a2238}
+header{background:#071d3d;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:18px;margin:0}header a{color:#fff;border:1px solid #fff6;border-radius:8px;padding:6px 12px;text-decoration:none;font-size:14px}
+main{max-width:900px;margin:0 auto;padding:12px}
+.card{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px}
+h2{font-size:17px;color:#0b2a5b;margin:0 0 10px}
+button{background:#e8f0fe;color:#0b2a5b;border:0;border-radius:10px;padding:9px 14px;font-size:15px}
+input{padding:9px;border:1px solid #cfd8ea;border-radius:10px;font-size:15px}
+.w{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #e3e9f4;white-space:nowrap}th{color:#5b6785}
+.note{color:#5b6785;font-size:14px}.ok{color:#12805c}.no{color:#b42318}
+</style>
+</head>
+<body>
+<header><h1>Student activity</h1><a href="home.html">Home</a></header>
+<main>
+  <p id="msg" class="note">Loading…</p>
+  <div class="card"><button id="prev">‹</button> <input type="date" id="day"> <button id="next">›</button> <button id="today">Today</button></div>
+  <div class="card"><h2>Summary of the day</h2><div class="w" id="sum"></div></div>
+  <div class="card"><h2>Classes read</h2><div class="w" id="reads"></div></div>
+  <div class="card"><h2>Visits to the app</h2><div class="w" id="sess"></div></div>
+  <p class="note">Time counts only while the screen is on and the student touches or scrolls. Times are approximate.</p>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyDuRlsZ_W0go3KwcA74cMN0VthnYxmHEYs",
+  authDomain: "school-of-communicators.firebaseapp.com",
+  projectId: "school-of-communicators",
+  storageBucket: "school-of-communicators.firebasestorage.app",
+  messagingSenderId: "601098815550",
+  appId: "1:601098815550:web:b8c0f6a59a9835e6e4a96f"
+});
+const auth = firebase.auth(), db = firebase.firestore();
+const $ = id => document.getElementById(id), pad = n => String(n).padStart(2, '0');
+const dstr = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const hm = ms => new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+const dur = s => s >= 3600 ? Math.floor(s / 3600) + 'h ' + pad(Math.floor(s % 3600 / 60)) + 'm' : (s >= 60 ? Math.floor(s / 60) + 'm' : s + 's');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const table = (h, rows) => rows.length ? '<table><tr>' + h.map(x => '<th>' + x + '</th>').join('') + '</tr>' + rows.map(r => '<tr>' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</table>' : '<p class="note">Nothing yet.</p>';
+let recs = [], members = [], names = new Map();
+
+function render() {
+  const d = $('day').value, dayRecs = recs.filter(r => r.day === d);
+  const sess = dayRecs.filter(r => r.kind === 'session').sort((a, b) => a.start - b.start);
+  const reads = dayRecs.filter(r => r.kind === 'read' && r.secs > 0).sort((a, b) => a.start - b.start);
+  const nm = u => esc(names.get(u) || u);
+  const rows = members.slice().sort((a, b) => a.name.localeCompare(b.name)).map(m => {
+    const s = sess.filter(x => x.uid === m.uid), r = reads.filter(x => x.uid === m.uid);
+    const app = s.reduce((a, x) => a + (x.secs || 0), 0), rs = r.reduce((a, x) => a + x.secs, 0);
+    return [esc(m.name), s.length ? '<b class="ok">' + hm(Math.min(...s.map(x => x.start))) + '</b>' : '<span class="no">did not enter</span>',
+      s.length || '–', app ? dur(app) : '–', r.length || '–', rs ? dur(rs) : '–'];
+  });
+  $('sum').innerHTML = table(['Student', 'Entered', 'Visits', 'Time in app', 'Classes read', 'Reading time'], rows);
+  $('reads').innerHTML = table(['Student', 'Class', 'From', 'To', 'Time'], reads.map(r => [nm(r.uid), esc(r.title), hm(r.start), hm(r.last), dur(r.secs)]));
+  $('sess').innerHTML = table(['Student', 'From', 'To', 'Active time'], sess.map(s => [nm(s.uid), hm(s.start), hm(s.last), dur(s.secs || 0)]));
+}
+async function load() {
+  try {
+    const since = new Date(); since.setDate(since.getDate() - 30); since.setHours(0, 0, 0, 0);
+    const [a, m] = await Promise.all([db.collection('atividade').where('start', '>=', since.getTime()).get(), db.collection('members').get()]);
+    recs = a.docs.map(x => x.data());
+    members = m.docs.map(x => ({ uid: x.id, ...x.data() }));
+    names = new Map(members.map(x => [x.uid, x.name]));
+    $('msg').style.display = 'none';
+    render();
+  } catch (e) { $('msg').textContent = 'Could not load: ' + (e.code || e.message) + '. Check that the Firestore rule was published.'; }
+}
+function shift(n) { const d = new Date($('day').value + 'T12:00:00'); d.setDate(d.getDate() + n); $('day').value = dstr(d); render(); }
+$('prev').onclick = () => shift(-1); $('next').onclick = () => shift(1);
+$('today').onclick = () => { $('day').value = dstr(new Date()); render(); };
+$('day').onchange = render;
+$('day').value = dstr(new Date());
+auth.onAuthStateChanged(u => {
+  if (!u || (u.email || '').toLowerCase() !== 'justinoquinta704@gmail.com') { location.href = 'home.html'; return; }
+  load();
+});
+</script>
+</body>
+</html>

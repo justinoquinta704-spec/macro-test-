@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Home · Macro Test Platform</title>
+  <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#071d3d">
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
+</script>
 <style>
 :root{--navy:#0b2a5b;--blue:#143d78;--soft:#e8f0fe;--bg:#eef2f8;--ink:#1a2238;--mut:#5b6785}
 *{box-sizing:border-box}

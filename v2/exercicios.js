@@ -93,6 +93,13 @@
 
     const send = el('button', 'Check my answers', css + 'background:#143d78;color:#fff;text-align:center');
     area.appendChild(send);
+        const lesson = [document.getElementById('pages'), document.getElementById('pdf')];
+    const hideLesson = h => lesson.forEach(x => x.style.display = h ? 'none' : '');
+    hideLesson(true);
+    window.scrollTo(0, 0);
+    send.addEventListener('click', () => {
+      if (questions.every((q, i) => chosen[i] !== undefined)) hideLesson(false);
+    });
     send.onclick = async () => {
       if (questions.some((q, i) => chosen[i] === undefined)) {
         alert('Please answer all the questions.');

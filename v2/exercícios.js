@@ -1,5 +1,5 @@
 (function () {
-  const SITE_KEY = 'COLA_A_CHAVE_AQUI';
+  const SITE_KEY = '6Lew5U0uAAAAAD7jKBPlV7uOQT30MaQv33aq9J8c';
   const MODEL = 'gemini-3.5-flash-lite';
   const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
   let ai = null;

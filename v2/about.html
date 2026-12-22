@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About | School of Communicators</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>SCHOOL OF COMMUNICATORS</h1>
+  <p>Learn. Speak. Communicate.</p>
+  <a href="home.html" style="color:#fff">← Home</a>
+</header>
+
+<div class="container">
+  <section class="card">
+    <button onclick="trocar()">English / Português</button>
+
+    <div id="en">
+      <h2>About us</h2>
+      <p>School of Communicators is an English school focused on clear communication. We help people express themselves with clarity and achieve results through English.</p>
+      <p>We teach professionals, leaders and people who make an impact in the world.</p>
+    </div>
+
+    <div id="pt" lang="pt" hidden>
+      <h2>Sobre nós</h2>
+      <p>A School of Communicators é uma escola de inglês focada na comunicação clara. Ajudamos as pessoas a expressarem-se com clareza e a alcançarem resultados através do inglês.</p>
+      <p>Ensinamos profissionais, líderes e pessoas que criam impacto no mundo.</p>
+    </div>
+  </section>
+</div>
+
+<footer style="text-align:center;padding:20px;font-size:13px;color:#5f6b7a">
+  © 2026 School of Communicators. All rights reserved.
+</footer>
+
+<script>
+function trocar() {
+  const en = document.getElementById('en');
+  const pt = document.getElementById('pt');
+  en.hidden = !en.hidden;
+  pt.hidden = !pt.hidden;
+}
+</script>
+</body>
+</html>

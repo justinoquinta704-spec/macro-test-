@@ -63,6 +63,7 @@ const btn = href => `<a href="${href}" style="display:inline-block;margin-top:8p
     if (session.role === "admin") { location.href = "home.html"; return; }
     document.getElementById("who").textContent = session.username;
     document.getElementById("lvl").textContent = (LEVELS[session.level] || "") + " level";
+        renderPerformance(session.uid);
     document.getElementById("outBtn").onclick = async () => {
       await S.store.logout();
       location.href = "index.html";

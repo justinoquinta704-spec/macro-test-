@@ -320,5 +320,12 @@ applyLang();
 </script>
   <script src="ring.js"></script>
   <script src="track.js"></script>
+<script>
+auth.onAuthStateChanged(u => {
+  if (!u || (u.email || '').toLowerCase() !== TEACHER_EMAIL || $('resBtn')) return;
+  document.querySelector('.btns').insertAdjacentHTML('beforeend',
+    '<a class="btn" id="resBtn" href="resultados.html">Exercise results</a>');
+});
+</script>
 </body>
 </html>

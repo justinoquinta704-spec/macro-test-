@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exercise results</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>EXERCISE RESULTS</h1><p>Teacher view</p></header>
+<div class="container">
+  <div class="card"><button class="secondary" onclick="location.href='home.html'">Home</button></div>
+  <div id="list"><p class="muted">Loading…</p></div>
+</div>
+
+<script src="core.js"></script>
+<script src="audio.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+<script src="student2.js"></script>
+<script src="admin.js"></script>
+<script src="review.js"></script>
+<script src="results.js"></script>
+<script src="features.js"></script>
+<script src="finance.js"></script>
+<script src="desempenho.js"></script>
+<script>
+(async function () {
+  const box = document.getElementById('list');
+  try {
+    S.store = await createFirebaseStore(FIREBASE_CONFIG);
+    const session = await S.store.init();
+    if (!session) { location.href = 'index.html'; return; }
+    if (session.role !== 'admin') { location.href = 'home.html'; return; }
+    const { F, db } = await fb();
+    const q = await F.getDocs(F.collection(db, 'resultadosExercicios'));
+    const students = {};
+    q.docs.forEach(d => { const r = d.data(); (students[r.uid] = students[r.uid] || []).push(r); });
+    box.innerHTML = Object.values(students).map(list => {
+      list.sort((a, b) => b.createdAt - a.createdAt);
+      const chart = performanceChart([], list.map(r => ({ when: r.createdAt, pct: r.score })));
+      return `<div class="card"><h3>${esc(list[0].name)}</h3>${chart}` +
+        list.map(r => `<p>${esc(new Date(r.createdAt).toLocaleDateString('en-GB'))} · ${esc(r.title)} · <b>${esc(r.score)}%</b></p>`).join('') +
+        '</div>';
+    }).join('') || "<p class='muted'>No results yet.</p>";
+  } catch (e) {
+    box.textContent = 'Could not load: ' + (e.code || e.message);
+  }
+})();
+</script>
+</body>
+</html>

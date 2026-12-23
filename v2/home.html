@@ -1124,6 +1124,63 @@ auth.onAuthStateChanged(u => {
 <footer style="text-align:center;padding:20px;font-size:13px;color:#5f6b7a">
   © 2026 School of Communicators. All rights reserved.
 </footer>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
+<script>
+(() => {
+  const VAPID = 'BAdzXbQdrGCxpMsrkNMZmA0xvg-6o5y_kwn9R_itcc39nz8B2uyUedrJjEtYr0xRqZocpV9HiMu5TEd8evCFdro';
+  const M = {
+    en: { h:'Turn on notifications', p:'So you know when your teacher is calling.', b:'Turn on',
+          blocked:'Notifications are blocked. Allow them in your browser settings, then open this page again.',
+          no:'On iPhone: tap Share, then "Add to Home Screen", and open the app from the new icon.' },
+    pt: { h:'Ativar notificações', p:'Para saberes quando o professor está a ligar.', b:'Ativar',
+          blocked:'As notificações estão bloqueadas. Permite-as nas definições do navegador e volta a abrir esta página.',
+          no:'No iPhone: toca em Partilhar, depois "Adicionar ao ecrã principal", e abre a app pelo novo ícone.' }
+  };
+  const supported = 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window;
+  const card = document.createElement('div');
+  card.className = 'card hide';
+  card.innerHTML = '<h2></h2><p class="note"></p><button class="p"></button>';
+  document.querySelector('main').prepend(card);
+  const [h, p, b] = card.children;
 
+  function draw() {
+    const x = M[lang];
+    h.textContent = x.h;
+    p.textContent = !supported ? x.no : Notification.permission === 'denied' ? x.blocked : x.p;
+    b.textContent = x.b;
+    b.classList.toggle('hide', !supported || Notification.permission === 'denied');
+  }
+
+  async function save(uid) {
+    const reg = await navigator.serviceWorker.register('firebase-messaging-sw.js', { scope: './push/' });
+    const sw = reg.installing || reg.waiting;
+    if (!reg.active && sw) await new Promise(ok => sw.addEventListener('statechange', () => {
+      if (sw.state === 'activated') ok();
+    }));
+    const token = await firebase.messaging().getToken({ vapidKey: VAPID, serviceWorkerRegistration: reg });
+    await db.collection('alunos').doc(uid).set({ fcm: token }, { merge: true });
+    card.classList.add('hide');
+  }
+
+  b.onclick = async () => {
+    b.disabled = true;
+    try {
+      if (await Notification.requestPermission() === 'granted') await save(auth.currentUser.uid);
+    } catch (e) { showErr('Notifications: ' + (e.code || e.message)); }
+    b.disabled = false;
+    draw();
+  };
+  $('lang').addEventListener('click', draw);
+
+  auth.onAuthStateChanged(u => {
+    if (!u || (u.email || '').toLowerCase() === TEACHER_EMAIL) return;
+    draw();
+    card.classList.remove('hide');
+    if (supported && Notification.permission === 'granted') {
+      save(u.uid).catch(e => showErr('Notifications: ' + (e.code || e.message)));
+    }
+  });
+})();
+</script>
 </body>
 </html>

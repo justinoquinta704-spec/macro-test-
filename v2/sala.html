@@ -1149,23 +1149,16 @@ function beep() {
 }
 const ringOn = () => { ringOff(); beep(); ringTimer = setInterval(beep, 1600); };
 const ringOff = () => { clearInterval(ringTimer); ringTimer = null; };
-
 async function iceServers() {
-  const base = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
-  const pub = [
-    { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
-    { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
-    { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' },
-    { urls: 'turns:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }
-  ];
-  let own = [];
-  if (METERED_APP && METERED_KEY) {
-    try {
-      const r = await fetch('https://' + METERED_APP + '.metered.live/api/v1/turn/credentials?apiKey=' + METERED_KEY);
-      if (r.ok) own = await r.json();
-    } catch (e) { /* ignore */ }
-  }
-  return [...base, ...(own.length ? own : pub)];
+  try {
+    const token = await user.getIdToken();
+    const r = await fetch('https://chamadas.justinoquinta704.workers.dev', {
+      headers: { Authorization: 'Bearer ' + token }
+    });
+    if (r.ok) return (await r.json()).iceServers;
+  } catch (e) { /* usa só o STUN */ }
+  toast('Call relay unavailable.');
+  return [{ urls: 'stun:stun.l.google.com:19302' }];
 }
 
 function listenCalls() {

@@ -111,9 +111,75 @@
     }
   };
 
-  function recorder(answers, i, state) {
+    function recorder(answers, i, state) {
     const wrap = el('div');
     const btn = el('button', '🎤 Start recording', css + 'background:#fff;color:#0b2a5b;text-align:center');
+    const player = el('audio', '', 'display:none;width:100%');
+    player.controls = true;
+    const del = el('button', '🗑 Delete audio', css + 'background:#fee2e2;color:#991b1b;text-align:center');
+    del.style.display = 'none';
+    wrap.append(btn, player, del);
+    let rec = null;
+
+    function clearAudio() {
+      delete answers[i];
+      player.pause();
+      player.removeAttribute('src');
+      player.load();
+      player.style.display = 'none';
+      del.style.display = 'none';
+      btn.textContent = '🎤 Start recording';
+    }
+    del.onclick = clearAudio;
+
+    btn.onclick = async () => {
+      if (rec && rec.state === 'recording') {
+        rec.stop();
+        return;
+      }
+      if (state.recording) {
+        alert('Stop the other recording first.');
+        return;
+      }
+      state.recording = true;
+      clearAudio();
+      let stream = null;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const chunks = [];
+        rec = new MediaRecorder(stream, { audioBitsPerSecond: 24000 });
+        rec.ondataavailable = e => chunks.push(e.data);
+        const timer = setTimeout(() => { if (rec.state === 'recording') rec.stop(); }, MAX_SECONDS * 1000);
+        rec.onstop = () => {
+          clearTimeout(timer);
+          stream.getTracks().forEach(t => t.stop());
+          const blob = new Blob(chunks, { type: rec.mimeType.split(';')[0] });
+          const reader = new FileReader();
+          reader.onload = () => {
+            state.recording = false;
+            if (reader.result.length > 300000) {
+              btn.textContent = '🎤 Start recording';
+              alert('The recording is too long. Please record a shorter answer.');
+              return;
+            }
+            answers[i] = reader.result;
+            player.src = reader.result;
+            player.style.display = 'block';
+            del.style.display = 'block';
+            btn.textContent = '🎤 Record again';
+          };
+          reader.readAsDataURL(blob);
+        };
+        rec.start();
+        btn.textContent = '⏹ Stop (max ' + MAX_SECONDS + 's)';
+      } catch (e) {
+        if (stream) stream.getTracks().forEach(t => t.stop());
+        state.recording = false;
+        alert('Allow the microphone to do this exercise.');
+      }
+    };
+    return wrap;
+  }
     const player = el('audio', '', 'display:none;width:100%');
     player.controls = true;
     wrap.append(btn, player);

@@ -103,7 +103,7 @@
       let audios = 0;
       const questions = JSON.parse(res.response.text()).questions
         .filter(q => valid(q) && (!isAudio(q.type) || ++audios <= 3));
-      if (!questions.length) throw new Error('no exercises received, please try again.');
+      if (questions.length < 10) throw new Error('no exercises received, please try again.');
       show(questions);
     } catch (e) {
       area.textContent = 'Could not create the exercises: ' + e.message;

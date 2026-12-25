@@ -85,8 +85,8 @@
       const model = await getAIModel();
       const pages = await Promise.all(imgs.slice(0, 20).map(p => smallImage(p.img)));
       const prompt = 'You are an English teacher. Using ONLY the lesson in these pages (topic: ' + CLS.title +
-        '), write 6 exercises in simple English. Include exactly one "speak_en" and exactly one "speak_pt". ' +
-        'Choose the other 4 types to suit this lesson. ' +
+        '), write 10 exercises in simple English. Include exactly one "speak_en" and exactly one "speak_pt". ' +
+        'Choose the other 8 types to suit this lesson. ' +
         'Types: "mc" (4 options, one correct, "answer" is its index, vary the position); ' +
         '"write" (the student writes a word, sentence or short text); ' +
         '"read" (at most 1; "text" holds 1 to 3 sentences the student reads aloud); ' +

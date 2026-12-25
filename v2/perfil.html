@@ -83,7 +83,6 @@ const btn = href => `<a href="${href}" style="display:inline-block;margin-top:8p
           <div class="row" style="justify-content:space-between"><b>${esc(c.title)}</b><span class="muted">${esc(fmtDay(c.createdAt))}</span></div>
           ${c.hasDoc ? btn("aula.html?id=" + encodeURIComponent(c.id)) : "<p class='muted' style='margin:6px 0 0'>No document</p>"}
         </div>`).join("") : "<p class='muted'>No classes yet. They appear here after your teacher saves them.</p>";
-        </div>`).join("") : "<p class='muted'>No classes yet. They appear here after your teacher saves them.</p>";
     } catch (e) {
       document.getElementById("myClasses").innerHTML = "<p class='muted'>Your classes are locked. Your tuition may not be up to date.</p>";
     }

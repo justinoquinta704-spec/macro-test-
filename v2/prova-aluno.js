@@ -41,3 +41,44 @@
     if (card) card.classList.toggle('hidden', !!S.active);
   }, 500);
 })();
+// Start button, rules and microphone test
+setInterval(() => {
+  const card = document.getElementById('monthlyCard');
+  if (!card || card.querySelector('button')) return;
+  const text = card.querySelector('p');
+  if (!text || !text.textContent.startsWith('Your exam is ready')) return;
+  text.textContent = 'Your exam is ready: 2 sessions of 1 hour, on two days in a row.';
+
+  const start = document.createElement('button');
+  start.type = 'button';
+  start.textContent = 'Start';
+  card.append(start);
+
+  start.onclick = () => {
+    text.textContent = '';
+    const rules = document.createElement('ul');
+    [
+      'Your voice is recorded during the exam.',
+      'You cannot leave a session before you finish.',
+      'Your camera checks that you are looking at the screen. Photos are taken only if you look away or seem to copy.',
+      'At the third warning, the exam stops.',
+      'Session 2 is on the next day.'
+    ].forEach(rule => {
+      const li = document.createElement('li');
+      li.textContent = rule;
+      rules.append(li);
+    });
+    text.after(rules);
+    start.textContent = 'Test my microphone';
+    start.onclick = async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach(t => t.stop());
+        start.textContent = 'Microphone allowed ✅';
+        start.disabled = true;
+      } catch (e) {
+        start.textContent = 'Microphone blocked. Allow it and tap again';
+      }
+    };
+  };
+}, 700);

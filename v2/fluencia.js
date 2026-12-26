@@ -1,0 +1,90 @@
+(() => {
+  // nome, meses mínimos, largura na barra, cor
+  const L = [['A1',5,18,'#E24B4A'], ['A2',4,17,'#EF9F27'],
+             ['B1',9,33,'#378ADD'], ['B2',9,32,'#639922']];
+
+  const calc = m => {
+    let acc = 0, pct = 0;
+    const seg = L.map(([n, meses, w, c]) => {
+      const d = Math.min(Math.max(m - acc, 0), meses);
+      acc += meses;
+      pct += w * d / meses;
+      return { n, meses, w, c, d, f: d / meses };
+    });
+    return { seg, pct: Math.round(pct) };
+  };
+
+  const card = document.createElement('div');
+  card.className = 'card hide';
+  $('hello').closest('.card').after(card);
+
+  let mine = 0, teacher = false, data = {}, alunos = [];
+
+  function bar() {
+    const { seg, pct } = calc(mine);
+    const pt = lang === 'pt';
+    card.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:baseline">' +
+      '<h2>Fluency in progress</h2><b style="font-size:24px;color:#143d78">' + pct + '%</b></div>' +
+      '<div style="display:flex;gap:2px;height:16px;border-radius:8px;overflow:hidden">' +
+      seg.map(s => '<div style="width:' + s.w + '%;background:linear-gradient(90deg,' +
+        s.c + ' ' + s.f * 100 + '%,#e3e8f2 ' + s.f * 100 + '%)"></div>').join('') +
+      '</div><div style="display:flex;gap:2px;margin-top:6px;font-size:13px;text-align:center">' +
+      seg.map(s => '<div style="width:' + s.w + '%">' + s.n + (s.f === 1 ? ' ✓' : '') + '</div>').join('') +
+      '</div><div class="meta" style="justify-content:space-between;margin-top:4px">' +
+      '<span>' + (pt ? 'Início' : 'Start') + '</span><span>' + (pt ? 'Fluência' : 'Fluency') + '</span></div>' +
+      '<div class="note" style="margin-top:8px">' +
+      (pt ? 'Falta ' + (100 - pct) + '%' : (100 - pct) + '% to go') + '</div>';
+  }
+
+  const label = m => {
+    if (m >= 27) return 'B2 ✓ (100%)';
+    const s = calc(m).seg.find(x => x.d < x.meses);
+    return s.n + ' · ' + s.d + '/' + s.meses + ' (' + calc(m).pct + '%)';
+  };
+
+  function list() {
+    card.innerHTML = '<h2>Fluency: student levels</h2>';
+    alunos.forEach(a => {
+      const row = document.createElement('div');
+      row.className = 'stu';
+      const name = document.createElement('span');
+      name.textContent = a.name;
+      const sel = document.createElement('select');
+      sel.style.cssText = 'flex:1;margin:0';
+      for (let i = 0; i <= 27; i++) sel.add(new Option(label(i), i));
+      sel.value = data[a.id] || 0;
+      sel.onchange = () => db.collection('fluencia').doc(a.id)
+        .set({ meses: +sel.value, t: Date.now() }).catch(dbErr);
+      row.append(name, sel);
+      card.appendChild(row);
+    });
+  }
+
+  auth.onAuthStateChanged(u => {
+    if (!u) return;
+    teacher = (u.email || '').toLowerCase() === TEACHER_EMAIL;
+    card.classList.remove('hide');
+
+    if (!teacher) {
+      db.collection('fluencia').doc(u.uid).onSnapshot(s => {
+        mine = (s.exists && s.data().meses) || 0;
+        bar();
+      }, dbErr);
+      return;
+    }
+
+    db.collection('alunos').onSnapshot(s => {
+      alunos = s.docs.map(d => ({ id: d.id, name: d.data().name || d.data().email || '' }))
+        .sort((a, b) => a.name.localeCompare(b.name));
+      list();
+    }, dbErr);
+    db.collection('fluencia').onSnapshot(s => {
+      data = {};
+      s.forEach(d => data[d.id] = d.data().meses);
+      list();
+    }, dbErr);
+  });
+
+  $('lang').addEventListener('click', () => { if (!teacher) bar(); });
+})();

@@ -171,7 +171,7 @@
 (function () {
   const page = location.pathname.split('/').pop() || 'index.html';
   if (location.search.includes('tests=1') || /^(recibo|sala|certificado|aula)\.html$/.test(page)) return;
-  if (Date.now() >= new Date(2027, 0, 2).getTime()) return;
+    if (Date.now() >= Date.UTC(2027, 0, 6, 3)) return;
 
   const s = document.createElement('style');
   s.textContent = `

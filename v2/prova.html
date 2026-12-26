@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google" content="notranslate">
+<title>Monthly exam</title>
+<style>
+body{margin:0;font-family:Roboto,system-ui,sans-serif;background:#eef2f8;color:#1a2238}
+main{max-width:720px;margin:auto;padding:12px}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px}
+select,textarea,button{width:100%;box-sizing:border-box;padding:11px;margin:6px 0;border-radius:10px;border:1px solid #cfd8ea;font:inherit}
+textarea{min-height:90px}
+button{background:#143d78;color:#fff;border:0}
+.tag{font-size:12px;color:#5b6785}
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <a href="home.html">← Home</a>
+    <h2>Prova mensal</h2>
+    <select id="stu"></select>
+    <button id="gen">Gerar prova</button>
+    <div id="msg"></div>
+  </div>
+  <div id="list"></div>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const CONFIG = {
+  apiKey: "AIzaSyDuRlsZ_W0go3KwcA74cMN0VthnYxmHEYs",
+  authDomain: "school-of-communicators.firebaseapp.com",
+  projectId: "school-of-communicators",
+  storageBucket: "school-of-communicators.firebasestorage.app",
+  messagingSenderId: "601098815550",
+  appId: "1:601098815550:web:b8c0f6a59a9835e6e4a96f"
+};
+const SITE_KEY = '6Lew5U0uAAAAAD7jKBPlV7uOQT30MaQv33aq9J8c';
+const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
+firebase.initializeApp(CONFIG);
+const db = firebase.firestore();
+const $ = id => document.getElementById(id);
+const say = t => $('msg').textContent = t;
+
+// tarefa: [nome, sessão, minutos]
+const TASKS = {
+  experience: ['Tell an experience', 1, 10],
+  explain: ['Explain a subject', 1, 20],
+  unexpected: ['Unexpected questions', 1, 15],
+  listen: ['Listen and summarise (spoken)', 1, 15],
+  problem: ['Solve a problem (spoken)', 2, 15],
+  debate: ['Defend an opinion', 2, 15],
+  writing: ['Write a text', 2, 20],
+  grammar: ['Grammar and vocabulary in context', 2, 10]
+};
+const PLAN = { experience: 2, explain: 4, unexpected: 4, listen: 2, problem: 1, debate: 1, writing: 1, grammar: 5 };
+const SRC = { month: 'Aula do mês', previous: 'Mês anterior', cross: 'Transversal' };
+
+let exam = null, material = [], model = null;
+
+firebase.auth().onAuthStateChanged(async u => {
+  if (!u || u.email.toLowerCase() !== 'justinoquinta704@gmail.com') {
+    location.href = 'index.html';
+    return;
+  }
+  const s = await db.collection('alunos').get();
+  s.docs.map(d => [d.data().name || d.data().email || d.id, d.id])
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .forEach(([n, id]) => $('stu').add(new Option(n, id)));
+});
+
+async function getModel() {
+  if (model) return model;
+  const A = await import(SDK + 'firebase-app.js');
+  const C = await import(SDK + 'firebase-app-check.js');
+  const G = await import(SDK + 'firebase-ai.js');
+  const app = A.initializeApp(CONFIG, 'exercises');
+  C.initializeAppCheck(app, {
+    provider: new C.ReCaptchaEnterpriseProvider(SITE_KEY),
+    isTokenAutoRefreshEnabled: true
+  });
+  model = G.getGenerativeModel(G.getAI(app, { backend: new G.GoogleAIBackend() }), {
+    model: 'gemini-3.5-flash-lite',
+    generationConfig: { responseMimeType: 'application/json' }
+  });
+  return model;
+}
+
+async function lessons(uid) {
+  const col = db.collection('aulas');
+  const snaps = await Promise.all([
+    col.where('uid', '==', uid).get(),
+    col.where('uid', '==', 'all').get(),
+    col.where('uids', 'array-contains', uid).get()
+  ]);
+  const all = new Map();
+  snaps.forEach(s => s.forEach(d => all.set(d.id, d)));
+  const now = new Date();
+  const first = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+  const sorted = [...all.values()].sort((a, b) => b.data().createdAt - a.data().createdAt);
+  return {
+    month: sorted.filter(d => d.data().createdAt >= first).slice(0, 8),
+    previous: sorted.filter(d => d.data().createdAt < first).slice(0, 4)
+  };
+}
+
+async function readLessons(found) {
+  const parts = [];
+  for (const key of ['month', 'previous']) {
+    for (const d of found[key]) {
+      parts.push((key === 'month' ? 'THIS MONTH' : 'PREVIOUS MONTH') + ' lesson: ' + d.data().title);
+      const pages = await d.ref.collection('pages').limit(key === 'month' ? 3 : 2).get();
+      pages.forEach(p => {
+        const img = Object.values(p.data()).find(v => typeof v === 'string' && v.startsWith('data:image'));
+        if (img) parts.push({ inlineData: {
+          mimeType: img.slice(5, img.indexOf(';')), data: img.split(',')[1] } });
+      });
+    }
+  }
+  return parts;
+}
+
+async function ask(slots, level, avoid) {
+  const prompt = 'You write a very demanding monthly English exam at CEFR level ' + level +
+    '. Stay within that level. Fill EVERY slot below. ' +
+    'source "month": only THIS MONTH lessons. source "previous": only PREVIOUS MONTH lessons. ' +
+    'source "cross": a new situation or topic related to what was studied. ' +
+    'Questions must demand real production, with no memorised answers. ' +
+    'For task "listen", "script" is a text of 120 to 200 words to be read aloud to the student. ' +
+    'For task "grammar", use a sentence in context. "lesson" is the lesson title used. ' +
+    (avoid ? 'Do not repeat this question: ' + avoid + '. ' : '') +
+    'Slots: ' + JSON.stringify(slots) +
+    ' Return JSON: {"items":[{"n":0,"q":"","script":"","lesson":""}]}';
+  const m = await getModel();
+  const res = await m.generateContent([prompt, ...material]);
+  const items = JSON.parse(res.response.text()).items;
+  return slots.map(s => {
+    const x = items.find(i => Number(i.n) === s.n);
+    if (!x || !x.q || (s.task === 'listen' && !x.script)) throw new Error('A IA não completou a prova. Tenta outra vez.');
+    return { ...s, q: x.q, script: x.script || '', lesson: x.lesson || '' };
+  });
+}
+
+$('gen').onclick = async () => {
+  const uid = $('stu').value;
+  $('gen').disabled = true;
+  $('list').textContent = '';
+  say('A ler as aulas e a criar a prova…');
+  try {
+    const f = await db.collection('fluencia').doc(uid).get();
+    const m = (f.exists && f.data().meses) || 0;
+    const level = m < 5 ? 'A1' : m < 9 ? 'A2' : m < 18 ? 'B1' : 'B2';
+    const found = await lessons(uid);
+    if (!found.month.length) throw new Error('Este aluno não tem aulas este mês.');
+    material = await readLessons(found);
+
+    // 20 perguntas: 12 do mês, 4 anteriores, 4 transversais
+    const sources = ['month', 'month', 'previous', 'month', 'cross'];
+    let n = 0;
+    const slots = [];
+    Object.entries(PLAN).forEach(([task, count]) => {
+      for (let i = 0; i < count; i++, n++) {
+        let source = sources[n % 5];
+        if (source === 'previous' && !found.previous.length) source = 'month';
+        slots.push({ n, task, source });
+      }
+    });
+
+    const items = await ask(slots, level);
+    const month = new Date().getFullYear() + '-' + String(new Date().getMonth() + 1).padStart(2, '0');
+    exam = { uid, month, level, items };
+    draw();
+    say('Nível ' + level + '. Revê as perguntas e aprova no fim.' +
+      (found.previous.length ? '' : ' Sem aulas anteriores: 80% são deste mês.'));
+  } catch (e) {
+    say('Erro: ' + e.message);
+  }
+  $('gen').disabled = false;
+};
+
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  e.textContent = text || '';
+  if (cls) e.className = cls;
+  return e;
+}
+
+function draw() {
+  $('list').textContent = '';
+  let session = 0, task = '';
+  exam.items.forEach((it, i) => {
+    const [name, s, min] = TASKS[it.task];
+    if (s !== session) $('list').append(el('h2', 'Sessão ' + (session = s) + ' · 1 hora'));
+    if (it.task !== task) $('list').append(el('h3', name + ' · ' + min + ' min')), task = it.task;
+    const card = el('div', '', 'card');
+    card.append(el('div', SRC[it.source] + (it.lesson ? ' · ' + it.lesson : ''), 'tag'));
+    ['q', 'script'].forEach(key => {
+      if (key === 'script' && it.task !== 'listen') return;
+      if (key === 'script') card.append(el('div', 'Texto que o aluno vai ouvir:', 'tag'));
+      const t = el('textarea');
+      t.value = it[key];
+      t.oninput = () => it[key] = t.value;
+      card.append(t);
+    });
+    const b = el('button', 'Trocar esta pergunta');
+    b.onclick = async () => {
+      b.disabled = true;
+      try {
+        [exam.items[i]] = await ask([{ n: it.n, task: it.task, source: it.source }], exam.level, it.q);
+        draw();
+      } catch (e) {
+        say(e.message);
+        b.disabled = false;
+      }
+    };
+    card.append(b);
+    $('list').append(card);
+  });
+  const ok = el('button', '✅ Aprovar prova');
+  ok.onclick = async () => {
+    ok.disabled = true;
+    try {
+      await db.collection('provas').doc(exam.uid + '_' + exam.month)
+        .set({ ...exam, status: 'approved', createdAt: Date.now() });
+      ok.textContent = 'Prova aprovada e guardada';
+    } catch (e) {
+      ok.textContent = 'Não guardou (' + e.code + '). Toca para tentar de novo';
+      ok.disabled = false;
+    }
+  };
+  $('list').append(ok);
+}
+</script>
+</body>
+</html>

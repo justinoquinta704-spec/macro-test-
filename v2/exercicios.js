@@ -259,9 +259,9 @@
       });
 
       const score = Math.round(grades.reduce((sum, g) => sum + g.score, 0) / grades.length);
-      const message = score >= 80 ? 'Congratulations! Excellent work.'
-        : score >= 50 ? 'Good job! Review your mistakes and try again.'
-        : "Don't give up. Read the lesson once more. You can do it!";
+            const message = score >= 80 ? 'Congratulations! Excellent work.'
+        : score >= 70 ? 'Good job! Your classroom is open.'
+        : 'You need 70% to open the classroom. Study the lesson and try again.';
       area.appendChild(el('h2', score + '% — ' + message));
 
       const status = el('p', 'Saving your result…');

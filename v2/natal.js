@@ -138,22 +138,24 @@
   }
 
   let started = 0, last = -1;
-  function tick() {
+    function tick() {
     if (now() >= local && !started) { started = Date.now(); welcome(); }
     if (!big) return;
-    const p = parts4(local);
-    p.forEach((v, i) => {
+    const list = [
+      ['🇦🇴 Angola', Date.UTC(2026, 11, 31, 23)],
+      ['🇵🇹 Portugal', Date.UTC(2027, 0, 1, 0)],
+      ['🇧🇷 Brasil (Brasília)', Date.UTC(2027, 0, 1, 3)]
+    ];
+    const next = list.find(c => now() < c[1]) || list[2];
+    box.querySelector('.nytitle').textContent = '✨ ' + next[0] + ' · COUNTDOWN TO 2027 ✨';
+    parts4(next[1]).forEach((v, i) => {
       if (nums[i].textContent === String(v)) return;
       nums[i].textContent = v;
       nums[i].classList.remove('nypop');
       void nums[i].offsetWidth;
       nums[i].classList.add('nypop');
     });
-    rows.textContent = [
-      row('🇦🇴 Angola', Date.UTC(2026, 11, 31, 23)),
-      row('🇵🇹 Portugal', Date.UTC(2027, 0, 1, 0)),
-      row('🇧🇷 Brasil (Brasília)', Date.UTC(2027, 0, 1, 3))
-    ].join('\n');
+    rows.textContent = list.filter(c => c !== next).map(c => row(c[0], c[1])).join('\n');
   }
   tick();
   setInterval(tick, 1000);

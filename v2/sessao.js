@@ -1,9 +1,12 @@
-// Monthly exam sessions with recording
+// Monthly exam sessions with recording and attention warnings
 (function () {
   const URL_G = 'https://script.google.com/macros/s/AKfycbwwsHt2GMvZZJptkEubU4gJnBubrDmS3bK7XiFNl_Nj1EnLMPRORz3KKP21zU_HHlh3/exec';
   const S1 = ['experience', 'explain', 'unexpected', 'listen'];
   const SPOKEN = [...S1, 'problem', 'debate'];
+  const MAX_WARN = 3;
+  const STOPPED = 'Your exam was stopped after 3 attention warnings. Your answers were sent. Talk to your teacher to explain what happened.';
   let running = false;
+  let onWarn = null;
 
   const el = (tag, text) => {
     const e = document.createElement(tag);
@@ -17,6 +20,24 @@
       .map(n => import(base + 'firebase-' + n + '.js')));
     const app = A.getApp();
     return { F, db: F.getFirestore(app), user: Auth.getAuth(app).currentUser };
+  }
+
+  function loadAttention() {
+    if (window.ProvaAtencao) return Promise.resolve();
+    return new Promise((ok, no) => {
+      const s = el('script');
+      s.src = 'prova-atencao.js';
+      s.onload = ok;
+      s.onerror = () => { s.remove(); no(new Error('Attention check did not load')); };
+      document.body.append(s);
+    });
+  }
+
+  function banner(text) {
+    const d = el('div', text);
+    d.style.cssText = 'position:fixed;left:12px;right:12px;top:12px;z-index:100000;background:#b91c1c;color:#fff;padding:14px;border-radius:12px;font-weight:700';
+    document.body.append(d);
+    setTimeout(() => d.remove(), 6000);
   }
 
   function screen() {
@@ -35,6 +56,9 @@
   }
 
   function message(text) {
+    running = false;
+    onWarn = null;
+    if (window.ProvaAtencao) window.ProvaAtencao.stop();
     const card = screen();
     const b = el('button', 'Close');
     b.onclick = () => document.getElementById('examScreen').remove();
@@ -51,9 +75,11 @@
     const one = (await F.getDoc(ref(1))).data();
     let n = 1, data = one;
 
+    if (one && one.stopped) return message(STOPPED);
     if (one && one.finishedAt) {
       n = 2;
       data = (await F.getDoc(ref(2))).data();
+      if (data && data.stopped) return message(STOPPED);
       if (data && data.finishedAt) return message('You have completed this exam.');
       if (!data) {
         const day = t => new Date(t).toDateString();
@@ -64,8 +90,21 @@
       }
     }
 
-    if (!data || !data.startedAt) {
-      if (!confirm('Start Session ' + n + ' now? You have 60 minutes.')) return;
+    const fresh = !data || !data.startedAt;
+    const rules = 'Your camera checks if you are looking at the screen. ' +
+      'If you look away for 8 seconds you get a warning and a photo is taken and sent to your teacher. ' +
+      'The third warning stops the exam.';
+    if (!confirm((fresh ? 'Start Session ' + n + ' now? You have 60 minutes. ' : 'Continue Session ' + n + '? ') + rules)) return;
+
+    // The camera starts first, so a camera problem does not use exam time
+    try {
+      await loadAttention();
+      await window.ProvaAtencao.start(info => onWarn && onWarn(info));
+    } catch (e) {
+      return message('The camera check could not start. Allow the camera and try again.');
+    }
+
+    if (fresh) {
       const first = { uid: user.uid, month, session: n, startedAt: Date.now(), answers: {} };
       await F.setDoc(ref(n), first, { merge: true });
       data = { ...first, ...data, startedAt: first.startedAt };
@@ -75,16 +114,30 @@
     run({ F, user, month, n, data, items, ref: ref(n) });
   }
 
+  async function send64(user, blob, nome) {
+    const data = await new Promise((ok, no) => {
+      const f = new FileReader();
+      f.onload = () => ok(f.result.split(',')[1]);
+      f.onerror = no;
+      f.readAsDataURL(blob);
+    });
+    const res = await fetch(URL_G, { method: 'POST', body: JSON.stringify({
+      token: await user.getIdToken(), audio: data, tipo: blob.type.split(';')[0], nome }) });
+    const j = await res.json();
+    if (!j.ok) throw new Error(j.erro);
+    return j.id;
+  }
+
   function run(x) {
     const { F, user, month, n, data, items, ref } = x;
     const end = data.startedAt + 60 * 60000;
     running = true;
     let stopNow = null;
+    let count = data.warnings || 0;
 
     const finish = async () => {
       try {
         await F.setDoc(ref, { finishedAt: Date.now() }, { merge: true });
-        running = false;
         message('Session ' + n + ' finished.' + (n === 1 ? ' Come back tomorrow for Session 2.' : ''));
       } catch (e) {
         setTimeout(finish, 5000);
@@ -96,10 +149,38 @@
       data.answers[it.n] = value;
     };
 
+    const keep = patch => F.setDoc(ref, patch, { merge: true })
+      .catch(() => setTimeout(() => keep(patch), 5000));
+
+    onWarn = async info => {
+      count++;
+      const number = count;
+      const last = number >= MAX_WARN;
+      const patch = { warnings: number, warningTimes: { [number]: info.time } };
+      if (last) { patch.stopped = true; data.stopped = true; }
+      keep(patch);
+      banner(last ? 'Third warning. The exam is stopping.' : 'Warning ' + number + ' of 3: look at the screen.');
+      if (last) {
+        window.ProvaAtencao.stop();
+        // Send what is already done, including a recording in progress
+        if (stopNow) stopNow(); else question();
+      }
+      if (info.photo) {
+        try {
+          const blob = await (await fetch(info.photo)).blob();
+          const photoId = await send64(user, blob,
+            'prova-' + user.uid + '-' + month + '-s' + n + '-warning' + number + '.jpg');
+          keep({ photos: { [number]: photoId } });
+        } catch (e) { console.warn('Photo not sent', e); }
+      }
+    };
+
     function question() {
+      if (data.stopped) return message(STOPPED);
       const left = items.filter(it => !data.answers[it.n]);
       if (!left.length || Date.now() >= end) return finish();
       const it = left[0];
+      stopNow = null;
       const card = screen();
       const clock = el('p');
       card.append(el('h3', 'Session ' + n + ' · Question ' +
@@ -177,7 +258,6 @@
     }
 
     function record(card, it) {
-      stopNow = null;
       const b = el('button', 'Start recording');
       card.append(b);
 
@@ -185,19 +265,10 @@
         b.disabled = true;
         b.textContent = 'Sending your answer…';
         try {
-          const audio = await new Promise((ok, no) => {
-            const f = new FileReader();
-            f.onload = () => ok(f.result.split(',')[1]);
-            f.onerror = no;
-            f.readAsDataURL(blob);
-          });
-          const nome = 'prova-' + user.uid + '-' + month + '-s' + n + '-q' + it.n +
-            (blob.type.includes('mp4') ? '.m4a' : '.webm');
-          const res = await fetch(URL_G, { method: 'POST', body: JSON.stringify({
-            token: await user.getIdToken(), audio, tipo: blob.type.split(';')[0], nome }) });
-          const j = await res.json();
-          if (!j.ok) throw new Error(j.erro);
-          await save(it, { audioId: j.id });
+          const audioId = await send64(user, blob,
+            'prova-' + user.uid + '-' + month + '-s' + n + '-q' + it.n +
+            (blob.type.includes('mp4') ? '.m4a' : '.webm'));
+          await save(it, { audioId });
           stopNow = null;
           question();
         } catch (e) {
@@ -211,6 +282,7 @@
         try {
           speechSynthesis.cancel();
           const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          if (data.stopped) return stream.getTracks().forEach(t => t.stop());
           const type = ['audio/webm;codecs=opus', 'audio/mp4']
             .find(t => MediaRecorder.isTypeSupported(t));
           const rec = new MediaRecorder(stream, { mimeType: type, audioBitsPerSecond: 16000 });
@@ -245,7 +317,11 @@
     if (!mic) return;
     const go = el('button', 'Open my session');
     go.id = 'goExam';
-    go.onclick = () => open().catch(e => message('Error: ' + (e.code || e.message)));
+    go.onclick = () => {
+      go.disabled = true;
+      open().catch(e => message('Error: ' + (e.code || e.message)))
+        .finally(() => { go.disabled = false; });
+    };
     card.append(go);
   }, 700);
 })();

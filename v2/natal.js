@@ -166,3 +166,51 @@
     if (party || last % (big ? 4 : 8) === 0) launch();
   }, 350);
 })();
+(function () {
+  const page = location.pathname.split('/').pop() || 'index.html';
+  if (location.search.includes('tests=1') || /^(recibo|sala|certificado|aula)\.html$/.test(page)) return;
+  if (Date.now() >= new Date(2027, 0, 2).getTime()) return;
+
+  const s = document.createElement('style');
+  s.textContent = `
+  html{background:#050b24!important}
+  body{background:transparent!important}
+  .nysky{position:fixed;left:0;top:0;width:100%;height:100%;z-index:-1;overflow:hidden;pointer-events:none}
+  .nyaurora{position:absolute;left:-50%;top:-50%;width:200%;height:200%;
+    background:conic-gradient(#050b24,#1d4ed8,#050b24,#9333ea,#050b24,#db2777,#050b24,#0891b2,#050b24);
+    animation:nyturn 18s linear infinite}
+  .nystar{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px #fde68a;animation:nytwinkle 2s ease-in-out infinite}
+  .nybeam{position:absolute;bottom:-10%;width:90px;height:120%;transform-origin:bottom center;
+    background:linear-gradient(to top,rgba(255,255,255,.28),transparent);animation:nybeam 6s ease-in-out infinite alternate}
+  .nyghost{position:absolute;left:0;width:100%;top:38%;text-align:center;font-size:38vw;font-weight:900;
+    color:transparent;-webkit-text-stroke:2px rgba(253,230,138,.35);animation:nyfloat 5s ease-in-out infinite alternate}
+  header{background:linear-gradient(90deg,#0b2a5b,#7c3aed,#db2777,#f59e0b,#0891b2,#0b2a5b)!important;
+    background-size:400% 100%!important;animation:nyflow 9s linear infinite;box-shadow:0 0 30px rgba(236,72,153,.7)}
+  header h1,header p{color:#fff!important;animation:nyshine 2s ease-in-out infinite alternate}
+  .card{border:3px solid transparent!important;
+    background:linear-gradient(rgba(255,255,255,.93),rgba(255,255,255,.93)) padding-box,
+      linear-gradient(90deg,#facc15,#ec4899,#8b5cf6,#22d3ee,#facc15) border-box!important;
+    background-size:100% 100%,300% 100%!important;animation:nyborder 4s linear infinite;
+    box-shadow:0 0 22px rgba(139,92,246,.55)!important}
+  @keyframes nyturn{to{transform:rotate(360deg)}}
+  @keyframes nytwinkle{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1.5)}}
+  @keyframes nybeam{from{transform:rotate(-35deg)}to{transform:rotate(35deg)}}
+  @keyframes nyfloat{from{transform:translateY(-30px) scale(.95)}to{transform:translateY(30px) scale(1.05)}}
+  @keyframes nyflow{to{background-position:400% 0}}
+  @keyframes nyshine{from{text-shadow:0 0 4px #fff}to{text-shadow:0 0 18px #fde68a,0 0 30px #ec4899}}
+  @keyframes nyborder{to{background-position:0 0,300% 0}}
+  @media print{.nysky{display:none}html{background:#fff!important}}`;
+  document.head.appendChild(s);
+
+  const sky = document.createElement('div');
+  sky.className = 'nysky notranslate';
+  sky.setAttribute('translate', 'no');
+  let html = '<div class="nyaurora"></div><div class="nyghost">2027</div>' +
+    '<div class="nybeam" style="left:5%"></div><div class="nybeam" style="right:5%;animation-delay:-3s"></div>';
+  for (let i = 0; i < 60; i++) {
+    html += '<div class="nystar" style="left:' + Math.random() * 100 + '%;top:' + Math.random() * 100 +
+      '%;animation-delay:-' + Math.random() * 2 + 's"></div>';
+  }
+  sky.innerHTML = html;
+  document.body.appendChild(sky);
+})();

@@ -250,6 +250,58 @@ ask = async (...args) => {
     }
   }
 };
+  // Correções: opções na gramática e perguntas completas
+const RULES = ' EXTRA RULES: The student sees only the question text ' +
+  '(and hears the script for "listen"). Never refer to a page, document, ' +
+  'certificate, image or lesson file. Never use real names, scores or ' +
+  'personal data found in the lesson pages. Every "grammar" item must have ' +
+  '"options": an array of exactly 4 different short answers, only one ' +
+  'correct, and "q" must contain a gap ___. Other tasks have no options.';
+
+const getModelBase = getModel;
+let raw = [];
+getModel = async () => {
+  const m = await getModelBase();
+  return { generateContent: async ([prompt, ...rest]) => {
+    const res = await m.generateContent([prompt + RULES, ...rest]);
+    raw = JSON.parse(res.response.text()).items || [];
+    return res;
+  } };
+};
+
+const askFixed = ask;
+ask = async (slots, level, avoid) => {
+  for (let tries = 1; ; tries++) {
+    const items = await askFixed(slots, level, avoid);
+    items.forEach(it => {
+      const x = raw.find(r => Number(r.n) === it.n) || {};
+      it.options = it.task === 'grammar' && Array.isArray(x.options)
+        ? x.options.map(String) : [];
+      if (it.source === 'cross') it.lesson = '';
+    });
+    if (items.every(it => it.task !== 'grammar' || it.options.length === 4)) return items;
+    if (tries === 3) throw new Error('A IA não deu as opções. Tenta outra vez.');
+  }
+};
+
+const drawBase = draw;
+draw = () => {
+  drawBase();
+  $('list').querySelectorAll('.card').forEach((card, i) => {
+    const it = exam.items[i];
+    if (!it.options || !it.options.length) return;
+    const button = card.querySelector('button');
+    it.options.forEach((o, k) => {
+      card.insertBefore(el('div', 'Opção ' + 'ABCD'[k], 'tag'), button);
+      const input = el('input');
+      input.value = o;
+      input.style.cssText = 'width:100%;box-sizing:border-box;padding:11px;' +
+        'border:1px solid #cfd8ea;border-radius:10px;font:inherit';
+      input.oninput = () => it.options[k] = input.value;
+      card.insertBefore(input, button);
+    });
+  });
+};
 </script>
 </body>
 </html>

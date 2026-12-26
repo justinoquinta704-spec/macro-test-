@@ -7,7 +7,7 @@
   const local = new Date(2027, 0, 1).getTime();
   let offset = preview ? local - 10000 - Date.now() : 0;
   const now = () => Date.now() + offset;
-  if (now() >= new Date(2027, 0, 2).getTime()) return;
+    if (now() >= Date.UTC(2027, 0, 6, 3)) return;
 
   if (!preview) fetch(location.pathname + '?t=' + Date.now(), { method: 'HEAD', cache: 'no-store' })
     .then(r => {

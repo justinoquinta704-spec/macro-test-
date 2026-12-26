@@ -138,15 +138,19 @@
   }
 
   let started = 0, last = -1;
-    function tick() {
-    if (now() >= local && !started) { started = Date.now(); welcome(); }
+      function tick() {
+    if (now() >= local && now() < local + 86400000 && !started) { started = Date.now(); welcome(); }
     if (!big) return;
     const list = [
       ['🇦🇴 Angola', Date.UTC(2026, 11, 31, 23)],
       ['🇵🇹 Portugal', Date.UTC(2027, 0, 1, 0)],
       ['🇧🇷 Brasil (Brasília)', Date.UTC(2027, 0, 1, 3)]
     ];
-    const next = list.find(c => now() < c[1]) || list[2];
+    const next = list.find(c => now() < c[1]);
+    if (!next) {
+      box.innerHTML = '<div class="nytitle" style="font-size:40px">2027</div><div style="font-size:20px">The Year of Fluency</div>';
+      return;
+    }
     box.querySelector('.nytitle').textContent = '✨ ' + next[0] + ' · COUNTDOWN TO 2027 ✨';
     parts4(next[1]).forEach((v, i) => {
       if (nums[i].textContent === String(v)) return;

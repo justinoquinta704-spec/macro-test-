@@ -214,3 +214,52 @@
   sky.innerHTML = html;
   document.body.appendChild(sky);
 })();
+(function () {
+  const preview = location.search.includes('teste2027');
+  const meta = new Date(2027, 0, 1).getTime();
+  let offset = preview ? meta - 10000 - Date.now() : 0;
+  if (Date.now() + offset >= meta) return;
+  if (!preview) fetch(location.pathname + '?t=' + Date.now(), { method: 'HEAD', cache: 'no-store' })
+    .then(r => {
+      const d = Date.parse(r.headers.get('date'));
+      if (d && Math.abs(d - Date.now()) > 5000) offset = d - Date.now();
+    }).catch(() => {});
+
+  const s = document.createElement('style');
+  s.textContent = `
+  .nyfinal{position:fixed;left:0;top:0;width:100%;height:100%;z-index:99997;display:flex;align-items:center;justify-content:center;
+    overflow:hidden;background:radial-gradient(circle,#2a0a4a,#000 75%)}
+  .nynum{position:absolute;font-size:55vmin;font-weight:900;color:#fff;text-shadow:0 0 30px #facc15,0 0 80px #ec4899;animation:nyboom .95s ease-out both}
+  .nywave{position:absolute;width:40vmin;height:40vmin;border-radius:50%;border:8px solid #22d3ee;box-shadow:0 0 40px #22d3ee;animation:nywave .95s ease-out both}
+  .nyshake{animation:nyshake .12s linear infinite}
+  .nyflash{position:fixed;left:0;top:0;width:100%;height:100%;z-index:100000;background:#fff;pointer-events:none;animation:nyflash 1.4s ease-out both}
+  @keyframes nyboom{0%{transform:scale(3);opacity:0}25%{transform:scale(1);opacity:1}100%{transform:scale(.7);opacity:.2}}
+  @keyframes nywave{from{transform:scale(.3);opacity:1}to{transform:scale(3.5);opacity:0}}
+  @keyframes nyshake{0%,100%{transform:translate(0,0)}25%{transform:translate(8px,-6px)}75%{transform:translate(-8px,6px)}}
+  @keyframes nyflash{from{opacity:1}to{opacity:0}}`;
+  document.head.appendChild(s);
+
+  let veil = null, last = 0;
+  const timer = setInterval(() => {
+    const n = Math.ceil((meta - Date.now() - offset) / 1000);
+    if (n > 10 || n === last) return;
+    last = n;
+    if (n <= 0) {
+      clearInterval(timer);
+      if (veil) veil.remove();
+      const flash = document.createElement('div');
+      flash.className = 'nyflash';
+      document.body.appendChild(flash);
+      setTimeout(() => flash.remove(), 1500);
+      return;
+    }
+    if (!veil) {
+      veil = document.createElement('div');
+      veil.className = 'nyfinal notranslate';
+      veil.setAttribute('translate', 'no');
+      document.body.appendChild(veil);
+    }
+    veil.innerHTML = '<div class="nywave"></div><div class="nynum' + '">' + n + '</div>';
+    if (n <= 3) veil.classList.add('nyshake');
+  }, 100);
+})();

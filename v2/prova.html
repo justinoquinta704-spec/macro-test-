@@ -302,6 +302,22 @@ draw = () => {
     });
   });
 };
+  // Regras de qualidade
+const MORE = ' QUALITY RULES: The student takes the exam alone, never ' +
+  'mention a partner. Speaking tasks must ask for at least 3 points and ' +
+  'must never give the sentence the student has to say. "experience" asks ' +
+  'for a personal story with details. Never ask to explain grammar or ' +
+  '"the correct form". Each "listen" script must have 120 to 200 words ' +
+  'and several details to summarise. In "grammar", all 4 options must be ' +
+  'real English forms (never things like "are not be"), only one fits, ' +
+  'the context gives the clue, and each item tests something different.';
+
+const getModelRules = getModel;
+getModel = async () => {
+  const m = await getModelRules();
+  return { generateContent: ([prompt, ...rest]) =>
+    m.generateContent([prompt + MORE, ...rest]) };
+};
 </script>
 </body>
 </html>

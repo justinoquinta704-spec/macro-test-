@@ -257,8 +257,11 @@ function toast(m) {
 async function checkAccess() {
   const d = await db.collection('members').doc(user.uid).get();
   const m = d.exists ? d.data() : {};
-  const now = new Date(), cur = now.getFullYear() * 12 + now.getMonth(), acc = m.access || 'auto';
-  blocked = !(acc === 'open' || (acc === 'auto' && (m.paidUntil || 0) >= cur));
+  const now = new Date(), acc = m.access || 'auto';
+  const cur = now.getFullYear() * 12 + now.getMonth();
+  const lastDay = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getDate() === 1;
+  const need = lastDay ? cur : cur - 1;
+  blocked = !(acc === 'open' || (acc === 'auto' && (m.paidUntil || 0) >= need));
 }
 auth.onAuthStateChanged(async u => {
   if (!u) { $('lobbyMsg').innerHTML = 'Please <a href="index.html">log in</a> first.'; return; }

@@ -15,64 +15,111 @@
       if (d && Math.abs(d - Date.now()) > 5000) offset = d - Date.now();
     }).catch(() => {});
 
-  function make(tag, css) {
-    const e = document.createElement(tag);
-    e.className = 'ny notranslate';
+  const style = document.createElement('style');
+  style.textContent = `
+  .nybox{margin:12px;padding:20px 10px;border-radius:20px;color:#fff;text-align:center;
+    background:linear-gradient(120deg,#050b24,#1b2a7a,#6d1b7b,#0b2a5b);background-size:300% 300%;
+    animation:nybg 8s ease infinite;box-shadow:0 0 25px rgba(109,27,123,.6)}
+  .nytitle{font-weight:bold;letter-spacing:3px;color:#ffe28a;text-shadow:0 0 12px #facc15}
+  .nycards{display:flex;justify-content:center;gap:8px;margin:14px 0}
+  .nycard{min-width:62px;padding:10px 4px;border-radius:12px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35)}
+  .nycard b{display:block;font-size:28px;text-shadow:0 0 10px #7dd3fc}
+  .nycard span{font-size:11px;opacity:.8}
+  .nypop{animation:nypop .5s ease}
+  .nyrows{font-size:13px;line-height:1.9;white-space:pre-line}
+  .nyveil{position:fixed;left:0;top:0;width:100%;height:100%;z-index:99998;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle,rgba(40,20,90,.93),rgba(2,5,20,.96))}
+  .nywheel{position:relative;width:88vmin;height:88vmin;animation:nyzoom 1.2s cubic-bezier(.2,1.5,.4,1)}
+  .nyring{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:50%;
+    background:conic-gradient(#facc15,#ec4899,#8b5cf6,#22d3ee,#22c55e,#facc15);
+    animation:nyspin 4s linear infinite;box-shadow:0 0 50px #ec4899}
+  .nyin{position:absolute;left:5%;top:5%;width:90%;height:90%;border-radius:50%;background:#070f30;color:#fff;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .nyyear{font-size:23vmin;font-weight:bold;color:#ffe28a;animation:nyglow 1.2s ease-in-out infinite alternate}
+  @keyframes nybg{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
+  @keyframes nypop{50%{transform:scale(1.15)}}
+  @keyframes nyzoom{from{transform:scale(0) rotate(-180deg)}}
+  @keyframes nyspin{to{transform:rotate(360deg)}}
+  @keyframes nyglow{from{text-shadow:0 0 8px #facc15;transform:scale(.96)}to{text-shadow:0 0 35px #facc15;transform:scale(1.06)}}
+  @media print{.ny{display:none!important}}`;
+  document.head.appendChild(style);
+
+  function make(cls, html, tag) {
+    const e = document.createElement(tag || 'div');
+    e.className = 'ny notranslate ' + cls;
     e.setAttribute('translate', 'no');
-    e.style.cssText = css || '';
+    e.innerHTML = html || '';
     return e;
   }
-  const print = document.createElement('style');
-  print.textContent = '@media print{.ny{display:none!important}}';
-  document.head.appendChild(print);
 
-  function left(target) {
-    let s = Math.floor((target - now()) / 1000);
-    if (s <= 0) return 'Happy New Year! 🎉';
-    const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600),
-      m = Math.floor(s % 3600 / 60);
-    return d + 'd ' + h + 'h ' + m + 'm ' + (s % 60) + 's';
+  function parts4(target) {
+    const s = Math.max(0, Math.floor((target - now()) / 1000));
+    return [Math.floor(s / 86400), Math.floor(s % 86400 / 3600), Math.floor(s % 3600 / 60), s % 60];
+  }
+  function row(flag, target) {
+    if (now() >= target) return flag + ': Happy New Year! 🎉';
+    const p = parts4(target);
+    return flag + ': ' + p[0] + 'd ' + p[1] + 'h ' + p[2] + 'm ' + p[3] + 's';
   }
 
-  let box, main, others;
+  let box, nums, rows;
   if (big) {
-    box = make('div', 'margin:12px;padding:16px;border-radius:14px;background:#0b2a5b;color:#fff;text-align:center');
-    const title = make('div');
-    title.textContent = 'Countdown to 2027';
-    main = make('div', 'font-size:26px;font-weight:bold;margin:8px 0');
-    others = make('div', 'font-size:13px;line-height:1.8;white-space:pre-line');
-    box.append(title, main, others);
+    box = make('nybox', '<div class="nytitle">✨ COUNTDOWN TO 2027 ✨</div><div class="nycards">' +
+      ['DAYS', 'HOURS', 'MIN', 'SEC'].map(n => '<div class="nycard"><b>0</b><span>' + n + '</span></div>').join('') +
+      '</div><div class="nyrows"></div>');
     const header = document.querySelector('header');
     if (header) header.after(box); else document.body.prepend(box);
+    nums = box.querySelectorAll('.nycard b');
+    rows = box.querySelector('.nyrows');
   }
 
-  const canvas = make('canvas', 'position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:99999');
+  const canvas = make('', '', 'canvas');
+  canvas.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:99999';
   document.body.appendChild(canvas);
   const ctx = canvas.getContext('2d');
   const size = () => { canvas.width = innerWidth; canvas.height = innerHeight; };
   size();
   addEventListener('resize', size);
-  let parts = [];
+  let rockets = [], sparks = [];
 
-  function burst() {
-    const x = Math.random() * canvas.width, y = Math.random() * canvas.height * 0.5;
-    const color = 'hsl(' + Math.random() * 360 + ',90%,55%)';
-    for (let i = 0; i < 40; i++) {
-      const a = Math.PI * 2 * i / 40, v = 1 + Math.random() * 2.5;
-      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 60, color });
+  function launch() {
+    rockets.push({
+      x: canvas.width * (0.1 + Math.random() * 0.8), y: canvas.height,
+      top: canvas.height * (0.1 + Math.random() * 0.4), hue: Math.random() * 360
+    });
+  }
+
+  function explode(r) {
+    for (let i = 0; i < 70 && sparks.length < 600; i++) {
+      const a = Math.random() * Math.PI * 2, v = i % 2 ? 3.5 : 1 + Math.random() * 3;
+      sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+        life: 50 + Math.random() * 30, hue: r.hue + (i % 2 ? 0 : 40) });
     }
   }
 
+  function dot(x, y, radius, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
   (function draw() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    parts = parts.filter(p => p.life-- > 0);
-    parts.forEach(p => {
-      p.x += p.vx; p.y += p.vy; p.vy += 0.03;
-      ctx.globalAlpha = p.life / 60;
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
-      ctx.fill();
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = 'rgba(0,0,0,.22)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.globalCompositeOperation = 'source-over';
+    rockets = rockets.filter(r => {
+      r.y -= canvas.height / 70;
+      dot(r.x, r.y, 3, 'hsl(' + r.hue + ',100%,60%)');
+      if (r.y > r.top) return true;
+      explode(r);
+      return false;
+    });
+    sparks = sparks.filter(p => p.life-- > 0);
+    sparks.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.vx *= 0.97; p.vy = p.vy * 0.97 + 0.06;
+      dot(p.x, p.y, 2.4, 'hsla(' + p.hue + ',100%,55%,' + Math.min(1, p.life / 40) + ')');
     });
     requestAnimationFrame(draw);
   })();
@@ -82,27 +129,40 @@
       if (!preview && sessionStorage.getItem('ny2027')) return;
       sessionStorage.setItem('ny2027', '1');
     } catch (e) {}
-    const veil = make('div', 'position:fixed;left:0;top:0;width:100%;height:100%;background:rgba(5,15,40,.85);display:flex;align-items:center;justify-content:center;z-index:99998');
-    const circle = make('div', 'width:85vmin;height:85vmin;border-radius:50%;background:#0b2a5b;border:6px solid #facc15;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center');
-    circle.innerHTML = '<div style="font-size:8vmin">WELCOME</div><div style="font-size:20vmin;font-weight:bold">2027</div><div style="font-size:5vmin">The Year of Fluency</div><div style="font-size:4vmin;margin-top:12px">Tap to close</div>';
-    veil.appendChild(circle);
+    const veil = make('nyveil', '<div class="nywheel"><div class="nyring"></div><div class="nyin">' +
+      '<div style="font-size:8vmin;letter-spacing:4px">WELCOME</div><div class="nyyear">2027</div>' +
+      '<div style="font-size:5vmin">The Year of Fluency</div>' +
+      '<div style="font-size:3.5vmin;margin-top:14px;opacity:.6">Tap to close</div></div></div>');
     veil.onclick = () => veil.remove();
     document.body.appendChild(veil);
   }
 
-  let ticks = 0, shown = false;
+  let started = 0, last = -1;
   function tick() {
-    ticks++;
-    const midnight = now() >= local;
-    if (midnight && !shown) { shown = true; welcome(); }
-    if (big) {
-      main.textContent = left(local);
-      others.textContent = '🇦🇴 Angola: ' + left(Date.UTC(2026, 11, 31, 23)) +
-        '\n🇵🇹 Portugal: ' + left(Date.UTC(2027, 0, 1, 0)) +
-        '\n🇧🇷 Brasil (Brasília): ' + left(Date.UTC(2027, 0, 1, 3));
-    }
-    if (midnight || (!quiet && ticks % 5 === 0)) burst();
+    if (now() >= local && !started) { started = Date.now(); welcome(); }
+    if (!big) return;
+    const p = parts4(local);
+    p.forEach((v, i) => {
+      if (nums[i].textContent === String(v)) return;
+      nums[i].textContent = v;
+      nums[i].classList.remove('nypop');
+      void nums[i].offsetWidth;
+      nums[i].classList.add('nypop');
+    });
+    rows.textContent = [
+      row('🇦🇴 Angola', Date.UTC(2026, 11, 31, 23)),
+      row('🇵🇹 Portugal', Date.UTC(2027, 0, 1, 0)),
+      row('🇧🇷 Brasil (Brasília)', Date.UTC(2027, 0, 1, 3))
+    ].join('\n');
   }
   tick();
   setInterval(tick, 1000);
+
+  setInterval(() => {
+    if (document.hidden) return;
+    const party = started && Date.now() - started < 120000;
+    if (!party && quiet) return;
+    last++;
+    if (party || last % (big ? 4 : 8) === 0) launch();
+  }, 350);
 })();

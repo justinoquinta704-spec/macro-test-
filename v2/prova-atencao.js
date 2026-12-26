@@ -8,7 +8,7 @@
   const AWAY_MS = 8000, MAX = 3;
 
   let lm = null, stream = null, video = null, timer = 0;
-  let hist = [], awaySince = 0, counted = false, warnings = 0, warnCb = null, stopCb = null;
+  let backSince = 0, awaySince = 0, counted = false, warnings = 0, warnCb = null, stopCb = null;
 
   async function load() {
     if (lm) return;
@@ -63,8 +63,15 @@
   }
 
   function check(isLooking) {
-    if (isLooking) { awaySince = 0; counted = false; return; }
-    if (!awaySince) awaySince = Date.now();
+    const now = Date.now();
+    if (isLooking) {
+      // Only 1 full second looking back resets the clock
+      if (!backSince) backSince = now;
+      if (now - backSince >= 1000) { awaySince = 0; counted = false; }
+      return;
+    }
+    backSince = 0;
+    if (!awaySince) awaySince = now;
     if (!counted && Date.now() - awaySince >= AWAY_MS) warn();
   }
 
@@ -73,17 +80,14 @@
     if (document.hidden) { check(false); return; }
     let res;
     try { res = lm.detectForVideo(video, performance.now()); } catch (e) { return; }
-    hist.push(looking(res) ? 1 : 0);
-    if (hist.length > 8) hist.shift();
-    if (hist.length < 4) return;
-    check(hist.reduce((a, b) => a + b, 0) >= 5);
+    check(looking(res));
   }
 
   // Leaving the app also counts, even if the phone paused the timer
   document.addEventListener('visibilitychange', () => {
     if (!timer) return;
     if (document.hidden) { if (!awaySince) awaySince = Date.now(); }
-    else { check(false); hist = []; }
+    else { check(false); backSince = 0; }
   });
 
   async function start(onWarning, onStop) {
@@ -109,7 +113,7 @@
     clearInterval(timer); timer = 0;
     if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
     if (video) { video.remove(); video = null; }
-    hist = []; awaySince = 0; counted = false;
+    backSince = 0; awaySince = 0; counted = false;
   }
 
   window.ProvaAtencao = { start: start, stop: stop };

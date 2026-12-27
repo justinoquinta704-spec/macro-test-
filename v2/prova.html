@@ -424,7 +424,8 @@ getModel = async () => {
       try {
         const m = await getModelBase();
         const res = await m.generateContent(parts);
-        const list = JSON.parse(res.response.text()).scores;
+        const data = JSON.parse(res.response.text());
+const list = Array.isArray(data) ? data : data.scores || Object.values(data).find(Array.isArray) || [];
         return group.map(x => {
           const s = list.find(i => Number(i.n) === x.n);
           if (!s || isNaN(Number(s.score))) throw new Error('A IA não corrigiu tudo.');

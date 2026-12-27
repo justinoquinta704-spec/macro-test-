@@ -501,7 +501,22 @@ const list = Array.isArray(data) ? data : data.scores || Object.values(data).fin
     out.append(ok);
     update();
   }
-
+  let manual = false;
+  const mine = el('button', 'Corrigir eu mesmo');
+  go.after(mine);
+  const gradeAI = grade;
+  grade = async (level, group) => {
+    if (!manual) return gradeAI(level, group);
+    group.forEach(x => { x.score = 0; x.comment = ''; });
+  };
+  mine.onclick = async () => {
+    if (go.disabled) return;
+    manual = true;
+    mine.disabled = true;
+    await go.onclick();
+    manual = false;
+    mine.disabled = false;
+  };
   go.onclick = async () => {
     const uid = $('stu').value, month = mon.value, id = uid + '_' + month;
     go.disabled = true;

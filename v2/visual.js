@@ -5,9 +5,10 @@ body::before,body::after{content:"";position:fixed;z-index:-1;width:260px;height
 body::before{background:#1f4fa8;left:-80px;top:80px}
 body::after{background:#8a6a1c;right:-90px;bottom:120px;animation-delay:-6s}
 @keyframes vDrift{to{transform:translate(70px,100px) scale(1.3)}}
-header{background:#081226;border-bottom:1px solid #e8cd8444}
-header h1{font-size:0!important}
-header h1::after{content:"SCHOOL OF COMMUNICATORS";font-size:11px;letter-spacing:2px;color:#e8cd84}
+header{background:transparent!important;border:0!important;box-shadow:none!important;text-align:left!important;max-width:720px;margin:auto;padding:18px 20px 4px!important}
+header h1{font-size:0!important;margin:0;text-shadow:none!important}
+header h1::after{content:"SCHOOL OF COMMUNICATORS";font-size:11px;letter-spacing:3px;font-weight:400;color:#e8cd84}
+header p,#homeLink{display:none!important}
 .card{background:#f6f4ee;color:#0f1e3d;border-radius:24px;padding:18px;animation:vUp .8s backwards}
 @keyframes vUp{from{opacity:0;transform:translateY(30px)}}
 h2,h3,.hello{font-family:Georgia,serif;font-weight:400}

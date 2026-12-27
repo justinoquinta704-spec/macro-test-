@@ -106,4 +106,25 @@
   });
 
   $('lang').addEventListener('click', () => { if (!teacher) bar(); });
+    function bar() {
+    const { seg, pct } = calc(mine);
+    const pt = lang === 'pt';
+    const now = seg.find(s => s.f < 1);
+    const done = seg.filter(s => s.f === 1).map(s => s.n + ' ✓').join(' · ');
+    card.style.setProperty('background', '#0f1e3d', 'important');
+    card.innerHTML =
+      '<style>@keyframes fRing{from{stroke-dashoffset:100}}</style>' +
+      '<div style="display:flex;gap:16px;align-items:center">' +
+      '<svg viewBox="0 0 120 120" style="width:45%;max-width:170px;flex-shrink:0">' +
+      '<circle cx="60" cy="60" r="52" fill="none" stroke="#ffffff22" stroke-width="10"/>' +
+      '<circle cx="60" cy="60" r="52" fill="none" stroke="#e8cd84" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="' + (100 - pct) + '" transform="rotate(-90 60 60)" style="animation:fRing 2s ease-out"/>' +
+      '<text x="60" y="64" text-anchor="middle" fill="#fff" font-size="30" font-family="Georgia">' + pct + '%</text>' +
+      '<text x="60" y="82" text-anchor="middle" fill="#b9c3da" font-size="10">' + pct + (pt ? ' de 100' : ' of 100') + '</text></svg>' +
+      '<div style="color:#b9c3da;font-size:14px;line-height:1.8">' +
+      '<b style="color:#fff!important;font-size:17px">' + (pt ? 'A tua fluência' : 'Your fluency') + '</b><br>' +
+      (done ? done + '<br>' : '') +
+      (now ? '<b style="color:#e8cd84!important">' + (pt ? 'Agora: ' : 'Now: ') + now.n + '</b><br>' : '') +
+      (pt ? 'Faltam ' + (100 - pct) + ' pontos' : (100 - pct) + ' points to go') +
+      '</div></div>';
+  }
 })();

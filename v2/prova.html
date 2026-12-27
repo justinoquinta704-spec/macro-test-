@@ -319,5 +319,71 @@ getModel = async () => {
     m.generateContent([prompt + MORE, ...rest]) };
 };
 </script>
+  <script>
+(() => {
+  const card = el('div', '', 'card');
+  const ses = el('select');
+  ses.add(new Option('Sessão 1', '1'));
+  ses.add(new Option('Sessão 2', '2'));
+  const why = el('textarea');
+  why.placeholder = 'Justificação (obrigatória)';
+  const keepBtn = el('button', 'Reabrir mantendo as respostas');
+  const zeroBtn = el('button', 'Reabrir do zero');
+  const info = el('div');
+  card.append(el('h3', 'Reabrir sessão'),
+    el('div', 'Aluno escolhido em cima · mês atual', 'tag'),
+    ses, why, keepBtn, zeroBtn, info);
+  $('list').before(card);
+
+  async function reopen(keep) {
+    const uid = $('stu').value;
+    const n = Number(ses.value);
+    const reason = why.value.trim();
+    if (!reason) { info.textContent = 'Escreve a justificação.'; return; }
+    const name = $('stu').selectedOptions[0].text;
+    if (!confirm('Reabrir a Sessão ' + n + ' de ' + name +
+      (keep ? ', mantendo as respostas?' : ', do zero?'))) return;
+    keepBtn.disabled = zeroBtn.disabled = true;
+    info.textContent = 'A reabrir…';
+    try {
+      const d = new Date();
+      const month = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+      const id = uid + '_' + month;
+      const exam = await db.collection('provas').doc(id).get();
+      if (!exam.exists) throw new Error('Este aluno não tem prova aprovada este mês.');
+      const col = db.collection('respostasProva');
+      if (n === 2) {
+        const one = (await col.doc(id + '_s1').get()).data();
+        if (!one || !one.finishedAt) throw new Error('A Sessão 1 ainda não está terminada.');
+      }
+      const ref = col.doc(id + '_s' + n);
+      const snap = await ref.get();
+      const { history = [], ...before } = snap.data() || {};
+      const answers = {};
+      if (keep) {
+        // respostas vazias voltam a ser perguntadas
+        Object.entries(before.answers || {}).forEach(([k, v]) => {
+          if (v.audioId || v.text) answers[k] = v;
+        });
+        const missing = exam.data().items
+          .some(it => TASKS[it.task][1] === n && !answers[it.n]);
+        if (!missing) throw new Error('Já respondeu a tudo. Usa "Reabrir do zero".');
+      }
+      const entry = { at: Date.now(), reason, mode: keep ? 'manter' : 'zero' };
+      if (snap.exists) entry.before = before;
+      await ref.set({ uid, month, session: n, warnings: 0, answers,
+        history: [...history, entry] });
+      why.value = '';
+      info.textContent = 'Sessão ' + n + ' reaberta. O aluno tem 60 minutos novos.';
+    } catch (e) {
+      info.textContent = 'Erro: ' + (e.code || e.message);
+    }
+    keepBtn.disabled = zeroBtn.disabled = false;
+  }
+
+  keepBtn.onclick = () => reopen(true);
+  zeroBtn.onclick = () => reopen(false);
+})();
+</script>
 </body>
 </html>

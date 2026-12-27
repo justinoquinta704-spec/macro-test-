@@ -346,8 +346,7 @@ getModel = async () => {
     keepBtn.disabled = zeroBtn.disabled = true;
     info.textContent = 'A reabrir…';
     try {
-      const d = new Date();
-      const month = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+            const month = document.querySelector('input[type=month]').value;
       const id = uid + '_' + month;
       const exam = await db.collection('provas').doc(id).get();
       if (!exam.exists) throw new Error('Este aluno não tem prova aprovada este mês.');

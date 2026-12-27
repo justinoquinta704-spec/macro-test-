@@ -541,5 +541,62 @@ getModel = async () => {
   };
 })();
 </script>
+  <script>
+(() => {
+  const box = el('div', '', 'card');
+  box.style.display = 'none';
+  $('list').before(box);
+  const note = t => { box.style.display = 'block'; box.textContent = t; };
+
+  const newCode = () => {
+    const c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const s = [...crypto.getRandomValues(new Uint32Array(12))]
+      .map(v => c[v % c.length]).join('');
+    return s.slice(0, 4) + '-' + s.slice(4, 8) + '-' + s.slice(8);
+  };
+
+  async function certificate(x) {
+    const ref = db.collection('certificados').doc(x.uid + '_exam_' + x.month);
+    const old = await ref.get();
+    if (old.exists) {
+      if (old.data().pct !== x.score || old.data().passed !== x.passed)
+        await ref.update({ pct: x.score, passed: x.passed });
+      return;
+    }
+    if (!x.passed) return;
+    const student = (await db.collection('alunos').doc(x.uid).get()).data() || {};
+    const name = (prompt('Nome completo para o certificado:', student.name || '') || '').trim();
+    if (!name) { note('Certificado não emitido. Recarrega a página para tentar de novo.'); return; }
+    const month = new Date(x.month + '-01T12:00:00')
+      .toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+    const counter = db.collection('counters').doc('main');
+    await db.runTransaction(async tx => {
+      if ((await tx.get(ref)).exists) return;
+      const c = await tx.get(counter);
+      const n = ((c.exists && c.data().cert) || 0) + 1;
+      tx.set(counter, { cert: n }, { merge: true });
+      tx.set(ref, {
+        uid: x.uid, name, certType: 'achievement',
+        topic: 'English at level ' + x.level + ' (' + month + ')',
+        level: x.level, pct: x.score, when: x.approvedAt, passed: true,
+        number: 'C-' + new Date().getFullYear() + '-' + String(n).padStart(4, '0'),
+        code: newCode(), issuedAt: Date.now()
+      });
+    });
+    note('🎓 Certificado emitido para ' + name + '.');
+  }
+
+  firebase.auth().onAuthStateChanged(u => {
+    if (!u || u.email.toLowerCase() !== 'justinoquinta704@gmail.com') return;
+    db.collection('notasProva').onSnapshot(async snap => {
+      for (const d of snap.docChanges()) {
+        if (d.type === 'removed') continue;
+        try { await certificate(d.doc.data()); }
+        catch (e) { note('Erro no certificado: ' + (e.code || e.message)); }
+      }
+    });
+  });
+})();
+</script>
 </body>
 </html>

@@ -10,8 +10,11 @@ header h1{font-size:0!important}
 header h1::after{content:"SCHOOL OF COMMUNICATORS";font-size:11px;letter-spacing:2px;color:#e8cd84}
 .card{background:#f6f4ee;color:#0f1e3d;border-radius:24px;padding:18px;animation:vUp .8s backwards}
 @keyframes vUp{from{opacity:0;transform:translateY(30px)}}
-h2,.hello{font-family:Georgia,serif;font-weight:400;color:#0f1e3d}
+h2,h3,.hello{font-family:Georgia,serif;font-weight:400}
+h2,h3{color:#f6f4ee}
+.card h2,.card h3,.hello{color:#0f1e3d}
 .hello{font-size:27px}
+#vBrand{max-width:720px;margin:auto;padding:18px 20px 4px;font-size:11px;letter-spacing:3px;color:#e8cd84}
 button.p{background:#0f1e3d;border-radius:12px}
 a.btn{background:#e8cd84;color:#0f1e3d;font-weight:700;border-radius:12px}
 .btns a[href^="index.html"],.btns a[href="perfil.html"],.btns a[href="sala.html"]{display:none}
@@ -23,6 +26,8 @@ footer{color:#b9c3da!important}
 @media(prefers-reduced-motion:reduce){body::before,body::after,.card,#vNav a{animation:none!important}}
 `;
 document.head.insertAdjacentHTML('beforeend', '<style>' + css + '</style>');
+if (!document.querySelector('header'))
+  document.body.insertAdjacentHTML('afterbegin', '<div id="vBrand">SCHOOL OF COMMUNICATORS</div>');
 
 const icon = d => '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"/></svg>';
 const nav = document.createElement('nav');

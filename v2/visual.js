@@ -20,8 +20,8 @@ a.btn{background:#e8cd84;color:#0f1e3d;font-weight:700;border-radius:12px}
 .btns a[href^="index.html"],.btns a[href="perfil.html"],.btns a[href="sala.html"]{display:none}
 footer{color:#b9c3da!important}
 #vNav{position:fixed;left:0;right:0;bottom:0;z-index:90;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;background:#0f1e3d;border-top:1px solid #e8cd8455;padding:10px 6px calc(12px + env(safe-area-inset-bottom))}
-#vNav a{display:flex;flex-direction:column;align-items:center;gap:4px;color:#e8cd84;text-decoration:none;font-size:12px}
-#vNav a:first-child{justify-self:center;justify-content:center;width:56px;height:56px;border-radius:19px;background:#e8cd84;color:#0f1e3d;animation:vFloat 3s ease-in-out infinite alternate}
+#vNav a{display:flex;flex-direction:column;align-items:center;justify-content:center;justify-self:center;gap:4px;min-width:56px;height:56px;padding:0 6px;border-radius:19px;color:#e8cd84;text-decoration:none;font-size:12px}
+#vNav a.on{background:#e8cd84;color:#0f1e3d;font-weight:700;animation:vFloat 3s ease-in-out infinite alternate}
 @keyframes vFloat{to{transform:translateY(-5px)}}
 @media(prefers-reduced-motion:reduce){body::before,body::after,.card,#vNav a{animation:none!important}}
 `;
@@ -34,12 +34,18 @@ const nav = document.createElement('nav');
 nav.id = 'vNav';
 document.body.appendChild(nav);
 
+const page = location.pathname.split('/').pop();
+const current = ['index.html', 'prova.html', 'resultados.html'].includes(page) ? 1
+  : page === 'sala.html' ? 2
+  : page === 'perfil.html' ? 3 : 0;
+
 function draw() {
   nav.innerHTML =
     '<a href="home.html" aria-label="Home">' + icon('M3 11 12 3l9 8M5 9.5V21h14V9.5M8.5 11.5h7v5H12l-2.5 2v-2h-1z') + '</a>' +
     '<a href="index.html?tests=1">' + icon('M8 4H5v17h14V4h-3M8 2.5h8V6H8zM8.5 13.5l2.5 2.5 4.5-5') + t('tests') + '</a>' +
     '<a href="sala.html">' + icon('M3 4h18v12H3zM12 16v4M7 21h10M9.5 13c0-3 5-3 5 0') + t('classroom') + '</a>' +
     '<a href="perfil.html">' + icon('M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM4 21c0-4.5 4-6.5 8-6.5s8 2 8 6.5') + t('profile') + '</a>';
+  nav.children[current].classList.add('on');
 }
 if (typeof t !== 'function') window.t = k => ({tests:'Testes',classroom:'Sala',profile:'Perfil'})[k] || k;
 draw();

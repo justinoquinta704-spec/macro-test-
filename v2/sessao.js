@@ -105,7 +105,8 @@
     }
 
     if (fresh) {
-      const first = { uid: user.uid, month, session: n, startedAt: Date.now(), answers: {} };
+    const first = { uid: user.uid, month, session: n, startedAt: Date.now() };
+if (!data || !data.answers) first.answers = {};
       await F.setDoc(ref(n), first, { merge: true });
       data = { ...first, ...data, startedAt: first.startedAt };
     }

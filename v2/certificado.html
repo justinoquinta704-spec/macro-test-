@@ -48,6 +48,13 @@ function content(e) {
   const type = e.certType || "achievement";
   const topic = (e.topic || "").trim();
   const score = "with a score of " + e.pct + "%";
+    const m = topic.match(/level\s+([A-C][12])\s*\((.+?)\)/i);
+  if (m) return {
+    title: "Certificate of Achievement",
+    intro: "has achieved " + (e.pct >= 85 ? "an excellent" : "a good") + " result in the",
+    subject: "Monthly English Exam",
+    extra: m[2] + "  ·  Level " + m[1].toUpperCase() + "  ·  Score: " + e.pct + "%"
+  };
   if (type === "class") return { title: "Certificate of Class Completion", intro: "has successfully completed the class", subject: topic || "English Class", extra: score };
   if (type === "level") return { title: "Certificate of Level Completion", intro: "has successfully completed the", subject: (LEVELS[e.level] || "English") + " Level", extra: "of the English course, " + score };
   if (type === "course") return { title: "Certificate of Course Completion", intro: "has successfully completed the", subject: "English Course", extra: "at School of Communicators" };

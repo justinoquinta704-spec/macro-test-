@@ -257,12 +257,17 @@ if ('serviceWorker' in navigator) {
 
 <script src="finance.js"></script>
   <script src="main.js"></script>
-  <script>
-setInterval(function () {
+  <script src="visual.js?v=15"></script>
+<script>
+function menu() {
   var l = document.getElementById("homeLink");
-  if (!l || typeof S === "undefined") return;
-  l.classList.toggle("hidden", !S.session || S.active);
-}, 500);
+  var n = document.getElementById("vNav");
+  var ok = typeof S !== "undefined" && S.session && !S.active;
+  if (l) l.classList.toggle("hidden", !ok);
+  if (n) n.style.display = ok ? "" : "none";
+}
+menu();
+setInterval(menu, 500);
 </script>
   <footer style="text-align:center;padding:20px;font-size:13px;color:#5f6b7a">
   © 2026 School of Communicators. All rights reserved.

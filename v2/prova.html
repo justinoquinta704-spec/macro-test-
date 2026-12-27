@@ -466,6 +466,17 @@ const list = Array.isArray(data) ? data : data.scores || Object.values(data).fin
         a.style.width = '100%';
         a.src = 'data:' + x.media.mimeType + ';base64,' + x.media.data;
         c.append(a);
+              if (x.script) {
+        const play = el('button', '🔊 Ouvir / parar o texto da IA');
+        play.onclick = () => {
+          if (speechSynthesis.speaking) return speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(x.script);
+          u.lang = 'en-US';
+          u.rate = 0.9;
+          speechSynthesis.speak(u);
+        };
+        c.append(play, el('p', x.script, 'tag'));
+      }
       } else c.append(el('p', 'Resposta: ' + (x.text || '(sem resposta)')));
       const score = el('input');
       score.type = 'number';

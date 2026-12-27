@@ -347,6 +347,7 @@ getModel = async () => {
     info.textContent = 'A reabrir…';
     try {
     const month = document.querySelector('input[type=month]').value;
+      const id = uid + '_' + month;
       const exam = await db.collection('provas').doc(id).get();
       if (!exam.exists) throw new Error('Este aluno não tem prova aprovada este mês.');
       const col = db.collection('respostasProva');

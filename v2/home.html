@@ -1184,5 +1184,14 @@ auth.onAuthStateChanged(u => {
 </script>
   <script src="fluencia.js"></script>
   <script src="natal.js"></script>
+  <script>
+auth.onAuthStateChanged(u => {
+  if (!u || (u.email || '').toLowerCase() !== TEACHER_EMAIL || $('provaBtn')) return;
+  document.querySelector('.btns').insertAdjacentHTML(
+    'beforeend',
+    '<a class="btn" id="provaBtn" href="prova.html">Monthly exam</a>'
+  );
+});
+</script>
 </body>
 </html>

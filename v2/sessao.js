@@ -76,7 +76,7 @@
       const prev = key(new Date(now.getFullYear(), now.getMonth() - 1, 1));
       const read = async n => (await F.getDoc(F.doc(db, 'respostasProva', user.uid + '_' + prev + '_s' + n))).data();
       const s1 = await read(1);
-      if (s1 && !(await read(2))?.finishedAt) month = prev;
+      if (s1 && (!(s1.finishedAt || s1.stopped) || !(await read(2))?.finishedAt)) month = prev;
     }
     const id = user.uid + '_' + month;
     const exam = (await F.getDoc(F.doc(db, 'provas', id))).data();

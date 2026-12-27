@@ -68,7 +68,16 @@
   async function open() {
     const { F, db, user } = await tools();
     const now = new Date();
-    const month = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+        const key = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    let month = key(now);
+    // Before the last day of the month, finish last month's exam if it is still open
+    const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    if (now.getDate() < lastDay) {
+      const prev = key(new Date(now.getFullYear(), now.getMonth() - 1, 1));
+      const read = async n => (await F.getDoc(F.doc(db, 'respostasProva', user.uid + '_' + prev + '_s' + n))).data();
+      const s1 = await read(1);
+      if (s1 && !(await read(2))?.finishedAt) month = prev;
+    }
     const id = user.uid + '_' + month;
     const exam = (await F.getDoc(F.doc(db, 'provas', id))).data();
     const ref = n => F.doc(db, 'respostasProva', id + '_s' + n);

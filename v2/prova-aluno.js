@@ -28,7 +28,7 @@
         const db = F.getFirestore(A.getApp());
         const read = async n => (await F.getDoc(F.doc(db, 'respostasProva', uid + '_' + prev + '_s' + n))).data();
         const s1 = await read(1);
-        if (s1 && !(await read(2))?.finishedAt) month = prev;
+        if (s1 && (!(s1.finishedAt || s1.stopped) || !(await read(2))?.finishedAt)) month = prev;
       }
       const snap = await F.getDoc(
         F.doc(F.getFirestore(A.getApp()), 'provas', uid + '_' + month));

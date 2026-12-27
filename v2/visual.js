@@ -7,7 +7,7 @@ body::after{background:#8a6a1c;right:-90px;bottom:120px;animation-delay:-6s}
 @keyframes vDrift{to{transform:translate(70px,100px) scale(1.3)}}
 header{background:transparent!important;border:0!important;box-shadow:none!important;text-align:left!important;max-width:720px;margin:auto;padding:18px 20px 4px!important}
 header h1{font-size:0!important;margin:0;text-shadow:none!important}
-header h1::after{content:"SCHOOL OF COMMUNICATORS";font-size:11px;letter-spacing:3px;font-weight:400;color:#e8cd84}
+header h1::after{content:"SCHOOL OF\\A COMMUNICATORS";white-space:pre;line-height:1.6;font-size:11px;letter-spacing:3px;font-weight:400;color:#e8cd84}
 header p,#homeLink{display:none!important}
 .card{background:#f6f4ee;color:#0f1e3d;border-radius:24px;padding:18px;animation:vUp .8s backwards}
 @keyframes vUp{from{opacity:0;transform:translateY(30px)}}

@@ -66,13 +66,32 @@
     teacher = (u.email || '').toLowerCase() === TEACHER_EMAIL;
     card.classList.remove('hide');
 
-    if (!teacher) {
+        if (!teacher) {
+      let base = 0, provas = 0;
+      const show = () => { mine = base + provas; bar(); };
       db.collection('fluencia').doc(u.uid).onSnapshot(s => {
-        mine = (s.exists && s.data().meses) || 0;
-        bar();
+        base = (s.exists && s.data().meses) || 0;
+        show();
       }, dbErr);
+
+      const col = db.collection('notasProva');
+      col.where('uid', '==', u.uid).get()
+        .then(s => s.docs)
+        .catch(() => {
+          const gets = [], now = new Date();
+          for (let d = new Date(2026, 11, 1); d <= now; d.setMonth(d.getMonth() + 1)) {
+            const mes = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+            gets.push(col.doc(u.uid + '_' + mes).get());
+          }
+          return Promise.all(gets);
+        })
+        .then(docs => {
+          provas = docs.filter(d => d.exists && d.data().passed === true).length;
+          show();
+        })
+        .catch(dbErr);
       return;
-    }
+        }
 
     db.collection('alunos').onSnapshot(s => {
       alunos = s.docs.map(d => ({ id: d.id, name: d.data().name || d.data().email || '' }))

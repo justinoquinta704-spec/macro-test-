@@ -36,8 +36,9 @@ function draw() {
     '<a href="sala.html">' + icon('M3 4h18v12H3zM12 16v4M7 21h10M9.5 13c0-3 5-3 5 0') + t('classroom') + '</a>' +
     '<a href="perfil.html">' + icon('M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM4 21c0-4.5 4-6.5 8-6.5s8 2 8 6.5') + t('profile') + '</a>';
 }
+if (typeof t !== 'function') window.t = k => ({tests:'Testes',classroom:'Sala',profile:'Perfil'})[k] || k;
 draw();
-document.getElementById('lang').addEventListener('click', draw);
+document.getElementById('lang')?.addEventListener('click', draw);
 
 const f = document.querySelector('footer');
 if (f) f.textContent = '© ' + new Date().getFullYear() + ' School of Communicators';

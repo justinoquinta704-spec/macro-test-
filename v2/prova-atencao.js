@@ -83,11 +83,14 @@
     check(looking(res));
   }
 
-  // Leaving the app also counts, even if the phone paused the timer
+    // Every time the student leaves the app = 1 warning, at once
   document.addEventListener('visibilitychange', () => {
     if (!timer) return;
-    if (document.hidden) { if (!awaySince) awaySince = Date.now(); }
-    else { check(false); backSince = 0; }
+    backSince = 0;
+    if (document.hidden) {
+      awaySince = Date.now();
+      warn();
+    }
   });
 
   async function start(onWarning, onStop) {

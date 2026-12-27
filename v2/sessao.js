@@ -274,7 +274,7 @@ if (!data || !data.answers) first.answers = {};
           question();
         } catch (e) {
           b.disabled = false;
-          b.textContent = 'Not sent. Tap to try again';
+          b.textContent = 'Not sent: ' + (e.code || e.message) + '. Tap to try again';
           b.onclick = () => upload(blob);
         }
       };

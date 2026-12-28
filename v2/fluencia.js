@@ -16,7 +16,7 @@
 
   const card = document.createElement('div');
   card.className = 'card hide';
-  $('hello').closest('.card').after(card);
+  $('hello').parentElement.after(card);
 
   let mine = 0, teacher = false, data = {}, alunos = [];
 

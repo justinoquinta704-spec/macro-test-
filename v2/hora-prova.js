@@ -21,7 +21,7 @@
   const card = document.createElement('div');
   card.className = 'hp';
   card.style.display = 'none';
-  const hello = $('hello').closest('.card');
+  const hello = $('hello').parentElement;
   (hello.nextElementSibling || hello).after(card);
 
   let timer, stop;

@@ -248,7 +248,7 @@ card.append(heading, clock, progress, questionText);
       if (it.options && it.options.length) {
         it.options.forEach(o => {
           const label = el('label');
-          label.style.display = 'block';
+          label.style.cssText = 'display:flex;align-items:center;gap:14px;padding:16px;margin:12px 0;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:16px;color:#f6f4ee;font-size:16px;line-height:1.5;cursor:pointer';
           const r = el('input');
           r.type = 'radio';
           r.name = 'opt';

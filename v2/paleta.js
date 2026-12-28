@@ -61,7 +61,7 @@
   document.head.insertAdjacentHTML('beforeend', `<style>
   .fab,#topic{background:rgba(15,30,61,.92)!important;border:1px solid #e8cd8466!important;color:#e8cd84!important}
   #pal #tools button.on,#pal #fmtBar button.on{background:#e8cd84;color:#0f1e3d}
-  #drawer{background:#0f1e3d!important;color:#f6f4ee!important}
+    #drawer{background:#0f1e3d!important;color:#f6f4ee!important;z-index:45!important}
   #drawer h3{color:#e8cd84!important}
   #drawer .note{color:#b9c3da}
   #drawer .item{background:rgba(255,255,255,.08)}

@@ -647,6 +647,7 @@ auth.onAuthStateChanged(u => {
   $('tPost').classList.toggle('hide', !isT);
   $('tGroups').classList.toggle('hide', !isT);
   $('mInbox').classList.toggle('hide', !isT);
+    document.querySelector('.hr').classList.toggle('hide', !isT);
   $('mStu').classList.toggle('hide', isT);
 
   if (!isT) {

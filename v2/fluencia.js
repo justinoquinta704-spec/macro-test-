@@ -111,7 +111,7 @@
     const pt = lang === 'pt';
     const now = seg.find(s => s.f < 1);
     const done = seg.filter(s => s.f === 1).map(s => s.n + ' ✓').join(' · ');
-    card.style.setProperty('background', '#0f1e3d', 'important');
+    card.style.cssText = 'background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:none!important;padding:14px';
     card.innerHTML =
       '<style>@keyframes fRing{from{stroke-dashoffset:100}}</style>' +
       '<div style="display:flex;gap:16px;align-items:center">' +

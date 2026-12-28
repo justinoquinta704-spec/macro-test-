@@ -45,7 +45,7 @@
     if (!s) {
       s = el('div');
       s.id = 'examScreen';
-      s.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#f0f4f9;overflow:auto;padding:16px';
+      s.style.cssText = 'position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 10% 10%,#18366b 0%,transparent 38%),radial-gradient(circle at 90% 90%,#59451b 0%,transparent 35%),#081226;color:#f6f4ee;overflow:auto;padding:24px 18px 110px;box-sizing:border-box';
       document.body.append(s);
     }
     s.textContent = '';

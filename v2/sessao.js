@@ -194,7 +194,23 @@ if (!data || !data.answers) first.answers = {};
       stopNow = null;
       const card = screen();
       const clock = el('p');
-      card.append(el('h3', 'Session ' + n + ' · Question ' +
+      const heading = el('h3', 'Session ' + n + ' · Question ' +
+  (items.length - left.length + 1) + ' of ' + items.length);
+heading.style.cssText = 'font-family:Georgia,serif;font-size:21px;font-weight:400;color:#e8cd84;margin:8px 0 18px';
+
+clock.style.cssText = 'color:#e8cd84;font-size:18px;font-weight:700;margin:12px 0';
+
+const progress = el('div');
+progress.style.cssText = 'height:6px;background:rgba(255,255,255,.12);border-radius:20px;overflow:hidden;margin:16px 0 24px';
+
+const fill = el('div');
+fill.style.cssText = 'height:100%;width:' + ((items.length - left.length + 1) / items.length * 100) + '%;background:#e8cd84;border-radius:20px';
+progress.append(fill);
+
+const questionText = el('p', it.q);
+questionText.style.cssText = 'font-size:18px;line-height:1.6;color:#f6f4ee;margin:20px 0';
+
+card.append(heading, clock, progress, questionText);
         (items.length - left.length + 1) + ' of ' + items.length), clock, el('p', it.q));
 
       const timer = setInterval(() => {

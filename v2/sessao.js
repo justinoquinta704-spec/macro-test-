@@ -266,6 +266,7 @@ card.append(heading, clock, progress, questionText);
         value = () => t.value.trim();
       }
       const b = el('button', 'Save and continue');
+      b.style.cssText = 'display:block;width:100%;padding:17px;background:#e8cd84;color:#0f1e3d;border:0;border-radius:14px;font-size:16px;font-weight:700;margin:22px 0;cursor:pointer';
       const send = async force => {
         const v = value();
         if (!v && !force) return alert('Answer the question first.');

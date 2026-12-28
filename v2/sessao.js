@@ -286,6 +286,7 @@ card.append(heading, clock, progress, questionText);
 
     function record(card, it) {
       const b = el('button', 'Start recording');
+      b.style.cssText = 'display:block;width:100%;padding:20px;background:#e8cd84;color:#0f1e3d;border:0;border-radius:16px;font-size:18px;font-weight:700;cursor:pointer;margin:20px 0';
       card.append(b);
 
       const upload = async blob => {

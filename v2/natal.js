@@ -162,4 +162,6 @@
       veil.setAttribute('translate', 'no');
       document.body.appendChild(veil);
     }
-    veil.innerHTML = '<div class="nyyear">' + n
+        veil.innerHTML = '<div class="nyyear">' + n + '</div>';
+  }, 100);
+})();

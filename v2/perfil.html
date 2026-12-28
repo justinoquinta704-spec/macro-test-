@@ -40,6 +40,21 @@
     <h3>My receipts</h3>
     <div id="myRecs"><p class="muted">Loading…</p></div>
   </div>
+    <div class="card">
+    <h3>Settings</h3>
+    <button id="langBtn"></button>
+  </div>
+  <script>
+  (() => {
+    const b = document.getElementById('langBtn');
+    const get = () => localStorage.getItem('lang') || 'en';
+    b.textContent = get() === 'en' ? 'Português' : 'English';
+    b.onclick = () => {
+      localStorage.setItem('lang', get() === 'en' ? 'pt' : 'en');
+      location.reload();
+    };
+  })();
+  </script>
 </div>
 
 <script src="core.js"></script>

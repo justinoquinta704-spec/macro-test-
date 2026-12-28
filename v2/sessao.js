@@ -225,6 +225,7 @@ card.append(heading, clock, progress, questionText);
       if (it.task === 'listen') {
         let plays = 0;
         const play = el('button', 'Play audio (2 left)');
+        play.style.cssText = 'width:100%;padding:16px;background:rgba(255,255,255,.12);color:#e8cd84;border:1px solid #e8cd8455;border-radius:14px;font-size:16px;font-weight:600;margin:12px 0;cursor:pointer';
         play.onclick = () => {
           speechSynthesis.cancel();
           (it.script.match(/[^.!?]+[.!?]*/g) || [it.script]).forEach(part => {

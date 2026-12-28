@@ -51,6 +51,7 @@
     s.textContent = '';
     const card = el('div');
     card.className = 'card';
+card.style.cssText = 'max-width:680px;margin:12px auto;background:rgba(255,255,255,.07);color:#f6f4ee;border:1px solid rgba(255,255,255,.18);border-radius:22px;padding:24px 20px;box-shadow:0 20px 60px #0005;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-sizing:border-box';
     s.append(card);
     return card;
   }

@@ -26,6 +26,23 @@ if ('serviceWorker' in navigator) {
 
 <!-- LOGIN -->
 <section id="view-login" class="card hidden">
+  <div id="loginBrand">
+<svg width="104" height="104" viewBox="0 0 120 120" fill="none" stroke="#e8cd84" stroke-width="4"><circle cx="60" cy="60" r="54"/><circle cx="60" cy="60" r="45" stroke-width="1.5"/><text x="60" y="74" text-anchor="middle" font-family="Georgia,serif" font-size="40" fill="#e8cd84" stroke="none">SC</text></svg>
+<div>School of<br>Communicators</div>
+</div>
+<style>
+#loginBrand{text-align:center;font:30px/1.2 Georgia,serif;color:#f6f4ee;padding:24px 0 18px}
+#loginBrand:has(+ #view-login.hidden){display:none}
+body:has(#view-login:not(.hidden)) header{display:none}
+#view-login.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);color:#f6f4ee}
+#view-login h2{display:none}
+#view-login label{color:#b9c3da}
+#view-login input,#view-login select{background:#0f1e3d!important;color:#fff!important;border:1px solid #ffffff4d!important}
+#loginBtn{width:100%;background:#e8cd84!important;color:#0f1e3d!important;font-weight:700}
+#loginMsg:empty{display:none}
+#studentLinks{text-align:center;margin:8px 0 0}
+#forgotBtn{color:#e8cd84!important}
+</style>
   <h2>Sign in</h2>
 
   <label class="field" for="role">Access</label>

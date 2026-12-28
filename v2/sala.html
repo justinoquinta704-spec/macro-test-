@@ -573,7 +573,9 @@ const inkColor = c => (c === 'ink' ? (isDarkBg() ? '#f8fafc' : '#111827') : c);
 function render() {
   if (!stageW) return;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.fillStyle = room.theme === 'black' ? '#05070a' : '#d9dfeb'; ctx.fillRect(0, 0, stageW, stageH);
+  const bg = ctx.createLinearGradient(0, 0, stageW, stageH);
+bg.addColorStop(0, '#1c3a75'); bg.addColorStop(0.5, '#0a1428'); bg.addColorStop(1, '#4a3c18');
+ctx.fillStyle = bg; ctx.fillRect(0, 0, stageW, stageH);
   const { x0, y0, pw, ph } = pageRect(), g = geom();
   const pdf = room.mode === 'pdf';
   ctx.fillStyle = pdf ? '#ffffff' : (isDarkBg() ? '#10141b' : '#ffffff'); ctx.fillRect(x0, y0, pw, ph);

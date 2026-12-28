@@ -57,4 +57,27 @@
   el('zIn').onclick = () => zoom(1.3);
   el('zOut').onclick = () => zoom(1 / 1.3);
   el('exitBtn').addEventListener('click', () => { own = false; show(false); });
+    /* mesmo estilo das outras páginas */
+  document.head.insertAdjacentHTML('beforeend', `<style>
+  .fab,#topic{background:rgba(15,30,61,.92)!important;border:1px solid #e8cd8466!important;color:#e8cd84!important}
+  #pal #tools button.on,#pal #fmtBar button.on{background:#e8cd84;color:#0f1e3d}
+  #drawer{background:#0f1e3d!important;color:#f6f4ee!important}
+  #drawer h3{color:#e8cd84!important}
+  #drawer .note{color:#b9c3da}
+  #drawer .item{background:rgba(255,255,255,.08)}
+  #drawer .p{background:#e8cd84;color:#0f1e3d;font-weight:700}
+  #drawer .s{background:rgba(255,255,255,.12);color:#f6f4ee}
+  </style>`);
+
+  /* fundo à volta do quadro */
+  const fill = ctx.fillRect.bind(ctx);
+  ctx.fillRect = (x, y, w, h) => {
+    if (ctx.fillStyle === '#d9dfeb') {
+      const g = ctx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, '#1c3a75'); g.addColorStop(0.5, '#0a1428'); g.addColorStop(1, '#4a3c18');
+      ctx.fillStyle = g;
+    }
+    fill(x, y, w, h);
+  };
+  draw();
 })();

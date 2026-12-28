@@ -53,5 +53,5 @@ draw();
 document.getElementById('lang')?.addEventListener('click', draw);
 
 const f = document.querySelector('footer');
-if (f) f.textContent = '© ' + new Date().getFullYear() + ' School of Communicators';
+if (f) f.innerHTML = '© ' + new Date().getFullYear() + ' School of Communicators · <a href="about.html" style="color:#e8cd84">About</a>';
 })();

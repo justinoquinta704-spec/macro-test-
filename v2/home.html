@@ -381,6 +381,19 @@ summary{
 #notices .notice, #myMsgs{background:transparent!important;padding:0}
 #myMsgs{color:#b9c3da}
 #myMsgs .m.o{color:#1a2238}
+  div:has(> #hello) + *{
+  background:rgba(255,255,255,.07)!important;
+  border:1px solid rgba(255,255,255,.18)!important;
+}
+.card:has(#notices){padding:12px 16px!important}
+.card:has(#notices .notice) h2{display:none}
+#notices .notice{margin:0!important}
+#notices .notice + .notice{margin-top:8px!important}
+#notices h3{font-size:14px!important;margin:0!important}
+html[lang="pt"] #notices h3::before{content:"Avisos · "}
+html[lang="en"] #notices h3::before{content:"Notices · "}
+#notices p{font-size:13px!important;margin:2px 0 0!important}
+#notices .meta{display:none}
 </style>
 </head>
 

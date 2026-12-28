@@ -260,6 +260,7 @@ card.append(heading, clock, progress, questionText);
         value = () => (card.querySelector('input:checked') || {}).value || '';
       } else {
         const t = el('textarea');
+        t.style.cssText = 'width:100%;padding:16px;background:rgba(255,255,255,.07);color:#f6f4ee;border:1px solid rgba(255,255,255,.18);border-radius:16px;font-size:16px;line-height:1.6;box-sizing:border-box;outline:none';
         t.rows = 8;
         t.style.width = '100%';
         card.append(t);

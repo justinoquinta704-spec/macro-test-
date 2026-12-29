@@ -7,15 +7,59 @@
 <title>Class · School of Communicators</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#eef2f8;font-family:Roboto,system-ui,sans-serif;color:#0b2a5b}
-.bar{position:sticky;top:0;z-index:5;display:flex;gap:8px;flex-wrap:wrap;padding:12px;background:#071d3d}
-.bar button{background:#e8f0fe;color:#0b2a5b;border:0;border-radius:10px;padding:10px 16px;font-size:15px}
-.bar button.p{background:#2563eb;color:#fff}
-h2{margin:14px 12px 4px;font-size:22px}
-#meta{margin:0 12px 10px;color:#5b6785;font-size:14px}
-#msg{margin:0 12px;color:#b42318}
-#pages{padding:0 12px 24px}
-#pages img{display:block;width:100%;height:auto;margin:0 auto 12px;background:#fff;box-shadow:0 2px 10px #0003}
+.hide{display:none!important}
+html,body{margin:0;min-height:100%;overscroll-behavior:none}
+body{
+  background:radial-gradient(120% 60% at 0% 15%,#2a4d94 0%,transparent 60%),
+             radial-gradient(90% 50% at 100% 85%,#6b561f 0%,transparent 65%),
+             #0a1428;
+  font-family:Roboto,system-ui,sans-serif;
+  color:#f6f4ee;
+  padding-bottom:24px;
+}
+.bar{
+  position:sticky;top:0;z-index:5;
+  display:flex;gap:8px;flex-wrap:wrap;
+  padding:12px 16px;
+  background:rgba(7,29,61,.86);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(232,204,132,.25);
+}
+.bar button{
+  background:rgba(232,240,254,.92);
+  color:#0b2a5b;
+  border:0;border-radius:10px;
+  padding:10px 16px;font-size:15px;font-weight:600;
+}
+.bar button.p{
+  background:#e8cc84;
+  color:#0b1733;
+  font-weight:700;
+}
+h2{
+  margin:18px 16px 4px;
+  font-size:24px;
+  font-family:Georgia,"Noto Serif",serif;
+  font-weight:400;
+  color:#e8cd84;
+}
+#meta{margin:0 16px 12px;color:#b9c3da;font-size:14px}
+#msg{margin:0 16px;color:#ff8a80}
+#pages{
+  padding:8px 14px 28px;
+  max-width:720px;
+  margin:0 auto;
+}
+#pages img{
+  display:block;
+  width:100%;height:auto;
+  margin:0 auto 14px;
+  background:#fff;
+  border-radius:16px;
+  border:1px solid rgba(255,255,255,.2);
+  box-shadow:0 14px 40px #0006;
+}
 </style>
 </head>
 <body>

@@ -1,4 +1,23 @@
-const escHtml = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const escHtml = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+
+/* Regra oficial do fluencia.js */
+const FLUENCY_LEVELS = [
+  { n: 'A1', meses: 5, w: 18 },
+  { n: 'A2', meses: 4, w: 17 },
+  { n: 'B1', meses: 9, w: 33 },
+  { n: 'B2', meses: 9, w: 32 }
+];
+
+function calcFluency(m) {
+  let acc = 0, pct = 0;
+  const seg = FLUENCY_LEVELS.map(L => {
+    const d = Math.min(Math.max(m - acc, 0), L.meses);
+    acc += L.meses;
+    pct += L.w * d / L.meses;
+    return { n: L.n, meses: L.meses, w: L.w, d, f: d / L.meses };
+  });
+  return { seg, pct: Math.round(pct) };
+}
 
 function performanceChart(tests, exercises, exams = []) {
   const all = [...exercises.map(x => ({ ...x, k: 'e' })), ...exams.map(x => ({ ...x, k: 'm' }))]
@@ -25,10 +44,24 @@ function performanceChart(tests, exercises, exams = []) {
 let perfUnsubs = [];
 let perfCard = null;
 let perfExercises = [];
+let topState = { base: 0, exams: {}, classes: { mine: [], all: [], grp: [] } };
 
 function stopPerf() {
   perfUnsubs.forEach(u => { try { u(); } catch (e) {} });
   perfUnsubs = [];
+}
+
+function existsOf(s) {
+  return !!(s && (typeof s.exists === 'function' ? s.exists() : s.exists));
+}
+
+function listen(F, refOrQuery, cb) {
+  if (!F || typeof F.onSnapshot !== 'function') return;
+  try {
+    const un = F.onSnapshot(refOrQuery, snap => { try { cb(snap); } catch (e) {} }, () => {});
+    if (typeof un === 'function') perfUnsubs.push(un);
+    else if (un && typeof un.unsubscribe === 'function') perfUnsubs.push(() => un.unsubscribe());
+  } catch (e) {}
 }
 
 function ensurePerfCard() {
@@ -46,15 +79,6 @@ function ensurePerfCard() {
   return perfCard;
 }
 
-function renderPerfChart(examsMap) {
-  const body = document.getElementById('perfBody');
-  if (!body) return;
-  const exams = Object.values(examsMap || {})
-    .filter(e => e && e.score !== undefined && !isNaN(Number(e.score)))
-    .map(e => ({ when: e.when || 0, pct: Number(e.score) }));
-  body.innerHTML = performanceChart([], perfExercises, exams);
-}
-
 function ensureTopBox() {
   const who = document.getElementById('who');
   if (!who || !who.parentElement) return null;
@@ -70,48 +94,37 @@ function ensureTopBox() {
   return box;
 }
 
-function renderTopCard(state) {
-  const box = ensureTopBox();
-  if (!box) return;
-
-  const m = state.member || {}, a = state.aluno || {};
-  const rawLv = m.level || m.nivel || a.level || a.nivel || 'A2';
-  const lvLabel = (typeof LEVELS !== 'undefined' && LEVELS[rawLv]) || rawLv;
-
-  const pickNum = (...vals) => {
-    for (const v of vals) if (typeof v === 'number' && !isNaN(v)) return v;
-    for (const v of vals) if (typeof v === 'string' && v.trim() !== '' && !isNaN(Number(v))) return Number(v);
-    return null;
-  };
-
-  let pct = pickNum(
-    m.levelPct, m.levelProgress, m.progress, m.pct, m.percentage, m.completed, m.nivelPct, m.progresso,
-    a.levelPct, a.levelProgress, a.progress, a.pct, a.percentage, a.completed, a.nivelPct, a.progresso
-  );
-
-  const exams = Object.values(state.exams || {});
-  if (pct === null) {
-    let fromExam = null;
-    exams.forEach(e => {
-      const v = pickNum(e.levelPct, e.pct, e.progress, e.percentage, e.completed);
-      if (v !== null) fromExam = v;
-    });
-    if (fromExam !== null) pct = fromExam;
-  }
-  if (pct === null) {
-    const passed = exams.filter(e => Number(e.score) >= 70).length;
-    pct = passed * 20;
-  }
-  pct = Math.max(0, Math.min(100, Math.round(pct)));
-
+function countClassesMonth() {
+  const map = new Map();
+  ['mine', 'all', 'grp'].forEach(k => (topState.classes[k] || []).forEach(c => map.set(c.id, c)));
   const now = new Date();
   const startM = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
   const endM = new Date(now.getFullYear(), now.getMonth() + 1, 1).getTime();
-  const monthName = now.toLocaleDateString('en-GB', { month: 'long' });
-  const classCount = (state.classes || []).filter(c => {
+  let n = 0;
+  map.forEach(c => {
     const t = Number(c.createdAt || 0);
-    return t >= startM && t < endM;
-  }).length;
+    if (t >= startM && t < endM) n++;
+  });
+  return n;
+}
+
+function renderTopCard() {
+  const box = ensureTopBox();
+  if (!box) return;
+
+  const examsArr = Object.values(topState.exams || {});
+  const provas = examsArr.filter(e =>
+    e && (e.passed === true || (e.passed === undefined && e.score !== undefined && Number(e.score) >= 70))
+  ).length;
+
+  const mine = Number(topState.base || 0) + provas;
+  const { seg } = calcFluency(mine);
+  const cur = seg.find(s => s.f < 1);
+  const level = cur ? cur.n : 'B2';
+  const pct = cur ? Math.round(cur.f * 100) : 100;
+  const remain = 100 - pct;
+  const monthName = new Date().toLocaleDateString('en-GB', { month: 'long' });
+  const classes = countClassesMonth();
 
   const r = 36, c = 2 * Math.PI * r, off = c * (1 - pct / 100);
   box.innerHTML =
@@ -123,104 +136,102 @@ function renderTopCard(state) {
         '<text x="46" y="52" text-anchor="middle" fill="#f6f4ee" font-size="18" font-weight="700">' + pct + '%</text>' +
       '</svg>' +
       '<div>' +
-        '<div style="font-family:Georgia,\'Noto Serif\',serif;font-size:21px;color:#e8cd84;line-height:1.2">Level ' + escHtml(lvLabel) + '</div>' +
+        '<div style="font-family:Georgia,\'Noto Serif\',serif;font-size:21px;color:#e8cd84;line-height:1.2">Level ' + escHtml(level) + '</div>' +
         '<div style="font-size:14px;color:#f6f4ee;margin-top:4px">' + pct + '% completed</div>' +
-        '<div style="font-size:14px;color:#b9c3da;margin-top:2px">' + (100 - pct) + '% to finish ' + escHtml(lvLabel) + '</div>' +
+        '<div style="font-size:14px;color:#b9c3da;margin-top:2px">' + remain + '% to finish ' + escHtml(level) + '</div>' +
       '</div>' +
     '</div>' +
-    '<div style="font-size:14px;color:#b9c3da;margin-top:14px">' + classCount + ' class' + (classCount === 1 ? '' : 'es') + ' in ' + escHtml(monthName) + '</div>';
+    '<div style="font-size:14px;color:#b9c3da;margin-top:14px">' + classes + ' class' + (classes === 1 ? '' : 'es') + ' in ' + escHtml(monthName) + '</div>';
+}
+
+function renderPerfChart() {
+  const body = document.getElementById('perfBody');
+  if (!body) return;
+  const exams = Object.values(topState.exams || {})
+    .filter(e => e && e.score !== undefined && !isNaN(Number(e.score)))
+    .map(e => ({ when: e.when || 0, pct: Number(e.score) }));
+  body.innerHTML = performanceChart([], perfExercises, exams);
+}
+
+function parseExamWhen(id, x) {
+  if (x && x.when) return x.when;
+  const m = String(id || '').match(/_(\d{4})-(\d{2})$/);
+  if (m) return new Date(+m[1], +m[2], 0).getTime();
+  return (x && x.createdAt) || 0;
 }
 
 async function renderPerformance(uid) {
   stopPerf();
   ensurePerfCard();
+  topState = { base: 0, exams: {}, classes: { mine: [], all: [], grp: [] } };
+  perfExercises = [];
   const body = document.getElementById('perfBody');
   if (body) body.innerHTML = '<p class="muted">Loading…</p>';
 
-  const topState = { member: {}, aluno: {}, exams: {}, classes: [], sources: { mine: [], all: [], grp: [] } };
-
-  const mergeClasses = () => {
-    const map = new Map();
-    ['mine', 'all', 'grp'].forEach(k => (topState.sources[k] || []).forEach(c => map.set(c.id, c)));
-    topState.classes = [...map.values()];
-  };
-
-  const update = () => {
-    renderTopCard(topState);
-    renderPerfChart(topState.exams);
-  };
-
   try {
     const { F, db } = await fb();
-    const onSnap = (ref, cb) => {
-      if (typeof F.onSnapshot === 'function') {
-        const un = F.onSnapshot(ref, cb, () => {});
-        perfUnsubs.push(un);
-        return;
-      }
-      // fallback caso onSnapshot não exista
-      const run = async () => {
-        try {
-          if (ref && ref.id && ref.path && ref.path.split('/').length % 2 === 0) {
-            const s = await F.getDoc(ref);
-            cb({ exists: () => s.exists(), data: () => s.data(), docs: s.docs });
-          } else {
-            const q = await F.getDocs(ref);
-            cb(q);
-          }
-        } catch (e) {}
-      };
-      run();
-      const iv = setInterval(run, 15000);
-      perfUnsubs.push(() => clearInterval(iv));
-    };
 
-    // 1) Perfil do aluno (nível / progresso inicial)
-    onSnap(F.doc(db, 'members', uid), snap => {
-      topState.member = (snap && snap.exists && snap.exists()) ? snap.data() : {};
-      update();
-    });
-    onSnap(F.doc(db, 'alunos', uid), snap => {
-      topState.aluno = (snap && snap.exists && snap.exists()) ? snap.data() : {};
-      update();
+    /* 1) fluencia/{uid}.meses */
+    listen(F, F.doc(db, 'fluencia', uid), snap => {
+      topState.base = (existsOf(snap) && snap.data().meses) || 0;
+      renderTopCard();
     });
 
-    // 2) Provas mensais (últimos 12 meses) em tempo real
-    const now = new Date();
-    for (let i = 0; i < 12; i++) {
-      const d = new Date(now.getFullYear(), now.getMonth() - 11 + i, 1);
-      const docId = uid + '_' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
-      const when = new Date(d.getFullYear(), d.getMonth() + 1, 0).getTime();
-      onSnap(F.doc(db, 'notasProva', docId), snap => {
-        if (snap && snap.exists && snap.exists()) topState.exams[docId] = { when, ...snap.data() };
-        else delete topState.exams[docId];
-        update();
-      });
-    }
-
-    // 3) Aulas do aluno (para contar as do mês atual)
-    onSnap(F.query(F.collection(db, 'aulas'), F.where('uid', '==', uid)), snap => {
-      topState.sources.mine = snap.docs.map(x => ({ id: x.id, ...x.data() }));
-      mergeClasses(); update();
-    });
-    onSnap(F.query(F.collection(db, 'aulas'), F.where('uid', '==', 'all')), snap => {
-      topState.sources.all = snap.docs.map(x => ({ id: x.id, ...x.data() }));
-      mergeClasses(); update();
-    });
+    /* 2) notasProva: tenta query real-time */
     try {
-      onSnap(F.query(F.collection(db, 'aulas'), F.where('uids', 'array-contains', uid)), snap => {
-        topState.sources.grp = snap.docs.map(x => ({ id: x.id, ...x.data() }));
-        mergeClasses(); update();
+      const q = F.query(F.collection(db, 'notasProva'), F.where('uid', '==', uid));
+      listen(F, q, snap => {
+        (snap.docs || []).forEach(d => {
+          const x = d.data() || {};
+          topState.exams[d.id] = { id: d.id, when: parseExamWhen(d.id, x), ...x };
+        });
+        renderTopCard();
+        renderPerfChart();
       });
     } catch (e) {}
 
-    // 4) Exercícios (para o gráfico My performance)
-    onSnap(F.query(F.collection(db, 'resultadosExercicios'), F.where('uid', '==', uid)), snap => {
-      perfExercises = snap.docs.map(d => ({ when: d.data().createdAt || 0, pct: Number(d.data().score) || 0 }));
-      renderPerfChart(topState.exams);
+    /* 2b) fallback: docs por ID (uid_YYYY-MM) de Dez 2026 até ao próximo mês */
+    const start = new Date(2026, 11, 1);
+    const end = new Date();
+    end.setMonth(end.getMonth() + 1, 1);
+    for (let d = new Date(start); d <= end; d.setMonth(d.getMonth() + 1)) {
+      const mes = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+      const docId = uid + '_' + mes;
+      const when = new Date(d.getFullYear(), d.getMonth() + 1, 0).getTime();
+      listen(F, F.doc(db, 'notasProva', docId), snap => {
+        if (existsOf(snap)) {
+          const x = snap.data() || {};
+          topState.exams[docId] = { id: docId, when: parseExamWhen(docId, x) || when, ...x };
+        } else {
+          delete topState.exams[docId];
+        }
+        renderTopCard();
+        renderPerfChart();
+      });
+    }
+
+    /* 3) aulas do aluno (para contar as do mês atual) */
+    const setClasses = (key, docs) => {
+      topState.classes[key] = (docs || []).map(d => ({ id: d.id, ...(d.data() || {}) }));
+      renderTopCard();
+    };
+    listen(F, F.query(F.collection(db, 'aulas'), F.where('uid', '==', uid)), s => setClasses('mine', s.docs));
+    listen(F, F.query(F.collection(db, 'aulas'), F.where('uid', '==', 'all')), s => setClasses('all', s.docs));
+    try {
+      listen(F, F.query(F.collection(db, 'aulas'), F.where('uids', 'array-contains', uid)), s => setClasses('grp', s.docs));
+    } catch (e) {}
+
+    /* 4) exercícios para o gráfico My performance */
+    listen(F, F.query(F.collection(db, 'resultadosExercicios'), F.where('uid', '==', uid)), snap => {
+      perfExercises = (snap.docs || []).map(d => {
+        const x = d.data() || {};
+        return { when: x.createdAt || 0, pct: Number(x.score) || 0 };
+      });
+      renderPerfChart();
     });
 
-    update();
+    renderTopCard();
+    renderPerfChart();
   } catch (e) {
     if (body) body.innerHTML = '<p class="muted">Could not load performance.</p>';
   }

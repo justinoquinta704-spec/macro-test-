@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>Para ti, Bernarda</title>
+<meta name="claude:search" content="Uma carta de amor animada em português. Toca-se no coração e as frases aparecem uma a uma entre corações a subir.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(circle at 50% 30%,#6d1642,#25061c 75%);color:#fff5f7;font-family:Georgia,serif;text-align:center;overflow:hidden;display:flex;align-items:center;justify-content:center}
+main{position:relative;z-index:1;padding:24px;max-width:420px}
+h1{font-size:2.4rem;margin:0 0 20px;color:#ffd7a1;font-weight:400;font-style:italic}
+button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:10px}
+.h{display:block;width:150px;margin:0 auto 14px;fill:#ff4d79;filter:drop-shadow(0 0 24px #ff4d79);animation:beat 1.2s ease-in-out infinite}
+@keyframes beat{15%{transform:scale(1.14)}30%{transform:scale(1)}45%{transform:scale(1.08)}60%{transform:scale(1)}}
+#txt{display:none;font-size:1.3rem;line-height:1.55;min-height:8em}
+#txt p{animation:in 1.4s ease both;margin:0}
+@keyframes in{from{opacity:0;transform:translateY(24px);filter:blur(8px)}}
+.f{position:fixed;bottom:-40px;animation:up linear forwards;pointer-events:none}
+@keyframes up{to{transform:translate(30px,-115vh) rotate(30deg);opacity:0}}
+#again{display:none;margin-top:18px;border:1px solid #ffd7a1;border-radius:30px;padding:12px 22px}
+@media(prefers-reduced-motion:reduce){.h,#txt p{animation:none}.f{display:none}}
+main{width:calc(100% - 40px);box-sizing:border-box;border:1px solid #ffd7a166;border-radius:28px;background:linear-gradient(160deg,#ffffff1a,#ffffff05);box-shadow:0 30px 80px #0008,inset 0 0 40px #ffd7a114;padding:34px 22px}
+h1{font-size:2.8rem;letter-spacing:3px;background:linear-gradient(90deg,#ffd7a1,#fff2d8,#d9a35b);-webkit-background-clip:text;background-clip:text;color:transparent}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(#ffd7a1 1px,transparent 2px) 0 0/70px 90px;opacity:.25;animation:tw 3s ease-in-out infinite alternate}
+@keyframes tw{to{opacity:.6}}
+@media(prefers-reduced-motion:reduce){body::before{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Bernarda</h1>
+<button id="open" aria-label="Abrir a mensagem">
+<svg class="h" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C5 15 1 11.500 1 6.800 1 3.500 3.500 1 6.700 1c2.100 0 4.100 1.200 5.300 3 1.200-1.800 3.200-3 5.300-3C20.500 1 23 3.500 23 6.800 23 11.500 19 15 12 21z"/></svg>
+<span id="hint">Tenho uma coisa para te dizer.<br><b>Toca no coração</b></span>
+</button>
+<div id="txt" aria-live="polite"></div>
+<button id="again">Ver outra vez ♥</button>
+</main>
+<script>
+const lines=[
+"Conhecer-te foi uma das coisas mais bonitas que me aconteceram.",
+"Faz tempo que não nos vemos…",
+"…e a saudade só cresceu.",
+"A tua beleza chama a atenção…",
+"…mas é quem tu és que me prende.",
+"O teu sorriso desarma-me.",
+"Adoro as nossas conversas, daquelas em que o tempo voa.",
+"Contigo, até o silêncio sabe bem.",
+"Gosto da nossa cumplicidade, de quem se entende sem muitas palavras.",
+"Gosto da intimidade em que posso ser eu mesmo.",
+"Admiro a tua forma de pensar e de sentir.",
+"Quero ouvir as tuas histórias, os teus sonhos e os teus medos.",
+"Quero continuar a conhecer-te, um dia de cada vez.",
+"Se pudesse escolher outra vez, escolhia conhecer-te.",
+"Bernarda, tu és muito especial para mim.",
+"Eu amo-te. ❤<br><small>Com amor, Fábio</small>"];
+const $=id=>document.getElementById(id);
+let t;
+function heart(){
+const s=document.createElement('span');
+s.className='f';s.textContent=['❤️','💖','🌹','✨','💕'][Math.random()*5|0];
+s.style.left=Math.random()*95+'vw';s.style.fontSize=14+Math.random()*26+'px';s.style.animationDuration=4+Math.random()*4+'s';
+document.body.appendChild(s);setTimeout(()=>s.remove(),8000);
+}
+function show(i){
+$('txt').innerHTML='<p>'+lines[i]+'</p>';
+if(i<lines.length-1)t=setTimeout(show,3600,i+1);
+else{$('again').style.display='inline-block';for(let k=0;k<45;k++)setTimeout(heart,k*60);}
+}
+let ac;
+function note(f,at,d,v){
+const o=ac.createOscillator(),g=ac.createGain();
+o.type='triangle';o.frequency.value=f;
+g.gain.setValueAtTime(0.001,at);g.gain.exponentialRampToValueAtTime(v,at+0.05);g.gain.exponentialRampToValueAtTime(0.001,at+d);
+o.connect(g);g.connect(ac.destination);o.start(at);o.stop(at+d);
+}
+function music(){
+if(ac){ac.resume();return;}
+ac=new (window.AudioContext||window.webkitAudioContext)();
+const chords=[[262,330,392,523],[220,262,330,440],[175,220,262,349],[196,247,294,392]];
+let c=0;
+const play=()=>{const n=chords[c++%4],s=ac.currentTime+0.05;
+note(n[0]/2,s,3.1,0.12);
+[0,1,2,3,2,1].forEach((k,i)=>note(n[k]*2,s+i*0.53,1.4,0.09));};
+play();setInterval(play,3200);
+}
+document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume();});
+function start(){
+music();
+clearTimeout(t);$('hint').style.display='none';$('txt').style.display='block';$('again').style.display='none';show(0);
+}
+$('open').onclick=()=>{if($('txt').style.display!=='block')start();else heart();};
+$('again').onclick=start;
+setInterval(heart,500);
+</script>
+</body>
+</html>

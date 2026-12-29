@@ -15,7 +15,7 @@ function performanceChart(tests, exercises) {
   };
   const avg = a => a.length ? Math.round(a.reduce((s, r) => s + r.pct, 0) / a.length) + '%' : '–';
   return `<svg viewBox="0 0 320 190" style="width:100%">${grid}${line('t', '#143d78')}${line('e', '#d97706')}</svg>
-    <p><b style="color:#143d78">● Tests</b> average: ${avg(tests)}<br>
+    <p>
     <b style="color:#d97706">● Exercises</b> average: ${avg(exercises)}</p>`;
 }
 

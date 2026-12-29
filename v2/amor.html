@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Mensagem privada</title>
+<meta name="theme-color" content="#0b0f1a">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#070a12;color:#fff;font-family:system-ui,Roboto,sans-serif}
+body{background:radial-gradient(120% 70% at 20% 10%,#1d2b5c 0%,transparent 60%),radial-gradient(90% 60% at 100% 90%,#5c1d3a 0%,transparent 65%),#070a12}
+.hide{display:none!important}
+
+#start{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;cursor:pointer;background:radial-gradient(120% 70% at 20% 10%,#1d2b5c 0%,transparent 60%),radial-gradient(90% 60% at 100% 90%,#5c1d3a 0%,transparent 65%),#070a12;transition:opacity .45s}
+.start-ico{font-size:72px;animation:beat 1.1s ease-in-out infinite;filter:drop-shadow(0 0 22px #ff4d6d88)}
+#start h1{font-family:Georgia,"Noto Serif",serif;font-weight:400;font-size:25px;margin:14px 0 6px;color:#f6f4ee;max-width:520px}
+#start p{color:#e8cd84;font-size:15px;margin:0 0 22px}
+#playBtn{width:82px;height:82px;border-radius:50%;border:0;font-size:30px;padding-left:5px;background:linear-gradient(135deg,#ff4d6d,#e8cd84);color:#12061f;box-shadow:0 0 0 0 #ff4d6d88,0 12px 30px #0008;animation:glow 1.5s infinite}
+@keyframes beat{50%{transform:scale(1.13)}}
+@keyframes glow{70%{box-shadow:0 0 0 20px #ff4d6d00,0 12px 30px #0008}}
+
+#stage{position:relative;z-index:2;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:72px 18px 36px}
+#topbar{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;padding-top:calc(14px + env(safe-area-inset-top));font-size:13px;color:#e8cd84}
+#skip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:999px;padding:8px 12px;font-size:13px}
+#art{min-height:24vh;display:flex;align-items:center;justify-content:center;margin-bottom:6px;width:100%}
+#art svg{width:min(66vw,240px);max-height:35vh;filter:drop-shadow(0 8px 22px #ff4d6d44)}
+#text{font-family:Georgia,"Noto Serif",serif;font-size:clamp(20px,5.3vw,27px);line-height:1.55;max-width:640px;min-height:3.4em;margin:4px auto 0;text-shadow:0 2px 12px #000a}
+#sig{margin-top:14px;color:#e8cd84;font-size:16px;min-height:1.2em}
+#actions{margin-top:22px;display:flex;flex-direction:column;gap:10px;width:min(100%,340px)}
+.btn{display:block;width:100%;border:0;border-radius:999px;padding:14px 18px;font-size:16px;font-weight:700;background:linear-gradient(135deg,#ff4d6d,#e8cd84);color:#12061f;text-decoration:none;text-align:center}
+.btn.ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.28)}
+
+.draw path,.draw circle,.draw rect{fill:none;stroke:#ffd1dc;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.6s ease forwards}
+.draw > *:nth-child(2){animation-delay:.2s}.draw > *:nth-child(3){animation-delay:.4s}.draw > *:nth-child(4){animation-delay:.6s}.draw > *:nth-child(5){animation-delay:.8s}
+@keyframes draw{to{stroke-dashoffset:0}}
+.final-heart{width:min(62vw,230px);display:block;margin:0 auto 14px}
+.final-heart path{fill:#ff4d6d;stroke:#ffd1dc;stroke-width:2;filter:drop-shadow(0 0 18px #ff4d6daa);transform-origin:60px 60px;animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+
+#hearts{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.float{position:absolute;bottom:-40px;opacity:.85;animation:rise linear forwards}
+@keyframes rise{to{transform:translateY(-118vh) rotate(22deg);opacity:0}}
+</style>
+</head>
+<body>
+
+<div id="hearts"></div>
+
+<div id="start">
+  <div class="start-ico">♠️</div>
+  <h1>Tens uma mensagem privada…</h1>
+  <p>Toca para abrir</p>
+  <button id="playBtn" aria-label="Começar">▶</button>
+</div>
+
+<div id="stage" class="hide">
+  <div id="topbar"><span id="progress"></span><button id="skip">Saltar ⏭</button></div>
+  <div id="art"></div>
+  <div id="text"></div>
+  <div id="sig"></div>
+  <div id="actions" class="hide">
+    <button class="btn" id="replay">Ver outra vez</button>
+    <a class="btn ghost" id="reply" target="_blank" rel="noopener">Responder 💬</a>
+  </div>
+</div>
+
+<script>
+const qs = new URLSearchParams(location.search);
+const para = (qs.get('para') || 'Bernardo').trim() || 'Bernardo';
+const de = (qs.get('de') || '').trim();
+const tel = (qs.get('tel') || '').replace(/\D/g, '');
+
+const $ = id => document.getElementById(id);
+const art = $('art'), textEl = $('text'), sig = $('sig'), actions = $('actions'), progress = $('progress');
+let runToken = 0, started = false, heartTimer = null, actx = null, beatTimer = null;
+
+const heartArt = `<svg class="draw" viewBox="0 0 120 120">
+  <path pathLength="1" d="M60 102 C28 78 14 56 14 38 A24 24 0 0 1 60 26 A24 24 0 0 1 106 38 C106 56 92 78 60 102 Z"/>
+  <path pathLength="1" d="M6 90 C30 72 48 54 66 28"/>
+  <path pathLength="1" d="M66 28 l-12 3 M66 28 l-4 12"/>
+</svg>`;
+
+const roseArt = `<svg class="draw" viewBox="0 0 120 140">
+  <path pathLength="1" d="M60 132 C58 105 63 88 60 66"/>
+  <path pathLength="1" d="M60 102 C44 98 34 86 34 86 C46 84 56 92 60 102 Z"/>
+  <path pathLength="1" d="M60 114 C76 110 86 98 86 98 C74 96 64 104 60 114 Z"/>
+  <path pathLength="1" d="M60 66 C42 58 36 42 48 32 C58 24 74 30 78 44 C82 58 72 68 60 66 Z"/>
+  <path pathLength="1" d="M60 66 C50 62 48 50 56 44 C64 38 72 44 70 54 C68 62 64 66 60 66 Z"/>
+</svg>`;
+
+const moonArt = `<svg class="draw" viewBox="0 0 140 120">
+  <path pathLength="1" d="M86 18 A44 44 0 1 0 86 102 A34 34 0 1 1 86 18 Z"/>
+  <path pathLength="1" d="M28 28 l4 8 8 4 -8 4 -4 8 -4 -8 -8 -4 8 -4 z"/>
+  <path pathLength="1" d="M108 34 l3 6 6 3 -6 3 -3 6 -3 -6 -6 -3 6 -3 z"/>
+</svg>`;
+
+const letterArt = `<svg class="draw" viewBox="0 0 140 110">
+  <rect pathLength="1" x="18" y="28" width="104" height="68" rx="8"/>
+  <path pathLength="1" d="M18 34 L70 72 L122 34"/>
+  <path pathLength="1" d="M70 52 C64 46 54 48 54 58 C54 66 70 76 70 76 C70 76 86 66 86 58 C86 48 76 46 70 52 Z"/>
+</svg>`;
+
+const finalHeart = `<svg class="final-heart" viewBox="0 0 120 120">
+  <path d="M60 104 C26 79 12 56 12 38 A24 24 0 0 1 60 26 A24 24 0 0 1 108 38 C108 56 94 79 60 104 Z"/>
+</svg>`;
+
+const scenes = [
+  { art: heartArt, text: `${para}, isto não é apenas um desenho. É uma forma discreta de dizer o que às vezes fica por dizer.` },
+  { art: roseArt, text: `Há coisas que não se explicam por palavras… sentem-se no silêncio, como uma batida que não pede licença.` },
+  { art: moonArt, text: `Se isto fosse um jogo, eu já tinha perdido — e perdia outra vez, de propósito.` },
+  { art: letterArt, text: `Não te prometo o céu. Prometo-te algo mais raro: atenção inteira, verdade sem filtro e presença.` }
+];
+
+/* ---------- batida eletrónica mais intensa (Web Audio) ---------- */
+function initAudio() {
+  try {
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+  } catch (e) {}
+}
+function kick(t) {
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(130, t);
+  o.frequency.exponentialRampToValueAtTime(42, t + 0.14);
+  g.gain.setValueAtTime(0.38, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+  o.connect(g); g.connect(actx.destination);
+  o.start(t); o.stop(t + 0.25);
+}
+function bass(t, freq) {
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = 'sawtooth';
+  o.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(0.12, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+  o.connect(g); g.connect(actx.destination);
+  o.start(t); o.stop(t + 0.3);
+}
+function lead(t, freq) {
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = 'square';
+  o.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(0.05, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+  o.connect(g); g.connect(actx.destination);
+  o.start(t); o.stop(t + 0.2);
+}
+function startBeat() {
+  if (!actx) return;
+  stopBeat();
+  const notes = [55, 65.4, 49, 73.4]; // A1, C2, G1, D2
+  const leadNotes = [440, 523.25, 659.25, 587.33];
+  let step = 0;
+  const tick = () => {
+    if (!actx) return;
+    const t = actx.currentTime;
+    if (step % 2 === 0) kick(t);
+    if (step % 4 === 0) bass(t, notes[(step / 4) % notes.length]);
+    if (step % 2 === 1) lead(t, leadNotes[step % leadNotes.length]);
+    step++;
+  };
+  tick();
+  beatTimer = setInterval(tick, 250); // 120 BPM (colcheias)
+}
+function stopBeat() {
+  if (beatTimer) clearInterval(beatTimer);
+  beatTimer = null;
+}
+
+/* ---------- corações ---------- */
+function startHearts() {
+  const box = $('hearts');
+  const emo = ['💗', '🖤', '✨', '🌹', '⚡', '🤍'];
+  const spawn = () => {
+    const s = document.createElement('span');
+    s.className = 'float';
+    s.textContent = emo[Math.floor(Math.random() * emo.length)];
+    s.style.left = (Math.random() * 100) + 'vw';
+    s.style.fontSize = (14 + Math.random() * 18) + 'px';
+    s.style.animationDuration = (6 + Math.random() * 5) + 's';
+    box.appendChild(s);
+    s.addEventListener('animationend', () => s.remove());
+    if (box.children.length > 38) box.firstChild.remove();
+  };
+  spawn(); spawn();
+  if (heartTimer) clearInterval(heartTimer);
+  heartTimer = setInterval(spawn, 550);
+}
+
+/* ---------- máquina de escrever ---------- */
+function type(el, str, token, speed = 28) {
+  return new Promise(res => {
+    let i = 0; el.textContent = '';
+    (function step() {
+      if (token !== runToken) return res();
+      if (i >= str.length) return res();
+      const ch = str[i++];
+      el.textContent += ch;
+      const pause = /[,.!?…—]/.test(ch) ? 210 : 0;
+      setTimeout(step, speed + pause);
+    })();
+  });
+}
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+async function showScene(i, token) {
+  if (token !== runToken) return;
+  progress.textContent = (i + 1) + ' / ' + scenes.length;
+  art.innerHTML = scenes[i].art;
+  textEl.textContent = ''; sig.textContent = '';
+  actions.classList.add('hide');
+  await type(textEl, scenes[i].text, token);
+  if (token !== runToken) return;
+  await wait(2400);
+}
+
+async function renderFinal(token) {
+  if (token !== runToken) return;
+  progress.textContent = '💌';
+  art.innerHTML = finalHeart;
+  textEl.textContent = ''; sig.textContent = '';
+  actions.classList.add('hide');
+  await type(textEl, `A verdade é simples, ${para}: contigo até o silêncio parece música.`, token);
+  if (token !== runToken) return;
+  sig.textContent = de ? ('— ' + de) : 'Com intenção 💌';
+  actions.classList.remove('hide');
+}
+
+async function run() {
+  const token = ++runToken;
+  actions.classList.add('hide');
+  sig.textContent = '';
+  for (let i = 0; i < scenes.length; i++) {
+    if (token !== runToken) return;
+    await showScene(i, token);
+  }
+  if (token !== runToken) return;
+  await renderFinal(token);
+}
+
+$('skip').onclick = () => { runToken++; renderFinal(runToken); };
+$('replay').onclick = () => { run(); };
+
+function begin() {
+  if (started) return;
+  started = true;
+  initAudio();
+  startBeat();
+  const s = $('start');
+  s.style.opacity = '0';
+  setTimeout(() => s.classList.add('hide'), 450);
+  $('stage').classList.remove('hide');
+  startHearts();
+  run();
+}
+$('start').addEventListener('click', begin);
+
+const replyMsg = 'Recebi a tua mensagem 💌' + (de ? ' — ' + de : '');
+$('reply').href = 'https://wa.me/' + tel + '?text=' + encodeURIComponent(replyMsg);
+</script>
+</body>
+</html>

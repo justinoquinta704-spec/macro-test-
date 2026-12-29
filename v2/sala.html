@@ -1402,5 +1402,129 @@ buildColors(); updateTools(); relayout();
   <script src="gravacao.js"></script>
   <script src="bloqueio.js"></script>
   <script src="paleta.js?v=3"></script>
+<script>
+(function () {
+  if (window.__myClassesAdded) return;
+  window.__myClassesAdded = true;
+
+  const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  const style = document.createElement('style');
+  style.textContent = `
+    #sClasses .item{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:12px;background:rgba(255,255,255,.07)!important;border-radius:12px;margin-bottom:8px}
+    #sClasses .item b,#sClasses .item span{color:#f6f4ee!important}
+    #sClasses .note{color:#b9c3da!important}
+  `;
+  document.head.appendChild(style);
+
+  function ensureCard() {
+    let card = document.getElementById('sClasses');
+    if (card) return card;
+    const sLobby = document.getElementById('sLobby');
+    if (!sLobby) return null;
+    card = document.createElement('div');
+    card.id = 'sClasses';
+    card.className = 'card hide';
+    card.innerHTML = '<h2>My classes</h2><div id="myClassList"><p class="note">Loading…</p></div>';
+    sLobby.parentNode.insertBefore(card, sLobby.nextSibling);
+    return card;
+  }
+
+  let myClasses = [], showAll = false, loading = false, currentUid = null;
+
+  function render() {
+    const box = document.getElementById('myClassList');
+    if (!box) return;
+    if (!myClasses.length) {
+      box.innerHTML = '<p class="note">No classes yet. They appear here after your teacher saves them.</p>';
+      return;
+    }
+    const list = showAll ? myClasses : myClasses.slice(0, 3);
+    box.innerHTML = '';
+    list.forEach(c => {
+      const row = document.createElement('div');
+      row.className = 'item';
+      const date = c.createdAt ? new Date(c.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+      const left = document.createElement('span');
+      left.innerHTML = '<b>' + esc(c.title || 'Class') + '</b>';
+      const right = document.createElement('span');
+      right.style.cssText = 'display:flex;align-items:center;gap:10px;flex-wrap:wrap';
+      const dt = document.createElement('span');
+      dt.className = 'note';
+      dt.textContent = date;
+      right.appendChild(dt);
+      if (c.hasDoc) {
+        const a = document.createElement('button');
+        a.className = 'p';
+        a.textContent = 'Open';
+        a.onclick = () => { location.href = 'aula.html?id=' + encodeURIComponent(c.id); };
+        right.appendChild(a);
+      } else {
+        const nd = document.createElement('span');
+        nd.className = 'note';
+        nd.textContent = 'No document';
+        right.appendChild(nd);
+      }
+      row.appendChild(left);
+      row.appendChild(right);
+      box.appendChild(row);
+    });
+    if (myClasses.length > 3) {
+      const b = document.createElement('button');
+      b.className = 'p';
+      b.style.marginTop = '8px';
+      b.textContent = showAll ? 'Show less' : 'See all';
+      b.onclick = () => { showAll = !showAll; render(); };
+      box.appendChild(b);
+    }
+  }
+
+  async function loadClasses(uid) {
+    if (loading || !uid) return;
+    loading = true;
+    const box = document.getElementById('myClassList');
+    if (box) box.innerHTML = '<p class="note">Loading…</p>';
+    try {
+      const db = firebase.firestore();
+      const [s1, s2] = await Promise.all([
+        db.collection('aulas').where('uid', '==', uid).get(),
+        db.collection('aulas').where('uid', '==', 'all').get()
+      ]);
+      let s3 = { docs: [] };
+      try { s3 = await db.collection('aulas').where('uids', 'array-contains', uid).get(); } catch (e) {}
+      const map = new Map();
+      [...s1.docs, ...s2.docs, ...s3.docs].forEach(d => map.set(d.id, { id: d.id, ...d.data() }));
+      myClasses = [...map.values()].filter(c => c.hasDoc || !c.audioId).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      showAll = false;
+      render();
+    } catch (e) {
+      if (box) box.innerHTML = '<p class="note">Your classes are locked. Your tuition may not be up to date.</p>';
+    }
+    loading = false;
+  }
+
+  function sync() {
+    const card = ensureCard();
+    const sLobby = document.getElementById('sLobby');
+    if (!card || !sLobby) return;
+    const visible = !sLobby.classList.contains('hide');
+    card.classList.toggle('hide', !visible);
+    if (visible && currentUid && !loading) loadClasses(currentUid);
+  }
+
+  ensureCard();
+  sync();
+
+  const sLobby = document.getElementById('sLobby');
+  if (sLobby) new MutationObserver(sync).observe(sLobby, { attributes: true, attributeFilter: ['class'] });
+  const app = document.getElementById('app');
+  if (app) new MutationObserver(() => { if (app.classList.contains('hide')) sync(); }).observe(app, { attributes: true, attributeFilter: ['class'] });
+
+  firebase.auth().onAuthStateChanged(u => {
+    currentUid = u ? u.uid : null;
+    if (currentUid) sync();
+  });
+})();
+    </script>
 </body>
 </html>

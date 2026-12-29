@@ -1,5 +1,5 @@
 function performanceChart(tests, exercises) {
-  const all = [...tests.map(x => ({ ...x, k: 't' })), ...exercises.map(x => ({ ...x, k: 'e' }))]
+    const all = exercises.map(x => ({ ...x, k: 'e' }))
     .sort((a, b) => a.when - b.when);
   if (!all.length) return "<p class='muted'>No results yet.</p>";
   const X = i => all.length === 1 ? 170 : 40 + i * 260 / (all.length - 1);

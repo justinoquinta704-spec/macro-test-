@@ -126,26 +126,22 @@ function renderTopCard() {
 
   const monthName = new Date().toLocaleDateString('en-GB', { month: 'long' });
   const classes = countClassesMonth();
-
-  const r = 36, c = 2 * Math.PI * r, off = c * (1 - pct / 100);
+  const r = 36, c = 2 * Math.PI * r, off = c * (1 - curPct / 100);
   box.innerHTML =
     '<div style="display:flex;align-items:center;gap:18px;margin-top:14px">' +
       '<svg width="92" height="92" viewBox="0 0 92 92" style="flex:none">' +
         '<circle cx="46" cy="46" r="' + r + '" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="8"/>' +
         '<circle cx="46" cy="46" r="' + r + '" fill="none" stroke="#e8cd84" stroke-width="8" stroke-linecap="round" ' +
           'stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '" transform="rotate(-90 46 46)"/>' +
-        '<text x="46" y="52" text-anchor="middle" fill="#f6f4ee" font-size="18" font-weight="700">' + pct + '%</text>' +
+        '<text x="46" y="52" text-anchor="middle" fill="#f6f4ee" font-size="18" font-weight="700">' + curPct + '%</text>' +
       '</svg>' +
       '<div>' +
-        '<div style="font-family:Georgia,\'Noto Serif\',serif;font-size:21px;color:#e8cd84;line-height:1.2">Level ' + escHtml(level) + (done ? ' <span style="font-size:13px;color:#b9c3da">(' + escHtml(done) + ')</span>' : '') + '</div>' +
-        '<div style="font-size:14px;color:#f6f4ee;margin-top:4px">' + pct + '% overall (' + mine + ' of ' + totalMonths + ' months)</div>' +
-        '<div style="font-size:14px;color:#b9c3da;margin-top:2px">' + escHtml(level) + ': ' + curDone + '/' + curTotal + ' months (' + curPct + '%)</div>' +
-        '<div style="font-size:13px;color:#e8cd84;margin-top:2px">' + curLeft + ' month' + (curLeft === 1 ? '' : 's') + ' left to finish ' + escHtml(level) + '</div>' +
+        '<div style="font-family:Georgia,\'Noto Serif\',serif;font-size:21px;color:#e8cd84">Level ' + escHtml(level) + '</div>' +
+        '<div style="font-size:14px;color:#b9c3da;margin-top:4px">' + curPct + '% done · ' + (100 - curPct) + '% to go</div>' +
       '</div>' +
     '</div>' +
-    '<div style="font-size:13px;color:#b9c3da;margin-top:10px">' + (100 - pct) + '% (' + totalLeftMonths + ' months) to finish fluency</div>' +
-    '<div style="font-size:14px;color:#b9c3da;margin-top:6px">' + classes + ' class' + (classes === 1 ? '' : 'es') + ' in ' + escHtml(monthName) + '</div>';
-}
+    '<div style="font-size:14px;color:#b9c3da;margin-top:10px">' + classes + ' class' + (classes === 1 ? '' : 'es') + ' in ' + escHtml(monthName) + '</div>';
+  }
 
 function renderPerfChart() {
   const body = document.getElementById('perfBody');

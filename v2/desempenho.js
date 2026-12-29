@@ -1,6 +1,6 @@
 const escHtml = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
 
-/* Regra oficial do fluencia.js */
+/* Tabela oficial do fluencia.js: [nível, meses, peso%, cor] */
 const FLUENCY_LEVELS = [
   { n: 'A1', meses: 5, w: 18 },
   { n: 'A2', meses: 4, w: 17 },
@@ -50,11 +50,7 @@ function stopPerf() {
   perfUnsubs.forEach(u => { try { u(); } catch (e) {} });
   perfUnsubs = [];
 }
-
-function existsOf(s) {
-  return !!(s && (typeof s.exists === 'function' ? s.exists() : s.exists));
-}
-
+function existsOf(s) { return !!(s && (typeof s.exists === 'function' ? s.exists() : s.exists)); }
 function listen(F, refOrQuery, cb) {
   if (!F || typeof F.onSnapshot !== 'function') return;
   try {
@@ -101,10 +97,7 @@ function countClassesMonth() {
   const startM = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
   const endM = new Date(now.getFullYear(), now.getMonth() + 1, 1).getTime();
   let n = 0;
-  map.forEach(c => {
-    const t = Number(c.createdAt || 0);
-    if (t >= startM && t < endM) n++;
-  });
+  map.forEach(c => { const t = Number(c.createdAt || 0); if (t >= startM && t < endM) n++; });
   return n;
 }
 
@@ -118,11 +111,19 @@ function renderTopCard() {
   ).length;
 
   const mine = Number(topState.base || 0) + provas;
-  const { seg } = calcFluency(mine);
+  const { seg, pct } = calcFluency(mine);
+
   const cur = seg.find(s => s.f < 1);
   const level = cur ? cur.n : 'B2';
-  const pct = cur ? Math.round(cur.f * 100) : 100;
-  const remain = 100 - pct;
+  const done = seg.filter(s => s.f === 1).map(s => s.n + ' ✓').join(' · ');
+
+  const curDone = cur ? cur.d : 0;
+  const curTotal = cur ? cur.meses : 0;
+  const curLeft = curTotal - curDone;
+  const curPct = cur ? Math.round(cur.f * 100) : 100;
+  const totalMonths = 27;
+  const totalLeftMonths = Math.max(0, totalMonths - mine);
+
   const monthName = new Date().toLocaleDateString('en-GB', { month: 'long' });
   const classes = countClassesMonth();
 
@@ -136,12 +137,14 @@ function renderTopCard() {
         '<text x="46" y="52" text-anchor="middle" fill="#f6f4ee" font-size="18" font-weight="700">' + pct + '%</text>' +
       '</svg>' +
       '<div>' +
-        '<div style="font-family:Georgia,\'Noto Serif\',serif;font-size:21px;color:#e8cd84;line-height:1.2">Level ' + escHtml(level) + '</div>' +
-        '<div style="font-size:14px;color:#f6f4ee;margin-top:4px">' + pct + '% completed</div>' +
-        '<div style="font-size:14px;color:#b9c3da;margin-top:2px">' + remain + '% to finish ' + escHtml(level) + '</div>' +
+        '<div style="font-family:Georgia,\'Noto Serif\',serif;font-size:21px;color:#e8cd84;line-height:1.2">Level ' + escHtml(level) + (done ? ' <span style="font-size:13px;color:#b9c3da">(' + escHtml(done) + ')</span>' : '') + '</div>' +
+        '<div style="font-size:14px;color:#f6f4ee;margin-top:4px">' + pct + '% overall (' + mine + ' of ' + totalMonths + ' months)</div>' +
+        '<div style="font-size:14px;color:#b9c3da;margin-top:2px">' + escHtml(level) + ': ' + curDone + '/' + curTotal + ' months (' + curPct + '%)</div>' +
+        '<div style="font-size:13px;color:#e8cd84;margin-top:2px">' + curLeft + ' month' + (curLeft === 1 ? '' : 's') + ' left to finish ' + escHtml(level) + '</div>' +
       '</div>' +
     '</div>' +
-    '<div style="font-size:14px;color:#b9c3da;margin-top:14px">' + classes + ' class' + (classes === 1 ? '' : 'es') + ' in ' + escHtml(monthName) + '</div>';
+    '<div style="font-size:13px;color:#b9c3da;margin-top:10px">' + (100 - pct) + '% (' + totalLeftMonths + ' months) to finish fluency</div>' +
+    '<div style="font-size:14px;color:#b9c3da;margin-top:6px">' + classes + ' class' + (classes === 1 ? '' : 'es') + ' in ' + escHtml(monthName) + '</div>';
 }
 
 function renderPerfChart() {
@@ -171,13 +174,11 @@ async function renderPerformance(uid) {
   try {
     const { F, db } = await fb();
 
-    /* 1) fluencia/{uid}.meses */
     listen(F, F.doc(db, 'fluencia', uid), snap => {
       topState.base = (existsOf(snap) && snap.data().meses) || 0;
       renderTopCard();
     });
 
-    /* 2) notasProva: tenta query real-time */
     try {
       const q = F.query(F.collection(db, 'notasProva'), F.where('uid', '==', uid));
       listen(F, q, snap => {
@@ -190,7 +191,6 @@ async function renderPerformance(uid) {
       });
     } catch (e) {}
 
-    /* 2b) fallback: docs por ID (uid_YYYY-MM) de Dez 2026 até ao próximo mês */
     const start = new Date(2026, 11, 1);
     const end = new Date();
     end.setMonth(end.getMonth() + 1, 1);
@@ -210,7 +210,6 @@ async function renderPerformance(uid) {
       });
     }
 
-    /* 3) aulas do aluno (para contar as do mês atual) */
     const setClasses = (key, docs) => {
       topState.classes[key] = (docs || []).map(d => ({ id: d.id, ...(d.data() || {}) }));
       renderTopCard();
@@ -221,7 +220,6 @@ async function renderPerformance(uid) {
       listen(F, F.query(F.collection(db, 'aulas'), F.where('uids', 'array-contains', uid)), s => setClasses('grp', s.docs));
     } catch (e) {}
 
-    /* 4) exercícios para o gráfico My performance */
     listen(F, F.query(F.collection(db, 'resultadosExercicios'), F.where('uid', '==', uid)), snap => {
       perfExercises = (snap.docs || []).map(d => {
         const x = d.data() || {};

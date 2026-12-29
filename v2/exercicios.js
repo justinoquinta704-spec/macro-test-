@@ -26,7 +26,7 @@
     return e;
   }
 
-  const start = el('button', "I've finished reviewing", css + 'background:#2563eb;color:#fff;text-align:center');
+  const start = el('button', "I've finished reviewing", css + 'background:#e8cc84;color:#0b1733;font-weight:700;text-align:center');
   const area = el('div');
   box.append(start, area);
   document.body.appendChild(box);
@@ -111,12 +111,12 @@
     }
   };
 
-    function recorder(answers, i, state) {
+  function recorder(answers, i, state) {
     const wrap = el('div');
-    const btn = el('button', '🎤 Start recording', css + 'background:#fff;color:#0b2a5b;text-align:center');
+    const btn = el('button', '🎤 Start recording', css + 'background:rgba(255,255,255,.1);color:#f6f4ee;border:1px solid rgba(255,255,255,.22);text-align:center');
     const player = el('audio', '', 'display:none;width:100%');
     player.controls = true;
-    const del = el('button', '🗑 Delete audio', css + 'background:#fee2e2;color:#991b1b;text-align:center');
+    const del = el('button', '🗑 Delete audio', css + 'background:rgba(220,38,38,.2);color:#fca5a5;border:1px solid rgba(220,38,38,.4);text-align:center');
     del.style.display = 'none';
     wrap.append(btn, player, del);
     let rec = null;
@@ -190,38 +190,42 @@
 
     questions.forEach((item, i) => {
       const block = el('div');
-      block.appendChild(el('p', LABELS[item.type], 'color:#2563eb;margin:20px 0 0'));
-      block.appendChild(el('h3', (i + 1) + '. ' + item.q, 'margin-top:4px'));
+      block.appendChild(el('p', LABELS[item.type], 'color:#e8cd84;margin:20px 0 0;font-size:14px;font-weight:600'));
+      block.appendChild(el('h3', (i + 1) + '. ' + item.q, 'margin-top:6px;color:#f6f4ee;font-weight:600;font-size:18px;line-height:1.4'));
 
       if (item.type === 'mc') {
         const buttons = item.options.map((option, j) => {
-          const b = el('button', option, css + 'background:#fff;color:#0b2a5b');
+          const b = el('button', option, css + 'background:rgba(255,255,255,.08);color:#f6f4ee;border:1px solid rgba(255,255,255,.18)');
           b.onclick = () => {
             answers[i] = j;
-            buttons.forEach(x => x.style.background = '#fff');
-            b.style.background = '#bfdbfe';
+            buttons.forEach(x => {
+              x.style.background = 'rgba(255,255,255,.08)';
+              x.style.borderColor = 'rgba(255,255,255,.18)';
+            });
+            b.style.background = 'rgba(232,204,132,.35)';
+            b.style.borderColor = '#e8cc84';
           };
           block.appendChild(b);
           return b;
         });
         item.buttons = buttons;
       } else if (isAudio(item.type)) {
-        if (item.type === 'read') block.appendChild(el('p', item.text, 'font-size:18px;line-height:1.6'));
+        if (item.type === 'read') block.appendChild(el('p', item.text, 'font-size:18px;line-height:1.6;color:#f6f4ee'));
         block.appendChild(recorder(answers, i, state));
       } else {
-        const t = el('textarea', '', css + 'border:1px solid #93c5fd;min-height:100px;font-family:inherit');
+        const t = el('textarea', '', css + 'background:#101d3d;color:#f6f4ee;border:1px solid rgba(232,204,132,.28);min-height:100px;font-family:inherit');
         t.maxLength = 1000;
         t.oninput = () => answers[i] = t.value.trim();
         block.appendChild(t);
       }
 
       controls.push(...block.querySelectorAll('button, textarea'));
-      notes[i] = el('p', '', 'white-space:pre-line');
+      notes[i] = el('p', '', 'display:none;white-space:pre-line;color:#f6f4ee;font-size:15px;line-height:1.55;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:12px;margin-top:10px');
       block.appendChild(notes[i]);
       area.appendChild(block);
     });
 
-    const send = el('button', 'Check my answers', css + 'background:#143d78;color:#fff;text-align:center');
+    const send = el('button', 'Check my answers', css + 'background:#e8cc84;color:#0b1733;font-weight:700;text-align:center');
     area.appendChild(send);
     showLesson(false);
     window.scrollTo(0, 0);
@@ -251,20 +255,23 @@
       showLesson(true);
       questions.forEach((q, i) => {
         if (q.type === 'mc') {
-          q.buttons[answers[i]].style.background = '#fecaca';
-          q.buttons[q.answer].style.background = '#bbf7d0';
+          q.buttons[answers[i]].style.background = 'rgba(220,38,38,.38)';
+          q.buttons[answers[i]].style.borderColor = '#f87171';
+          q.buttons[q.answer].style.background = 'rgba(34,197,94,.38)';
+          q.buttons[q.answer].style.borderColor = '#4ade80';
         }
+        notes[i].style.display = 'block';
         notes[i].textContent = grades[i].score + '%\n' +
           (grades[i].feedback ? grades[i].feedback + '\n' : '') + (q.explanation || '');
       });
 
       const score = Math.round(grades.reduce((sum, g) => sum + g.score, 0) / grades.length);
-            const message = score >= 80 ? 'Congratulations! Excellent work.'
+      const message = score >= 80 ? 'Congratulations! Excellent work.'
         : score >= 70 ? 'Good job! Your classroom is open.'
         : 'You need 70% to open the classroom. Study the lesson and try again.';
-      area.appendChild(el('h2', score + '% — ' + message));
+      area.appendChild(el('h2', score + '% — ' + message, 'color:#e8cd84;text-align:center;font-family:Georgia,serif;font-weight:400;margin:20px 0 8px'));
 
-      const status = el('p', 'Saving your result…');
+      const status = el('p', 'Saving your result…', 'color:#b9c3da;text-align:center');
       area.appendChild(status);
       try {
         await db.collection('resultadosExercicios').add({

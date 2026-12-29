@@ -1340,4 +1340,67 @@ async function addPeer(uid, ice) {
   pc2.ontrack = e => {
     const stream = e.streams[0];
     peer.audio = new Audio(); peer.audio.srcObject = stream; peer.audio.muted = true; peer.audio.play().catch(() => {});
-    peer.src = g.ac.createMediaStreamSource(stream
+      peer.src = g.ac.createMediaStreamSource(stream);
+    peer.src.connect(g.ac.destination);
+    g.peers.forEach(o => { if (o !== peer) peer.src.connect(o.dest); });
+  };
+  pc2.onconnectionstatechange = () => {
+    if (pc2.connectionState === 'connected') { peer.connected = true; updateGroupBar(); }
+    if (pc2.connectionState === 'failed') showFallback('A student could not connect. They can use the backup call.');
+  };
+  await pc2.setLocalDescription(await pc2.createOffer());
+  await waitIceFor(pc2);
+  await ref.set({ fromUid: user.uid, fromName: 'Your teacher', toUid: uid, roomId: g.rid, group: true, status: 'ringing', t: Date.now(),
+    offer: { type: pc2.localDescription.type, sdp: pc2.localDescription.sdp } });
+  peer.un = ref.onSnapshot(s => {
+    const c = s.data(); if (!c || !gcall) return;
+    if (c.answer && pc2.signalingState === 'have-local-offer') pc2.setRemoteDescription(c.answer).catch(() => {});
+    if (c.status === 'accepted' && !peer.accepted) {
+      peer.accepted = true;
+      setTimeout(() => { if (gcall && !peer.connected) showFallback('Someone is not connecting. They can use the backup call.'); }, 15000);
+    }
+    if (c.fallback && !g.fbShown) { g.fbShown = true; showFallback('A student switched to the backup call. Tap to join.'); }
+    if (['declined', 'missed', 'ended'].includes(c.status)) dropPeer(uid);
+  });
+  peer.timer = setTimeout(() => { if (!peer.accepted) ref.update({ status: 'missed' }).catch(() => {}); }, 45000);
+}
+function updateGroupBar() {
+  if (!gcall) return;
+  const n = [...gcall.peers.values()].filter(p => p.connected).length;
+  $('callTxt').textContent = 'Group call · ' + n + ' student' + (n === 1 ? '' : 's');
+  $('muteBtn').classList.remove('hide');
+}
+function dropPeer(uid) {
+  const g = gcall; if (!g) return;
+  const p = g.peers.get(uid); if (!p) return;
+  clearTimeout(p.timer); if (p.un) p.un();
+  try { p.pc.close(); } catch (e) {}
+  try { if (p.src) p.src.disconnect(); } catch (e) {}
+  try { p.dest.disconnect(); } catch (e) {}
+  g.peers.delete(uid);
+  if (!g.peers.size) endGroup(); else updateGroupBar();
+}
+function endGroup() {
+  const g = gcall; if (!g) return; gcall = null;
+  g.peers.forEach(p => {
+    clearTimeout(p.timer); if (p.un) p.un();
+    p.ref.update({ status: 'ended' }).catch(() => {});
+    try { p.pc.close(); } catch (e) {}
+  });
+  try { g.ac.close(); } catch (e) {}
+  if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+  $('callbar').classList.add('hide'); $('fbBtn').classList.add('hide'); $('muteBtn').textContent = 'Mute';
+  renderDrawer();
+}
+
+/* ================= START ================= */
+buildColors(); updateTools(); relayout();
+</script>
+<script src="atencao.js"></script>
+<script src="docs.js"></script>
+<script src="chamada.js"></script>
+  <script src="gravacao.js"></script>
+  <script src="bloqueio.js"></script>
+  <script src="paleta.js?v=3"></script>
+</body>
+</html>

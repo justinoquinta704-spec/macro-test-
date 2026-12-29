@@ -221,4 +221,13 @@ if(f){
     ' School of Communicators · '+
     '<a href="about.html" style="color:#e8cd84">About</a>';
 }
+nav.setAttribute('translate','no');
+
+document.head.insertAdjacentHTML('beforeend','<style>'+
+'@media(min-width:900px){'+
+'#vNav{left:50%;right:auto;transform:translateX(-50%);width:720px;border-radius:24px 24px 0 0}'+
+'body:has(#myCerts) #vNav{width:min(1100px,96vw)}'+
+'.container:has(#myCerts){display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start;max-width:1100px!important;margin:auto}'+
+'#perfBody svg{max-width:520px;display:block;margin:auto}'+
+'}</style>');
 })();

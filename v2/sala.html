@@ -81,7 +81,6 @@ body{color:#1a2238!important}
 </head>
 <body>
 
-<!-- shows any error on the page instead of staying on "Loading…" -->
 <script>
 window.addEventListener('error', function (ev) {
   var m = document.getElementById('lobbyMsg');
@@ -358,4 +357,6 @@ $('gCreate').onclick = async () => {
   try {
     await roomsCol().doc('grp_' + newId()).set({
       name, group: true, members: sel, open: false, theme: 'white', studentsCanDraw: false, mode: 'blank',
-      page: 0, pages: 1, ratio: sc
+      page: 0, pages: 1, ratio: screenRatio(), topic: '', createdBy: user.uid, t: Date.now()
+    });
+   

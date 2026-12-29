@@ -72,7 +72,7 @@ const btn = href => `<a href="${href}" style="display:inline-block;margin-top:8p
     const session = await S.store.init();
     if (!session) { location.href = "index.html"; return; }
     if (session.role === "admin") { location.href = "home.html"; return; }
-            document.getElementById("who").textContent = session.username;
+                { const h = document.getElementById("who"), i = session.username.trim().split(/\s+/).filter((w, k, a) => k === 0 || k === a.length - 1).map(w => w[0].toUpperCase()).join(""); h.style.cssText = "display:flex;align-items:center;gap:14px"; h.innerHTML = '<span style="flex:none;width:56px;height:56px;border-radius:50%;border:2px solid #d9b45b;color:#b8923a;display:flex;align-items:center;justify-content:center;font-size:20px">' + esc(i) + '</span><span>' + esc(session.username) + '</span>'; }
     listDocs("pagamentos", session.uid).then(p => { const end = Math.max(-1, ...p.map(x => monthIdx(x.startMonth) + x.months - 1)), n = new Date(), ok = end >= n.getFullYear() * 12 + n.getMonth() + (new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1).getDate() === 1 ? 1 : 0), e = document.getElementById("lvl"); e.textContent = ok ? "✓ Tuition paid up to " + monthName(end) : "⚠ Tuition payment due"; e.style.color = ok ? "#1e8e4a" : "#c0392b"; }).catch(() => {});
     renderPerformance(session.uid);
 

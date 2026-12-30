@@ -53,7 +53,7 @@
           const day = target.toLocaleDateString(pt ? 'pt-PT' : 'en-GB',
             { day: 'numeric', month: 'long' });
           card.innerHTML =
-            '<div class="hp-top"><h2>Monthly exam</h2><span class="hp-day">' +
+            '<div class="hp-top"><h2>' + (pt ? 'Prova mensal' : 'Monthly exam') + '</h2><span class="hp-day">' +
             day + (data ? ' · ' + data.hour : '') + '</span></div>' +
             '<div class="hp-grid">' +
             names.map(n => '<div class="hp-box"><b></b>' + n + '</div>').join('') +

@@ -1,13 +1,13 @@
 
 <!DOCTYPE html>
-<html lang="en" translate="no" class="notranslate" >
+<html lang="pt" translate="no" class="notranslate">
 <head>
-  <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="Communicators">
-  <meta name="google" content="notranslate">
+<meta name="google" content="notranslate">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Home · Macro Test Platform</title>
+<title>Home · School of Communicators</title>
 
 <style>
 :root{
@@ -18,372 +18,86 @@
   --ink:#1a2238;
   --mut:#5b6785;
 }
-
 *{box-sizing:border-box}
-
-body{
-  margin:0;
-  font-family:Roboto,system-ui,sans-serif;
-  background:var(--bg);
-  color:var(--ink);
-}
-
-/* HEADER */
+body{margin:0;font-family:Roboto,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
 header{
-  background:#071d3d;
-  color:#fff;
-  padding:12px 16px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:12px;
-  min-height:64px;
-  position:relative;
-  z-index:100;
+  background:#071d3d;color:#fff;padding:12px 16px;
+  display:flex;justify-content:space-between;align-items:center;
+  gap:12px;min-height:64px;position:relative;z-index:100
 }
-
-header h1{
-  font-size:18px;
-  margin:0;
-  flex:1;
-  font-weight:600;
-}
-
-.hr{
-  display:flex;
-  gap:8px;
-  align-items:center;
-  flex-shrink:0;
-}
-
+header h1{font-size:18px;margin:0;flex:1;font-weight:600}
+.hr{display:flex;gap:8px;align-items:center;flex-shrink:0}
 header button{
-  color:#fff;
-  background:none;
-  border:1px solid #ffffff55;
-  border-radius:8px;
-  padding:7px 12px;
-  font-size:14px;
+  color:#fff;background:none;border:1px solid #ffffff55;
+  border-radius:8px;padding:7px 12px;font-size:14px
 }
-
-/* MENU */
-.menu{
-  position:relative;
-  background:transparent;
-  border-radius:0;
-  padding:0;
-  margin:0;
-  flex-shrink:0;
-}
-
-.menu summary{
-  list-style:none;
-  font-size:24px;
-  font-weight:400;
-  color:#fff;
-  opacity:.9;
-  cursor:pointer;
-  padding:4px;
-  white-space:nowrap;
-}
-
-.menu summary::-webkit-details-marker{
-  display:none;
-}
-
+.menu{position:relative;background:transparent;border-radius:0;padding:0;margin:0;flex-shrink:0}
+.menu summary{list-style:none;font-size:24px;font-weight:400;color:#fff;opacity:.9;cursor:pointer;padding:4px;white-space:nowrap}
+.menu summary::-webkit-details-marker{display:none}
 .menu-panel{
-  position:absolute;
-  top:42px;
-  left:0;
-  z-index:1000;
-  background:#fff;
-  border-radius:10px;
-  box-shadow:0 4px 16px rgba(0,0,0,.2);
-  min-width:160px;
-  overflow:hidden;
+  position:absolute;top:42px;left:0;z-index:1000;background:#fff;
+  border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.2);
+  min-width:160px;overflow:hidden
 }
-
-.menu-panel a{
-  display:block;
-  padding:14px 18px;
-  color:#143d73;
-  text-decoration:none;
-  font-size:15px;
-}
-
-.menu-panel a:active{
-  background:#e8f0fe;
-}
-
-/* MAIN */
-main{
-  max-width:760px;
-  margin:0 auto;
-  padding:12px;
-}
-
-.card{
-  background:#fff;
-  border-radius:16px;
-  padding:16px;
-  margin-bottom:12px;
-  box-shadow:0 1px 4px #0001;
-}
-
-h2{
-  font-size:18px;
-  color:var(--navy);
-  margin:0 0 12px;
-}
-
-.hello{
-  font-size:22px;
-  font-weight:700;
-  color:var(--navy);
-  margin:0;
-}
-
-.sub{
-  color:var(--mut);
-  font-size:14px;
-  margin-top:4px;
-}
-
-.btns{
-  display:flex;
-  gap:8px;
-  flex-wrap:wrap;
-  margin-top:12px;
-}
-
-.notice{
-  padding:12px;
-  background:#f6f8fc;
-  border-radius:12px;
-  margin-bottom:10px;
-}
-
-.notice h3{
-  margin:0 0 4px;
-  font-size:16px;
-  color:var(--navy);
-}
-
-.notice p{
-  margin:6px 0;
-  white-space:pre-wrap;
-  font-size:15px;
-  line-height:1.45;
-}
-
-.meta{
-  font-size:12px;
-  color:var(--mut);
-  display:flex;
-  gap:8px;
-  flex-wrap:wrap;
-  align-items:center;
-}
-
-.tag{
-  background:var(--soft);
-  color:var(--navy);
-  border-radius:999px;
-  padding:2px 8px;
-  font-size:12px;
-}
-
-.new{
-  background:var(--blue);
-  color:#fff;
-  border-radius:999px;
-  padding:2px 8px;
-  font-size:12px;
-}
-
+.menu-panel a{display:block;padding:14px 18px;color:#143d73;text-decoration:none;font-size:15px}
+.menu-panel a:active{background:#e8f0fe}
+main{max-width:760px;margin:0 auto;padding:12px}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px #0001}
+h2{font-size:18px;color:var(--navy);margin:0 0 12px}
+.hello{font-size:22px;font-weight:700;color:var(--navy);margin:0}
+.sub{color:var(--mut);font-size:14px;margin-top:4px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.notice{padding:12px;background:#f6f8fc;border-radius:12px;margin-bottom:10px}
+.notice h3{margin:0 0 4px;font-size:16px;color:var(--navy)}
+.notice p{margin:6px 0;white-space:pre-wrap;font-size:15px;line-height:1.45}
+.meta{font-size:12px;color:var(--mut);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tag{background:var(--soft);color:var(--navy);border-radius:999px;padding:2px 8px;font-size:12px}
+.new{background:var(--blue);color:#fff;border-radius:999px;padding:2px 8px;font-size:12px}
 input,textarea,select{
-  width:100%;
-  padding:10px;
-  border:1px solid #cfd8ea;
-  border-radius:10px;
-  font-size:15px;
-  font-family:inherit;
-  margin-bottom:8px;
-  background:#fff;
+  width:100%;padding:10px;border:1px solid #cfd8ea;
+  border-radius:10px;font-size:15px;font-family:inherit;
+  margin-bottom:8px;background:#fff
 }
-
-textarea{
-  min-height:90px;
-  resize:vertical;
-}
-
-button.p{
-  background:var(--blue);
-  color:#fff;
-  border:0;
-  border-radius:10px;
-  padding:10px 16px;
-  font-size:15px;
-}
-
-button.p:disabled{
-  opacity:.5;
-}
-
-button.d{
-  background:#fde8e8;
-  color:#b42318;
-  border:0;
-  border-radius:8px;
-  padding:5px 10px;
-  font-size:13px;
-}
-
-a.btn{
-  display:inline-block;
-  background:var(--soft);
-  color:var(--navy);
-  text-decoration:none;
-  border-radius:10px;
-  padding:10px 16px;
-  font-size:15px;
-}
-
-.stu{
-  display:flex;
-  gap:8px;
-  align-items:center;
-  margin-bottom:8px;
-}
-
-.stu span{
-  flex:1;
-  font-size:15px;
-}
-
-.stu input{
-  flex:1;
-  margin:0;
-}
-
-.note{
-  color:var(--mut);
-  font-size:14px;
-}
-
-.msgs{
-  max-height:320px;
-  overflow-y:auto;
-  background:#f6f8fc;
-  border-radius:12px;
-  padding:10px;
-  margin-bottom:8px;
-}
-
-.m{
-  margin-bottom:8px;
-  padding:8px 10px;
-  border-radius:12px;
-  font-size:15px;
-  max-width:85%;
-  white-space:pre-wrap;
-}
-
-.m.me{
-  background:var(--blue);
-  color:#fff;
-  margin-left:auto;
-}
-
-.m.o{
-  background:#fff;
-  border:1px solid #dfe6f3;
-}
-
-.m small{
-  display:block;
-  opacity:.7;
-  font-size:11px;
-  margin-bottom:2px;
-}
-
-details{
-  background:#f6f8fc;
-  border-radius:10px;
-  padding:10px;
-  margin-bottom:8px;
-}
-
-summary{
-  cursor:pointer;
-  font-weight:700;
-  color:var(--navy);
-  padding:2px 0;
-}
-
-.menu{
-  background:transparent;
-  padding:0;
-  margin:0;
-}
-
-.menu summary{
-  font-weight:400;
-  color:#fff;
-  padding:4px;
-}
-
-#err{
-  background:#fde8e8;
-  color:#b42318;
-  padding:10px 16px;
-  font-size:14px;
-}
-
-.hide{
-  display:none!important;
-}
-
-/* MOBILE */
+textarea{min-height:90px;resize:vertical}
+button.p{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:15px}
+button.p:disabled{opacity:.5}
+button.d{background:#fde8e8;color:#b42318;border:0;border-radius:8px;padding:5px 10px;font-size:13px}
+a.btn{display:inline-block;background:var(--soft);color:var(--navy);text-decoration:none;border-radius:10px;padding:10px 16px;font-size:15px}
+.stu{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.stu span{flex:1;font-size:15px}
+.stu input{flex:1;margin:0}
+.note{color:var(--mut);font-size:14px}
+.msgs{max-height:320px;overflow-y:auto;background:#f6f8fc;border-radius:12px;padding:10px;margin-bottom:8px}
+.m{margin-bottom:8px;padding:8px 10px;border-radius:12px;font-size:15px;max-width:85%;white-space:pre-wrap}
+.m.me{background:var(--blue);color:#fff;margin-left:auto}
+.m.o{background:#fff;border:1px solid #dfe6f3}
+.m small{display:block;opacity:.7;font-size:11px;margin-bottom:2px}
+details{background:#f6f8fc;border-radius:10px;padding:10px;margin-bottom:8px}
+summary{cursor:pointer;font-weight:700;color:var(--navy);padding:2px 0}
+.menu{background:transparent;padding:0;margin:0}
+.menu summary{font-weight:400;color:#fff;padding:4px}
+#err{background:#fde8e8;color:#b42318;padding:10px 16px;font-size:14px}
+.hide{display:none!important}
 @media(max-width:480px){
-  header{
-    padding:12px 14px;
-    gap:10px;
-  }
-
-  header h1{
-    font-size:17px;
-  }
-
-  header button{
-    padding:7px 10px;
-    font-size:13px;
-  }
-
-  .menu summary{
-    font-size:23px;
-  }
-
-  .hello{
-    font-size:21px;
-  }
-
-  main{
-    padding:12px;
-  }
+  header{padding:12px 14px;gap:10px}
+  header h1{font-size:17px}
+  header button{padding:7px 10px;font-size:13px}
+  .menu summary{font-size:23px}
+  .hello{font-size:21px}
+  main{padding:12px}
 }
-  .card:has(#notices), #mStu{
+.card:has(#notices),#mStu{
   background:rgba(255,255,255,.07)!important;
-  border:1px solid rgba(255,255,255,.18)!important;
-  color:#f6f4ee;
+  border:1px solid rgba(255,255,255,.18)!important;color:#f6f4ee
 }
-.card:has(#notices) h2, #mStu h2{color:#fff!important;font-size:16px!important}
-#notices, #notices h3, #notices p, #notices .meta{color:#f6f4ee!important}
-#notices .notice, #myMsgs{background:transparent!important;padding:0}
+.card:has(#notices) h2,#mStu h2{color:#fff!important;font-size:16px!important}
+#notices,#notices h3,#notices p,#notices .meta{color:#f6f4ee!important}
+#notices .notice,#myMsgs{background:transparent!important;padding:0}
 #myMsgs{color:#b9c3da}
 #myMsgs .m.o{color:#1a2238}
-  div:has(> #hello) + *{
+div:has(> #hello) + *{
   background:rgba(255,255,255,.07)!important;
-  border:1px solid rgba(255,255,255,.18)!important;
+  border:1px solid rgba(255,255,255,.18)!important
 }
 .card:has(#notices){padding:12px 16px!important}
 .card:has(#notices .notice) h2{display:none}
@@ -394,8 +108,8 @@ html[lang="pt"] #notices h3::before{content:"Avisos · "}
 html[lang="en"] #notices h3::before{content:"Notices · "}
 #notices p{font-size:13px!important;margin:2px 0 0!important}
 #notices .meta{display:none}
-  #mStu{display:none!important}
-  header{min-height:0!important;padding:14px 16px 0!important}
+#mStu{display:none!important}
+header{min-height:0!important;padding:14px 16px 0!important}
 main{padding:8px 12px!important}
 div:has(> #hello){margin:0 0 14px!important}
 div:has(> #hello) > *:not(#hello):not(#grp){margin:8px 0 0!important}
@@ -407,71 +121,65 @@ main{zoom:.80}
 </head>
 
 <body>
-
 <div id="err" class="hide"></div>
 
 <header>
-
-    <details class="menu hide">
+  <details class="menu hide">
     <summary>☰</summary>
     <div class="menu-panel">
       <a href="about.html">About</a>
     </div>
   </details>
 
-  <h1 data-i="home">Home</h1>
+  <h1 data-i="home">Início</h1>
 
   <div class="hr">
-    <button id="lang">PT</button>
-    <button id="out" data-i="logout">Log out</button>
+    <button id="lang" type="button">EN</button>
+    <button id="out" data-i="logout">Sair</button>
   </div>
-
 </header>
 
-  <main>
-
+<main>
   <div style="margin:4px 4px 16px">
     <p class="hello" id="hello" style="color:#f6f4ee"></p>
     <div class="sub" id="grp" style="color:#b9c3da"></div>
-
     <div class="btns">
-      <a class="btn" href="index.html?tests=1" data-i="tests">Tests</a>
-      <a class="btn" href="perfil.html" data-i="profile">Profile</a>
-      <a class="btn" href="sala.html" data-i="classroom">Classroom</a>
+      <a class="btn" href="index.html?tests=1" data-i="tests">Testes</a>
+      <a class="btn" href="perfil.html" data-i="profile">Perfil</a>
+      <a class="btn" href="sala.html" data-i="classroom">Sala de aula</a>
     </div>
   </div>
 
   <div class="card hide" id="tPost">
-    <h2 data-i="post">Post notice</h2>
+    <h2 data-i="post">Publicar aviso</h2>
     <input type="text" id="nTitle" data-p="title">
     <textarea id="nText" data-p="message"></textarea>
     <select id="nTarget"></select>
-    <button class="p" id="nSend" data-i="publish">Publish</button>
+    <button class="p" id="nSend" data-i="publish">Publicar</button>
   </div>
 
   <div class="card">
-    <h2 data-i="notices">Notices</h2>
+    <h2 data-i="notices">Avisos</h2>
     <div id="notices" class="note"></div>
   </div>
 
   <div class="card hide" id="mStu">
-    <h2 data-i="msgTitle">Messages</h2>
+    <h2 data-i="msgTitle">Mensagens ao professor</h2>
     <div id="myMsgs" class="msgs"></div>
     <input type="text" id="mIn" data-p="msgPh">
-    <button class="p" id="mSend" data-i="send">Send</button>
+    <button class="p" id="mSend" data-i="send">Enviar</button>
   </div>
 
   <div class="card hide" id="mInbox">
-    <h2 data-i="inbox">Student messages</h2>
+    <h2 data-i="inbox">Mensagens dos alunos</h2>
     <div id="inbox" class="note"></div>
   </div>
 
   <div class="card hide" id="tGroups">
-    <h2 data-i="groups">Groups</h2>
+    <h2 data-i="groups">Grupos</h2>
     <div id="stuList" class="note"></div>
     <datalist id="gl"></datalist>
   </div>
-
 </main>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -479,7 +187,6 @@ main{zoom:.80}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
 <script>
-
 function showErr(m) {
   const e = document.getElementById('err');
   if (e) {
@@ -489,7 +196,6 @@ function showErr(m) {
 }
 
 window.addEventListener('error', ev => showErr('Error: ' + ev.message));
-
 window.addEventListener('unhandledrejection', ev =>
   showErr('Error: ' + ((ev.reason && ev.reason.message) || ev.reason))
 );
@@ -577,13 +283,15 @@ const TX = {
   }
 };
 
-let lang = 'en';
+/* PORTUGUÊS É O IDIOMA PADRÃO */
+let lang = 'pt';
 
 try {
-  lang = localStorage.getItem('lang') || 'en';
+  const savedLang = localStorage.getItem('lang');
+  lang = savedLang === 'en' ? 'en' : 'pt';
 } catch (e) {}
 
-const t = k => TX[lang][k];
+const t = k => TX[lang][k] || TX.pt[k] || k;
 const $ = id => document.getElementById(id);
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({
@@ -606,7 +314,6 @@ let myGroup = '';
 let notices = [];
 let students = [];
 let seenAtLoad = 0;
-
 let myMsgs = [];
 let allMsgs = [];
 
@@ -619,13 +326,13 @@ try {
 function applyLang() {
   document.documentElement.lang = lang;
 
-  document.querySelectorAll('[data-i]').forEach(el =>
-    el.textContent = t(el.dataset.i)
-  );
+  document.querySelectorAll('[data-i]').forEach(el => {
+    el.textContent = t(el.dataset.i);
+  });
 
-  document.querySelectorAll('[data-p]').forEach(el =>
-    el.placeholder = t(el.dataset.p)
-  );
+  document.querySelectorAll('[data-p]').forEach(el => {
+    el.placeholder = t(el.dataset.p);
+  });
 
   $('lang').textContent = lang === 'en' ? 'PT' : 'EN';
 
@@ -666,24 +373,22 @@ function head() {
 }
 
 auth.onAuthStateChanged(u => {
-
   if (!u) {
     location.href = 'index.html';
     return;
   }
 
   user = u;
-
   isT = (u.email || '').toLowerCase() === TEACHER_EMAIL;
 
   $('tPost').classList.toggle('hide', !isT);
   $('tGroups').classList.toggle('hide', !isT);
   $('mInbox').classList.toggle('hide', !isT);
-    document.querySelector('.hr').classList.toggle('hide', !isT);
   $('mStu').classList.toggle('hide', isT);
 
-  if (!isT) {
+  /* O SELETOR DE IDIOMA FICA DISPONÍVEL PARA TODOS */
 
+  if (!isT) {
     const ref = db.collection('alunos').doc(u.uid);
 
     ref.set({
@@ -701,20 +406,16 @@ auth.onAuthStateChanged(u => {
     db.collection('mensagens')
       .where('uid', '==', u.uid)
       .onSnapshot(s => {
-
         myMsgs = s.docs.map(d => ({
           id: d.id,
           ...d.data()
         })).sort((a, b) => a.t - b.t);
 
         renderMyMsgs();
-
       }, dbErr);
 
   } else {
-
     db.collection('alunos').onSnapshot(s => {
-
       students = s.docs.map(d => ({
         uid: d.id,
         ...d.data()
@@ -724,21 +425,18 @@ auth.onAuthStateChanged(u => {
 
       renderGroups();
       fillTargets();
-
     }, dbErr);
 
     db.collection('mensagens')
       .orderBy('t', 'desc')
       .limit(300)
       .onSnapshot(s => {
-
         allMsgs = s.docs.map(d => ({
           id: d.id,
           ...d.data()
         }));
 
         renderInbox();
-
       }, dbErr);
   }
 
@@ -746,22 +444,18 @@ auth.onAuthStateChanged(u => {
     .orderBy('t', 'desc')
     .limit(50)
     .onSnapshot(s => {
-
       notices = s.docs.map(d => ({
         id: d.id,
         ...d.data()
       }));
 
       renderNotices();
-
     }, dbErr);
 
   applyLang();
-
 });
 
 function renderNotices() {
-
   const box = $('notices');
 
   const list = notices.filter(n =>
@@ -778,16 +472,15 @@ function renderNotices() {
   const locale = lang === 'pt' ? 'pt-PT' : 'en-GB';
 
   list.forEach(n => {
-
     const el = document.createElement('div');
     el.className = 'notice';
 
     const when = new Date(n.t).toLocaleString(locale, {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
+      day:'2-digit',
+      month:'short',
+      year:'numeric',
+      hour:'2-digit',
+      minute:'2-digit'
     });
 
     const tag = n.target === 'all'
@@ -805,9 +498,7 @@ function renderNotices() {
       '</div>';
 
     if (isT) {
-
       const b = document.createElement('button');
-
       b.className = 'd';
       b.textContent = t('del');
       b.style.marginTop = '8px';
@@ -822,7 +513,6 @@ function renderNotices() {
     }
 
     box.appendChild(el);
-
   });
 
   if (!isT) {
@@ -838,30 +528,26 @@ function renderNotices() {
 // MESSAGES
 
 async function sendMsg(uid, name, from, text) {
-
   await db.collection('mensagens').add({
     uid,
     name,
     from,
     text,
-    t: Date.now()
+    t:Date.now()
   });
-
 }
 
 function bubble(m, mine, otherName) {
-
   const d = document.createElement('div');
-
   d.className = 'm ' + (mine ? 'me' : 'o');
 
   const when = new Date(m.t).toLocaleString(
     lang === 'pt' ? 'pt-PT' : 'en-GB',
     {
-      day: '2-digit',
-      month: 'short',
-      hour: '2-digit',
-      minute: '2-digit'
+      day:'2-digit',
+      month:'short',
+      hour:'2-digit',
+      minute:'2-digit'
     }
   );
 
@@ -876,11 +562,9 @@ function bubble(m, mine, otherName) {
 }
 
 function renderMyMsgs() {
-
   if (isT || !user) return;
 
   const box = $('myMsgs');
-
   box.innerHTML = '';
 
   if (!myMsgs.length) {
@@ -898,13 +582,10 @@ function renderMyMsgs() {
 }
 
 $('mSend').onclick = async () => {
-
   const x = $('mIn').value.trim();
-
   if (!x) return;
 
   const b = $('mSend');
-
   b.disabled = true;
 
   try {
@@ -915,7 +596,6 @@ $('mSend').onclick = async () => {
   }
 
   b.disabled = false;
-
 };
 
 $('mIn').onkeydown = e => {
@@ -923,7 +603,6 @@ $('mIn').onkeydown = e => {
 };
 
 function renderInbox() {
-
   if (!isT) return;
 
   const box = $('inbox');
@@ -936,13 +615,11 @@ function renderInbox() {
   const by = {};
 
   allMsgs.forEach(m => {
-
     (by[m.uid] = by[m.uid] || {
-      uid: m.uid,
-      name: m.name || '',
-      msgs: []
+      uid:m.uid,
+      name:m.name || '',
+      msgs:[]
     }).msgs.push(m);
-
   });
 
   const threads = Object.values(by).sort(
@@ -952,27 +629,20 @@ function renderInbox() {
   box.innerHTML = '';
 
   threads.forEach(th => {
-
     th.msgs.sort((a, b) => a.t - b.t);
 
     const d = document.createElement('details');
-
     d.open = openSet.has(th.uid);
 
     d.ontoggle = () => {
-      d.open
-        ? openSet.add(th.uid)
-        : openSet.delete(th.uid);
+      d.open ? openSet.add(th.uid) : openSet.delete(th.uid);
     };
 
     const sm = document.createElement('summary');
-
     sm.textContent = th.name || th.uid;
-
     d.appendChild(sm);
 
     const list = document.createElement('div');
-
     list.className = 'msgs';
 
     th.msgs.forEach(m =>
@@ -984,19 +654,15 @@ function renderInbox() {
     d.appendChild(list);
 
     const inp = document.createElement('input');
-
     inp.type = 'text';
     inp.placeholder = t('reply');
 
     const btn = document.createElement('button');
-
     btn.className = 'p';
     btn.textContent = t('send');
 
     btn.onclick = async () => {
-
       const x = inp.value.trim();
-
       if (!x) return;
 
       btn.disabled = true;
@@ -1009,16 +675,12 @@ function renderInbox() {
       }
 
       btn.disabled = false;
-
     };
 
     d.appendChild(inp);
     d.appendChild(btn);
-
     box.appendChild(d);
-
   });
-
 }
 
 // TEACHER: NOTICES AND GROUPS
@@ -1030,7 +692,6 @@ const groupNames = () => [
 ].sort();
 
 function fillTargets() {
-
   if (!isT) return;
 
   const sel = $('nTarget');
@@ -1045,17 +706,14 @@ function fillTargets() {
     ).join('');
 
   sel.value = [...sel.options].some(o => o.value === cur)
-    ? cur
-    : 'all';
+    ? cur : 'all';
 
   $('gl').innerHTML = groupNames().map(g =>
     '<option value="' + esc(g) + '">'
   ).join('');
-
 }
 
 function renderGroups() {
-
   if (!isT) return;
 
   const box = $('stuList');
@@ -1068,16 +726,13 @@ function renderGroups() {
   box.innerHTML = '';
 
   students.forEach(s => {
-
     const row = document.createElement('div');
-
     row.className = 'stu';
 
     row.innerHTML =
       '<span>' + esc(s.name || s.email || '') + '</span>';
 
     const inp = document.createElement('input');
-
     inp.setAttribute('list', 'gl');
     inp.placeholder = t('groupPh');
     inp.value = s.grupo || '';
@@ -1085,60 +740,49 @@ function renderGroups() {
     inp.onchange = () =>
       db.collection('alunos').doc(s.uid)
         .update({
-          grupo: inp.value.trim() ||
+          grupo:inp.value.trim() ||
           firebase.firestore.FieldValue.delete()
         }).catch(dbErr);
 
     row.appendChild(inp);
-
     box.appendChild(row);
-
   });
-
 }
 
 $('nSend').onclick = async () => {
-
   const title = $('nTitle').value.trim();
   const text = $('nText').value.trim();
 
   if (!title && !text) return;
 
   const btn = $('nSend');
-
   btn.disabled = true;
 
   try {
-
     await db.collection('avisos').add({
       title,
       text,
-      target: $('nTarget').value,
-      t: Date.now()
+      target:$('nTarget').value,
+      t:Date.now()
     });
 
     $('nTitle').value = '';
     $('nText').value = '';
-
   } catch (e) {
     dbErr(e);
   }
 
   btn.disabled = false;
-
 };
 
 applyLang();
-
 </script>
 
 <script src="ring.js"></script>
 <script src="track.js"></script>
 
 <script>
-
 auth.onAuthStateChanged(u => {
-
   if (
     !u ||
     (u.email || '').toLowerCase() !== TEACHER_EMAIL ||
@@ -1149,79 +793,135 @@ auth.onAuthStateChanged(u => {
     'beforeend',
     '<a class="btn" id="resBtn" href="resultados.html">Exercise results</a>'
   );
-
 });
-
 </script>
 
 <footer style="text-align:center;padding:20px;font-size:13px;color:#5f6b7a">
   © 2026 School of Communicators. All rights reserved.
 </footer>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
+
 <script>
 (() => {
   const VAPID = 'BAdzXbQdrGCxpMsrkNMZmA0xvg-6o5y_kwn9R_itcc39nz8B2uyUedrJjEtYr0xRqZocpV9HiMu5TEd8evCFdro';
+
   const M = {
-    en: { h:'Turn on notifications', p:'So you know when your teacher is calling.', b:'Turn on',
-          blocked:'Notifications are blocked. Allow them in your browser settings, then open this page again.',
-          no:'On iPhone: tap Share, then "Add to Home Screen", and open the app from the new icon.' },
-    pt: { h:'Ativar notificações', p:'Para saberes quando o professor está a ligar.', b:'Ativar',
-          blocked:'As notificações estão bloqueadas. Permite-as nas definições do navegador e volta a abrir esta página.',
-          no:'No iPhone: toca em Partilhar, depois "Adicionar ao ecrã principal", e abre a app pelo novo ícone.' }
+    en:{
+      h:'Turn on notifications',
+      p:'So you know when your teacher is calling.',
+      b:'Turn on',
+      blocked:'Notifications are blocked. Allow them in your browser settings, then open this page again.',
+      no:'On iPhone: tap Share, then "Add to Home Screen", and open the app from the new icon.'
+    },
+    pt:{
+      h:'Ativar notificações',
+      p:'Para saberes quando o professor está a ligar.',
+      b:'Ativar',
+      blocked:'As notificações estão bloqueadas. Permite-as nas definições do navegador e volta a abrir esta página.',
+      no:'No iPhone: toca em Partilhar, depois "Adicionar ao ecrã principal", e abre a app pelo novo ícone.'
+    }
   };
-  const supported = 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window;
+
+  const supported =
+    'Notification' in window &&
+    'serviceWorker' in navigator &&
+    'PushManager' in window;
+
   const card = document.createElement('div');
   card.className = 'card hide';
   card.innerHTML = '<h2></h2><p class="note"></p><button class="p"></button>';
+
   document.querySelector('main').prepend(card);
-  const [h, p, b] = card.children;
+
+  const [h,p,b] = card.children;
 
   function draw() {
     const x = M[lang];
+
     h.textContent = x.h;
-    p.textContent = !supported ? x.no : Notification.permission === 'denied' ? x.blocked : x.p;
+    p.textContent = !supported
+      ? x.no
+      : Notification.permission === 'denied'
+        ? x.blocked : x.p;
+
     b.textContent = x.b;
-    b.classList.toggle('hide', !supported || Notification.permission === 'denied');
+    b.classList.toggle(
+      'hide',
+      !supported || Notification.permission === 'denied'
+    );
   }
 
   async function save(uid) {
-    const reg = await navigator.serviceWorker.register('firebase-messaging-sw.js', { scope: './push/' });
+    const reg = await navigator.serviceWorker.register(
+      'firebase-messaging-sw.js',
+      {scope:'./push/'}
+    );
+
     const sw = reg.installing || reg.waiting;
-    if (!reg.active && sw) await new Promise(ok => sw.addEventListener('statechange', () => {
-      if (sw.state === 'activated') ok();
-    }));
-    const token = await firebase.messaging().getToken({ vapidKey: VAPID, serviceWorkerRegistration: reg });
-    await db.collection('alunos').doc(uid).set({ fcm: token }, { merge: true });
+
+    if (!reg.active && sw) {
+      await new Promise(ok =>
+        sw.addEventListener('statechange', () => {
+          if (sw.state === 'activated') ok();
+        })
+      );
+    }
+
+    const token = await firebase.messaging().getToken({
+      vapidKey:VAPID,
+      serviceWorkerRegistration:reg
+    });
+
+    await db.collection('alunos').doc(uid).set(
+      {fcm:token},
+      {merge:true}
+    );
+
     card.classList.add('hide');
   }
 
   b.onclick = async () => {
     b.disabled = true;
+
     try {
-      if (await Notification.requestPermission() === 'granted') await save(auth.currentUser.uid);
-    } catch (e) { showErr('Notifications: ' + (e.code || e.message)); }
+      if (await Notification.requestPermission() === 'granted') {
+        await save(auth.currentUser.uid);
+      }
+    } catch (e) {
+      showErr('Notifications: ' + (e.code || e.message));
+    }
+
     b.disabled = false;
     draw();
   };
+
   $('lang').addEventListener('click', draw);
 
   auth.onAuthStateChanged(u => {
     if (!u || (u.email || '').toLowerCase() === TEACHER_EMAIL) return;
+
     draw();
     card.classList.remove('hide');
+
     if (supported && Notification.permission === 'granted') {
-      save(u.uid).catch(e => showErr('Notifications: ' + (e.code || e.message)));
+      save(u.uid).catch(e =>
+        showErr('Notifications: ' + (e.code || e.message))
+      );
     }
   });
 })();
 </script>
-  <script src="fluencia.js?v=2"></script>
-  <script src="hora-prova.js?v=2"></script>
-  <script src="natal.js?v=2"></script>
-  <script src="visual.js"></script>
-  <script>
+
+<script src="fluencia.js?v=2"></script>
+<script src="hora-prova.js?v=2"></script>
+<script src="natal.js?v=2"></script>
+<script src="visual.js"></script>
+
+<script>
 auth.onAuthStateChanged(u => {
   if (!u || (u.email || '').toLowerCase() !== TEACHER_EMAIL || $('provaBtn')) return;
+
   document.querySelector('.btns').insertAdjacentHTML(
     'beforeend',
     '<a class="btn" id="provaBtn" href="prova.html">Monthly exam</a>'

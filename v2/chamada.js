@@ -1,5 +1,5 @@
-/* School of Communicators: call panel collapsed into a corner button + speaker button.
-   Load it in sala.html after the other scripts. */
+/* School of Communicators: painel de chamadas recolhido num botão de canto + botão do altifalante.
+   Carregar em sala.html depois dos outros scripts. */
 (function () {
   const bar = document.getElementById('callbar');
   const stage = document.getElementById('stage');
@@ -17,24 +17,24 @@
   fab.id = 'callFab';
   fab.className = 'hide';
   fab.textContent = '☰';
-  fab.setAttribute('aria-label', 'Call');
+  fab.setAttribute('aria-label', 'Chamada');
   stage.appendChild(fab);
   fab.onclick = () => bar.classList.toggle('mini');
 
   const spk = document.createElement('button');
   spk.style.cssText = 'background:#334155;color:#fff';
-  spk.textContent = 'Speaker';
+  spk.textContent = 'Altifalante';
   bar.insertBefore(spk, document.getElementById('endBtn'));
 
   let inCall = false;
   new MutationObserver(() => {
     const active = !bar.classList.contains('hide');
     if (active && !inCall) { inCall = true; bar.classList.add('mini'); }
-    if (!active && inCall) { inCall = false; speakerOn = false; spk.textContent = 'Speaker'; }
+    if (!active && inCall) { inCall = false; speakerOn = false; spk.textContent = 'Altifalante'; }
     fab.classList.toggle('hide', !active);
   }).observe(bar, { attributes: true, attributeFilter: ['class'] });
 
-  /* open the panel by itself if the call fails, so the backup button is seen */
+  /* Abrir o painel automaticamente se a chamada falhar, para mostrar o botão alternativo. */
   new MutationObserver(() => {
     if (!fbBtn.classList.contains('hide')) bar.classList.remove('mini');
   }).observe(fbBtn, { attributes: true, attributeFilter: ['class'] });
@@ -42,17 +42,17 @@
   let speakerOn = false;
   spk.onclick = async () => {
     try {
-      if (!rau.setSinkId) throw new Error('not supported');
+      if (!rau.setSinkId) throw new Error('não suportado');
       const outs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audiooutput');
       const loud = outs.find(d => /speaker|alto/i.test(d.label));
-      if (!loud) throw new Error('no speaker listed');
+      if (!loud) throw new Error('nenhum altifalante encontrado');
       const id = speakerOn ? '' : loud.deviceId;
       await rau.setSinkId(id);
       if (gcall && gcall.ac.setSinkId) await gcall.ac.setSinkId(id);
       speakerOn = !speakerOn;
-      spk.textContent = speakerOn ? 'Speaker off' : 'Speaker';
+      spk.textContent = speakerOn ? 'Desligar altifalante' : 'Altifalante';
     } catch (e) {
-      toast('This phone does not let the app change the speaker.');
+      toast('Este telemóvel não permite alterar o altifalante através da aplicação.');
     }
   };
 })();

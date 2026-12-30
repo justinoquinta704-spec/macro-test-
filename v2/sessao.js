@@ -4,7 +4,73 @@
   const S1 = ['experience', 'explain', 'unexpected', 'listen'];
   const SPOKEN = [...S1, 'problem', 'debate'];
   const MAX_WARN = 3;
-  const STOPPED = 'Your exam was stopped after 3 attention warnings. Your answers were sent. Talk to your teacher to explain what happened.';
+  const MAX_WARN = 3;
+
+  const EN = localStorage.getItem('lang') === 'en';
+  const L = EN ? {
+    stopped: 'Your exam was stopped after 3 attention warnings. Your answers were sent. Talk to your teacher to explain what happened.',
+    title: 'Monthly exam',
+    close: 'Close',
+    completed: 'You have completed this exam.',
+    s1Done: 'Session 1 is done. Come back tomorrow for Session 2.',
+    missedS2: 'You missed Session 2. Ask your teacher to reopen it.',
+    confirmStart: n => 'Start Session ' + n + ' now? You have 60 minutes. ',
+    confirmCont: n => 'Continue Session ' + n + '? ',
+    rules: 'Your camera checks if you are looking at the screen. ' +
+      'If you look away for 8 seconds you get a warning and a photo is taken and sent to your teacher. ' +
+      'The third warning stops the exam.',
+    noCamera: 'The camera check could not start. Allow the camera and try again.',
+    finished: n => 'Session ' + n + ' finished.' + (n === 1 ? ' Come back tomorrow for Session 2.' : ''),
+    warnLast: 'Third warning. The exam is stopping.',
+    warnN: n => 'Warning ' + n + ' of 3: look at the screen.',
+    heading: (s, qn, tot) => 'Session ' + s + ' · Question ' + qn + ' of ' + tot,
+    timeLeft: 'Time left: ',
+    playAudio: k => 'Play audio (' + k + ' left)',
+    saveCont: 'Save and continue',
+    answerFirst: 'Answer the question first.',
+    notSaved: 'Not saved. Tap to try again',
+    startRec: 'Start recording',
+    sending: 'Sending your answer…',
+    notSent: e => 'Not sent: ' + e + '. Tap to try again',
+    recording: '⏺ Recording… Tap to stop and send',
+    allowMic: 'Allow the microphone and try again.',
+    error: e => 'Error: ' + e,
+    opening: 'Opening session…',
+    openSession: 'Open my session',
+    micOkPrefix: 'Microphone allowed'
+  } : {
+    stopped: 'A tua prova foi parada após 3 advertências de atenção. As tuas respostas foram enviadas. Fala com o teu professor para explicar o que aconteceu.',
+    title: 'Prova mensal',
+    close: 'Fechar',
+    completed: 'Já concluíste esta prova.',
+    s1Done: 'A sessão 1 está feita. Volta amanhã para a sessão 2.',
+    missedS2: 'Falhaste a sessão 2. Pede ao teu professor para a reabrir.',
+    confirmStart: n => 'Começar a sessão ' + n + ' agora? Tens 60 minutos. ',
+    confirmCont: n => 'Continuar a sessão ' + n + '? ',
+    rules: 'A tua câmara verifica se estás a olhar para o ecrã. ' +
+      'Se olhares para o lado durante 8 segundos recebes uma advertência e é tirada uma foto enviada ao teu professor. ' +
+      'À terceira advertência a prova para.',
+    noCamera: 'Não foi possível iniciar a verificação da câmara. Permite o acesso à câmara e tenta outra vez.',
+    finished: n => 'Sessão ' + n + ' terminada.' + (n === 1 ? ' Volta amanhã para a sessão 2.' : ''),
+    warnLast: 'Terceira advertência. A prova está a parar.',
+    warnN: n => 'Advertência ' + n + ' de 3: olha para o ecrã.',
+    heading: (s, qn, tot) => 'Sessão ' + s + ' · Pergunta ' + qn + ' de ' + tot,
+    timeLeft: 'Tempo restante: ',
+    playAudio: k => 'Ouvir áudio (faltam ' + k + ')',
+    saveCont: 'Guardar e continuar',
+    answerFirst: 'Responde primeiro à pergunta.',
+    notSaved: 'Não foi guardado. Toca para tentar outra vez',
+    startRec: 'Começar a gravar',
+    sending: 'A enviar a tua resposta…',
+    notSent: e => 'Não enviado: ' + e + '. Toca para tentar outra vez',
+    recording: '⏺ A gravar… Toca para parar e enviar',
+    allowMic: 'Permite o acesso ao microfone e tenta outra vez.',
+    error: e => 'Erro: ' + e,
+    opening: 'A abrir a sessão…',
+    openSession: 'Abrir a minha sessão',
+    micOkPrefix: 'Microfone permitido'
+  };
+
   let running = false;
   let onWarn = null;
 
@@ -70,13 +136,13 @@
     if (window.ProvaAtencao) window.ProvaAtencao.stop();
 
     const card = screen();
-    const b = el('button', 'Close');
+    const b = el('button', L.close);
 
     b.style.cssText = 'width:100%;padding:16px;background:#e8cd84;color:#0f1e3d;border:0;border-radius:14px;font-size:16px;font-weight:700;margin-top:20px';
 
     b.onclick = () => document.getElementById('examScreen').remove();
 
-    card.append(el('h2', 'Monthly exam'), el('p', text), b);
+    card.append(el('h2', L.title), el('p', text), b);
   }
 
   async function open() {
@@ -112,42 +178,38 @@
     let n = 1;
     let data = one;
 
-    if (one && one.stopped) return message(STOPPED);
+    if (one && one.stopped) return message(L.stopped);
 
     if (one && one.finishedAt) {
       n = 2;
       data = (await F.getDoc(ref(2))).data();
 
-      if (data && data.stopped) return message(STOPPED);
-      if (data && data.finishedAt) return message('You have completed this exam.');
+      if (data && data.stopped) return message(L.stopped);
+      if (data && data.finishedAt) return message(L.completed);
 
       if (!data) {
         const day = t => new Date(t).toDateString();
 
         if (day(one.finishedAt) === day(Date.now())) {
-          return message('Session 1 is done. Come back tomorrow for Session 2.');
+          return message(L.s1Done);
         }
 
         if (day(one.finishedAt) !== day(Date.now() - 86400000)) {
-          return message('You missed Session 2. Ask your teacher to reopen it.');
+          return message(L.missedS2);
         }
       }
     }
 
     const fresh = !data || !data.startedAt;
 
-    const rules = 'Your camera checks if you are looking at the screen. ' +
-      'If you look away for 8 seconds you get a warning and a photo is taken and sent to your teacher. ' +
-      'The third warning stops the exam.';
-
-    if (!confirm((fresh ? 'Start Session ' + n + ' now? You have 60 minutes. ' : 'Continue Session ' + n + '? ') + rules)) return;
+    if (!confirm((fresh ? L.confirmStart(n) : L.confirmCont(n)) + L.rules)) return;
 
     // The camera starts first, so a camera problem does not use exam time
     try {
       await loadAttention();
       await window.ProvaAtencao.start(info => onWarn && onWarn(info));
     } catch (e) {
-      return message('The camera check could not start. Allow the camera and try again.');
+      return message(L.noCamera);
     }
 
     if (fresh) {
@@ -211,8 +273,7 @@
       try {
         await F.setDoc(ref, { finishedAt: Date.now() }, { merge: true });
 
-        message('Session ' + n + ' finished.' +
-          (n === 1 ? ' Come back tomorrow for Session 2.' : ''));
+        message(L.finished(n));
       } catch (e) {
         setTimeout(finish, 5000);
       }
@@ -247,9 +308,7 @@
 
       keep(patch);
 
-      banner(last
-        ? 'Third warning. The exam is stopping.'
-        : 'Warning ' + number + ' of 3: look at the screen.');
+      banner(last ? L.warnLast : L.warnN(number));
 
       if (last) {
         window.ProvaAtencao.stop();
@@ -274,7 +333,7 @@
     };
 
     function question() {
-      if (data.stopped) return message(STOPPED);
+      if (data.stopped) return message(L.stopped);
 
       const left = items.filter(it => !data.answers[it.n]);
 
@@ -288,8 +347,7 @@
 
       const questionNumber = items.length - left.length + 1;
 
-      const heading = el('h3',
-        'Session ' + n + ' · Question ' + questionNumber + ' of ' + items.length);
+      const heading = el('h3', L.heading(n, questionNumber, items.length));
 
       heading.style.cssText = 'font-family:Georgia,serif;font-size:21px;font-weight:400;color:#e8cd84;margin:8px 0 18px';
 
@@ -320,7 +378,7 @@
 
         const s = Math.max(0, Math.round((end - Date.now()) / 1000));
 
-        clock.textContent = 'Time left: ' +
+        clock.textContent = L.timeLeft +
           Math.floor(s / 60) + ':' +
           String(s % 60).padStart(2, '0');
 
@@ -334,7 +392,7 @@
       if (it.task === 'listen') {
         let plays = 0;
 
-        const play = el('button', 'Play audio (2 left)');
+        const play = el('button', L.playAudio(2));
 
         play.style.cssText = 'width:100%;padding:16px;background:rgba(255,255,255,.12);color:#e8cd84;border:1px solid #e8cd8455;border-radius:14px;font-size:16px;font-weight:600;margin:12px 0;cursor:pointer';
 
@@ -348,7 +406,7 @@
             speechSynthesis.speak(u);
           });
 
-          play.textContent = 'Play audio (' + (2 - ++plays) + ' left)';
+          play.textContent = L.playAudio(2 - ++plays);
           play.disabled = plays === 2;
         };
 
@@ -392,14 +450,14 @@
         value = () => t.value.trim();
       }
 
-      const b = el('button', 'Save and continue');
+      const b = el('button', L.saveCont);
 
       b.style.cssText = 'display:block;width:100%;padding:17px;background:#e8cd84;color:#0f1e3d;border:0;border-radius:14px;font-size:16px;font-weight:700;margin:22px 0;cursor:pointer';
 
       const send = async force => {
         const v = value();
 
-        if (!v && !force) return alert('Answer the question first.');
+        if (!v && !force) return alert(L.answerFirst);
 
         b.disabled = true;
 
@@ -409,7 +467,7 @@
           question();
         } catch (e) {
           b.disabled = false;
-          b.textContent = 'Not saved. Tap to try again';
+          b.textContent = L.notSaved;
         }
       };
 
@@ -421,7 +479,7 @@
     }
 
     function record(card, it) {
-      const b = el('button', 'Start recording');
+      const b = el('button', L.startRec);
 
       b.style.cssText = 'display:block;width:100%;padding:20px;background:#e8cd84;color:#0f1e3d;border:0;border-radius:16px;font-size:18px;font-weight:700;cursor:pointer;margin:20px 0';
 
@@ -429,7 +487,7 @@
 
       const upload = async blob => {
         b.disabled = true;
-        b.textContent = 'Sending your answer…';
+        b.textContent = L.sending;
 
         try {
           const audioId = await send64(user, blob,
@@ -442,7 +500,7 @@
           question();
         } catch (e) {
           b.disabled = false;
-          b.textContent = 'Not sent: ' + (e.code || e.message) + '. Tap to try again';
+          b.textContent = L.notSent(e.code || e.message);
           b.onclick = () => upload(blob);
         }
       };
@@ -476,7 +534,7 @@
 
           rec.start(1000);
 
-          b.textContent = '⏺ Recording… Tap to stop and send';
+          b.textContent = L.recording;
 
           stopNow = () => {
             if (rec.state === 'recording') rec.stop();
@@ -484,7 +542,7 @@
 
           b.onclick = stopNow;
         } catch (e) {
-          alert('Allow the microphone and try again.');
+          alert(L.allowMic);
         }
       };
     }
@@ -505,11 +563,11 @@
     if (!card || document.getElementById('goExam')) return;
 
     const mic = [...card.querySelectorAll('button')]
-      .find(b => b.textContent.startsWith('Microphone allowed'));
+      .find(b => b.textContent.startsWith(L.micOkPrefix));
 
     if (!mic) return;
 
-    const go = el('button', 'Open my session');
+    const go = el('button', L.openSession);
 
     go.id = 'goExam';
 
@@ -519,14 +577,14 @@
 
     go.onclick = () => {
       go.disabled = true;
-      go.textContent = 'Opening session…';
+      go.textContent = L.opening;
 
       open()
-        .catch(e => message('Error: ' + (e.code || e.message)))
+        .catch(e => message(L.error(e.code || e.message)))
         .finally(() => {
           if (go.isConnected) {
             go.disabled = false;
-            go.textContent = 'Open my session';
+            go.textContent = L.openSession;
           }
         });
     };

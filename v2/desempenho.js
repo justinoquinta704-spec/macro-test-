@@ -1,6 +1,5 @@
 const escHtml = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
 
-/* PT/EN — usa o mesmo localStorage.lang do perfil.html (default PT, "en" é EN) */
 const D_LANG = (() => {
   const en = localStorage.getItem('lang') === 'en';
   return en ? {
@@ -34,7 +33,6 @@ const D_LANG = (() => {
   };
 })();
 
-/* Tabela oficial do fluencia.js: [nível, meses, peso%, cor] */
 const FLUENCY_LEVELS = [
   { n: 'A1', meses: 5, w: 18 },
   { n: 'A2', meses: 4, w: 17 },
@@ -53,26 +51,69 @@ function calcFluency(m) {
   return { seg, pct: Math.round(pct) };
 }
 
-function performanceChart(tests, exercises, exams = []) {
-  const all = [...exercises.map(x => ({ ...x, k: 'e' })), ...exams.map(x => ({ ...x, k: 'm' }))]
-    .sort((a, b) => a.when - b.when);
+/* ===== CORES DO GRÁFICO ===== */
+const PERF_COLORS = {
+  e: '#f59e0b', /* Exercícios — dourado/laranja */
+  m: '#38bdf8'  /* Prova mensal — azul */
+};
+
+function performanceChart(tests, exercises = [], exams = []) {
+  const ex = (exercises || []).filter(r => r && isFinite(r.pct));
+  const mx = (exams || []).filter(r => r && isFinite(r.pct));
+
+  const all = [...ex.map(x => ({ ...x, k: 'e' })), ...mx.map(x => ({ ...x, k: 'm' }))]
+    .sort((a, b) => (a.when || 0) - (b.when || 0));
+
   if (!all.length) return "<p class='muted'>" + D_LANG.noResults + "</p>";
-  const X = i => all.length === 1 ? 170 : 40 + i * 260 / (all.length - 1);
-  const Y = p => 180 - p * 1.6;
+
+  const W = 340, H = 215;
+  const left = 44, right = 326, top = 24, bottom = 168;
+
+  const Y = p => bottom - (Math.max(0, Math.min(100, p)) / 100) * (bottom - top);
+  const X = i => all.length === 1 ? (left + right) / 2 : left + i * (right - left) / (all.length - 1);
+
   const grid = [0, 50, 100].map(v =>
-    `<line x1="34" x2="310" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,.16)"/>
-     <text x="0" y="${Y(v) + 4}" font-size="11" fill="#b9c3da">${v}%</text>`).join('');
-  const line = (k, color) => {
+    `<line x1="${left}" x2="${right}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,.16)"/>` +
+    `<text x="${left - 8}" y="${Y(v) + 4}" font-size="11" text-anchor="end" fill="#b9c3da">${v}%</text>`
+  ).join('');
+
+  const xlabels = all.map((r, i) => {
+    if (!r.when) return '';
+    const d = new Date(r.when);
+    if (isNaN(d)) return '';
+    const lbl = String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
+    return `<text x="${X(i)}" y="${bottom + 17}" font-size="10" text-anchor="middle" fill="#9fb0c8">${lbl}</text>`;
+  }).join('');
+
+  const series = (k, color) => {
     const pts = all.map((r, i) => ({ ...r, x: X(i) })).filter(r => r.k === k);
     if (!pts.length) return '';
-    return `<polyline fill="none" stroke="${color}" stroke-width="2.5" points="${pts.map(r => r.x + ',' + Y(r.pct)).join(' ')}"/>` +
-      pts.map(r => `<circle cx="${r.x}" cy="${Y(r.pct)}" r="4" fill="${color}"/>
-        <text x="${r.x}" y="${Y(r.pct) - 8}" font-size="11" text-anchor="middle" fill="${color}">${r.pct}</text>`).join('');
+    const line = pts.length > 1
+      ? `<polyline fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${pts.map(r => r.x + ',' + Y(r.pct)).join(' ')}"/>`
+      : '';
+    const dots = pts.map(r =>
+      `<circle cx="${r.x}" cy="${Y(r.pct)}" r="4.5" fill="${color}" stroke="#0b162a" stroke-width="1.5"/>` +
+      `<text x="${r.x}" y="${Y(r.pct) - 9}" font-size="11" font-weight="700" text-anchor="middle" fill="${color}">${r.pct}</text>`
+    ).join('');
+    return line + dots;
   };
+
   const avg = a => a.length ? Math.round(a.reduce((s, r) => s + r.pct, 0) / a.length) + '%' : '–';
-  return `<svg viewBox="0 0 320 190" style="width:100%">${grid}${line('e', '#f59e0b')}${line('m', '#2fbf71')}</svg>
-    <p><b style="color:#f59e0b">● ${D_LANG.exercises}</b> <span class="muted">${D_LANG.avg} ${avg(exercises)}</span><br>
-    <b style="color:#2fbf71">● ${D_LANG.monthly}</b> <span class="muted">${D_LANG.avg} ${avg(exams)}</span></p>`;
+
+  return `
+  <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${grid}${xlabels}${series('e', PERF_COLORS.e)}${series('m', PERF_COLORS.m)}</svg>
+  <div style="display:flex;flex-direction:column;gap:6px;margin-top:10px">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${PERF_COLORS.e};box-shadow:0 0 0 3px rgba(245,158,11,.2)"></span>
+      <b style="color:${PERF_COLORS.e} !important">${D_LANG.exercises}</b>
+      <span class="muted" style="color:#b9c3da !important">${D_LANG.avg} ${avg(ex)}</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${PERF_COLORS.m};box-shadow:0 0 0 3px rgba(56,189,248,.2)"></span>
+      <b style="color:${PERF_COLORS.m} !important">${D_LANG.monthly}</b>
+      <span class="muted" style="color:#b9c3da !important">${D_LANG.avg} ${avg(mx)}</span>
+    </div>
+  </div>`;
 }
 
 let perfUnsubs = [];
@@ -145,22 +186,20 @@ function renderTopCard() {
   ).length;
 
   const mine = Number(topState.base || 0) + provas;
-  const { seg, pct } = calcFluency(mine);
+  const { seg } = calcFluency(mine);
 
   const cur = seg.find(s => s.f < 1);
   const level = cur ? cur.n : 'B2';
-  const done = seg.filter(s => s.f === 1).map(s => s.n + ' ✓').join(' · ');
 
   const curDone = cur ? cur.d : 0;
   const curTotal = cur ? cur.meses : 0;
   const curLeft = curTotal - curDone;
   const curPct = cur ? Math.round(cur.f * 100) : 100;
-  const totalMonths = 27;
-  const totalLeftMonths = Math.max(0, totalMonths - mine);
 
   const monthName = new Date().toLocaleDateString(D_LANG.locale, { month: 'long' });
   const classes = countClassesMonth();
   const r = 36, c = 2 * Math.PI * r, off = c * (1 - curPct / 100);
+
   box.innerHTML =
     '<div style="display:flex;align-items:center;gap:18px;margin-top:14px">' +
       '<svg width="92" height="92" viewBox="0 0 92 92" style="flex:none">' +
@@ -175,7 +214,7 @@ function renderTopCard() {
       '</div>' +
     '</div>' +
     '<div style="font-size:14px;color:#b9c3da;margin-top:10px">' + D_LANG.classesLabel(classes) + D_LANG.inMonth + escHtml(monthName) + '</div>';
-  }
+}
 
 function renderPerfChart() {
   const body = document.getElementById('perfBody');

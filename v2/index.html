@@ -17,6 +17,33 @@ if ('serviceWorker' in navigator) {
 
 <body>
 
+<!-- SPLASH -->
+<div id="splash">
+  <div class="sp-box">
+    <div class="sp-ring"></div>
+    <svg width="104" height="104" viewBox="0 0 120 120" fill="none" stroke="#e8cd84" stroke-width="4"><circle cx="60" cy="60" r="54"/><circle cx="60" cy="60" r="45" stroke-width="1.5"/><text x="60" y="74" text-anchor="middle" font-family="Georgia,serif" font-size="40" fill="#e8cd84" stroke="none">SC</text></svg>
+  </div>
+</div>
+<style>
+#splash{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 0 25%,#2a4a8f 0,transparent 55%),radial-gradient(circle at 100% 100%,#6e5c20 0,transparent 50%),#0b162a}
+#splash .sp-box{position:relative;width:132px;height:132px;display:flex;align-items:center;justify-content:center}
+#splash .sp-ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(transparent 25%,#e8cd84);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));animation:spSpin .8s linear infinite}
+@keyframes spSpin{to{transform:rotate(360deg)}}
+</style>
+<script>
+(function () {
+  var s = document.getElementById("splash");
+  var seen = false;
+  try { seen = sessionStorage.getItem("scSplash"); sessionStorage.setItem("scSplash", "1"); } catch (e) {}
+  if (seen) { s.remove(); return; }
+  var start = Date.now();
+  var t = setInterval(function () {
+    var ready = document.querySelector("#view-login:not(.hidden), #view-admin:not(.hidden), #view-student:not(.hidden)");
+    if (ready || Date.now() - start > 10000) { clearInterval(t); s.remove(); }
+  }, 100);
+})();
+</script>
+
 <header>
   <h1>SCHOOL OF COMMUNICATORS</h1>
     <a id="homeLink" class="hidden" href="home.html" style="color:#fff;font-size:14px">← Home</a>

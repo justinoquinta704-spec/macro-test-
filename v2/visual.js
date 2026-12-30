@@ -234,4 +234,16 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
 '.container:has(#myCerts){display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start;max-width:1100px!important;margin:auto}'+
 '#perfBody svg{max-width:520px;display:block;margin:auto}'+
 '}</style>');
+if(page==='home.html'){
+  const hideOut=()=>{
+    const h=document.getElementById('hello');
+    if(!h||h.textContent.includes('justinoquinta704'))return;
+    document.querySelectorAll('button,a').forEach(b=>{
+      if(/^(sair|log ?out)$/i.test(b.textContent.trim()))
+        b.style.setProperty('display','none','important');
+    });
+  };
+  hideOut();
+  new MutationObserver(hideOut).observe(document.body,{childList:true,subtree:true,characterData:true});
+}
 })();

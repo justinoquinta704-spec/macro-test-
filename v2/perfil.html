@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Profile · Macro Test Platform</title>
+<title>Profile · School of Communicators</title>
 <link rel="stylesheet" href="style.css">
 <style>
 body .card{background:rgba(255,255,255,.075)!important;border:1px solid rgba(255,255,255,.18)!important;color:#f6f4ee!important;box-shadow:0 20px 60px #0005,inset 0 1px 0 rgba(255,255,255,.08)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
@@ -14,51 +15,129 @@ body .card .question{background:rgba(255,255,255,.06)!important;border-color:rgb
 body .card .question a,body .card button{background:#e8cc84!important;color:#0b1733!important}
 body .card #outBtn{background:transparent!important;color:#e8cc84!important;border:1px solid #e8cc84!important}
 body .card svg text[fill="#5b6785"]{fill:#b9c3da}
+#langBtn{margin-top:8px;padding:10px 16px;border-radius:8px;cursor:pointer}
 </style>
 </head>
 <body>
 
 <header>
-  <h1>MY PROFILE</h1>
-  <p>Your account</p>
+  <h1 id="pageTitle">O MEU PERFIL</h1>
+  <p id="pageSubtitle">A tua conta</p>
 </header>
 
 <div class="container">
   <div class="card">
-    <h2 id="who">Loading…</h2>
+    <h2 id="who">A carregar…</h2>
     <p id="lvl" class="muted"></p>
-    
     <p id="msg" class="msg" role="alert"></p>
   </div>
 
-  <!-- My classes foi movido para a Sala -->
+  <div class="card">
+    <h3 id="certTitle">Os meus certificados</h3>
+    <div id="myCerts"><p class="muted">A carregar…</p></div>
+  </div>
 
   <div class="card">
-    <h3>My certificates</h3>
-    <div id="myCerts"><p class="muted">Loading…</p></div>
+    <h3 id="receiptTitle">Os meus recibos</h3>
+    <div id="myRecs"><p class="muted">A carregar…</p></div>
   </div>
 
   <div class="card">
-    <h3>My receipts</h3>
-    <div id="myRecs"><p class="muted">Loading…</p></div>
+    <h3 id="settingsTitle">Definições</h3>
+    <button id="langBtn" type="button">English</button>
+    <button class="secondary" id="outBtn" style="display:block;margin-top:24px">Terminar sessão</button>
   </div>
-    <div class="card">
-    <h3>Settings</h3>
-    <button id="langBtn"></button>
-          <button class="secondary" id="outBtn" style="display:block;margin-top:24px">Log out</button>
-  </div>
-  <script>
-  (() => {
-    const b = document.getElementById('langBtn');
-    const get = () => localStorage.getItem('lang') || 'en';
-    b.textContent = get() === 'en' ? 'Português' : 'English';
-    b.onclick = () => {
-      localStorage.setItem('lang', get() === 'en' ? 'pt' : 'en');
-      location.reload();
-    };
-  })();
-  </script>
 </div>
+
+<script>
+const LANG = {
+  pt: {
+    pageTitle: "O MEU PERFIL",
+    pageSubtitle: "A tua conta",
+    loading: "A carregar…",
+    certTitle: "Os meus certificados",
+    receiptTitle: "Os meus recibos",
+    settingsTitle: "Definições",
+    logout: "Terminar sessão",
+    open: "Abrir",
+    noCerts: "Ainda não tens certificados. Eles aparecerão aqui depois de passares num teste.",
+    noReceipts: "Ainda não tens recibos.",
+    paidUntil: "✓ Propina paga até ",
+    paymentDue: "⚠ Pagamento da propina pendente",
+    loadError: "Não foi possível carregar o teu perfil: ",
+    certificate: "Certificado",
+    certTypes: {
+      achievement: "Conquista",
+      class: "Aula",
+      level: "Nível",
+      course: "Curso"
+    }
+  },
+  en: {
+    pageTitle: "MY PROFILE",
+    pageSubtitle: "Your account",
+    loading: "Loading…",
+    certTitle: "My certificates",
+    receiptTitle: "My receipts",
+    settingsTitle: "Settings",
+    logout: "Log out",
+    open: "Open",
+    noCerts: "No certificates yet. They appear here after you pass a test.",
+    noReceipts: "No receipts yet.",
+    paidUntil: "✓ Tuition paid up to ",
+    paymentDue: "⚠ Tuition payment due",
+    loadError: "Could not load your profile: ",
+    certificate: "Certificate",
+    certTypes: {
+      achievement: "Achievement",
+      class: "Class",
+      level: "Level",
+      course: "Course"
+    }
+  }
+};
+
+let lang = localStorage.getItem("lang") === "en" ? "en" : "pt";
+
+function tr(key) {
+  return LANG[lang][key] || LANG.pt[key] || key;
+}
+
+function applyProfileLanguage() {
+  document.documentElement.lang = lang;
+
+  document.getElementById("pageTitle").textContent = tr("pageTitle");
+  document.getElementById("pageSubtitle").textContent = tr("pageSubtitle");
+  document.getElementById("certTitle").textContent = tr("certTitle");
+  document.getElementById("receiptTitle").textContent = tr("receiptTitle");
+  document.getElementById("settingsTitle").textContent = tr("settingsTitle");
+  document.getElementById("outBtn").textContent = tr("logout");
+  document.getElementById("langBtn").textContent = lang === "pt" ? "English" : "Português";
+
+  const who = document.getElementById("who");
+  if (who.textContent === "Loading…" || who.textContent === "A carregar…") {
+    who.textContent = tr("loading");
+  }
+
+  const certs = document.getElementById("myCerts");
+  const recs = document.getElementById("myRecs");
+
+  if (certs.querySelector(".initial-loading")) {
+    certs.innerHTML = `<p class="muted initial-loading">${tr("loading")}</p>`;
+  }
+  if (recs.querySelector(".initial-loading")) {
+    recs.innerHTML = `<p class="muted initial-loading">${tr("loading")}</p>`;
+  }
+}
+
+document.getElementById("langBtn").addEventListener("click", () => {
+  lang = lang === "pt" ? "en" : "pt";
+  localStorage.setItem("lang", lang);
+  location.reload();
+});
+
+applyProfileLanguage();
+</script>
 
 <script src="core.js"></script>
 <script src="audio.js"></script>
@@ -71,16 +150,66 @@ body .card svg text[fill="#5b6785"]{fill:#b9c3da}
 <script src="features.js"></script>
 <script src="finance.js"></script>
 <script src="desempenho.js?v=7"></script>
+
 <script>
-const btn = href => `<a href="${href}" style="display:inline-block;margin-top:8px;padding:8px 14px;border-radius:8px;background:#143d78;color:#fff;text-decoration:none;font-size:14px">Open</a>`;
+const btn = href => `<a href="${href}" style="display:inline-block;margin-top:8px;padding:8px 14px;border-radius:8px;background:#143d78;color:#fff;text-decoration:none;font-size:14px">${tr("open")}</a>`;
+
 (async function () {
   try {
     S.store = await createFirebaseStore(FIREBASE_CONFIG);
     const session = await S.store.init();
-    if (!session) { location.href = "index.html"; return; }
-    if (session.role === "admin") { location.href = "home.html"; return; }
-                { const h = document.getElementById("who"), i = session.username.trim().split(/\s+/).filter((w, k, a) => k === 0 || k === a.length - 1).map(w => w[0].toUpperCase()).join(""); h.style.cssText = "display:flex;align-items:center;gap:14px"; h.innerHTML = '<span style="flex:none;width:56px;height:56px;border-radius:50%;border:2px solid #d9b45b;color:#b8923a;display:flex;align-items:center;justify-content:center;font-size:20px">' + esc(i) + '</span><span>' + esc(session.username) + '</span>'; }
-    listDocs("pagamentos", session.uid).then(p => { const end = Math.max(-1, ...p.map(x => monthIdx(x.startMonth) + x.months - 1)), n = new Date(), ok = end >= n.getFullYear() * 12 + n.getMonth() + (new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1).getDate() === 1 ? 1 : 0), e = document.getElementById("lvl"); e.textContent = ok ? "✓ Tuition paid up to " + monthName(end) : "⚠ Tuition payment due"; e.style.color = ok ? "#1e8e4a" : "#c0392b"; }).catch(() => {});
+
+    if (!session) {
+      location.href = "index.html";
+      return;
+    }
+
+    if (session.role === "admin") {
+      location.href = "home.html";
+      return;
+    }
+
+    {
+      const h = document.getElementById("who");
+      const initials = session.username.trim()
+        .split(/\s+/)
+        .filter((w, k, a) => k === 0 || k === a.length - 1)
+        .map(w => w[0].toUpperCase())
+        .join("");
+
+      h.style.cssText = "display:flex;align-items:center;gap:14px";
+      h.innerHTML =
+        '<span style="flex:none;width:56px;height:56px;border-radius:50%;border:2px solid #d9b45b;color:#b8923a;display:flex;align-items:center;justify-content:center;font-size:20px">' +
+        esc(initials) +
+        '</span><span>' + esc(session.username) + '</span>';
+    }
+
+    listDocs("pagamentos", session.uid).then(p => {
+      const end = Math.max(
+        -1,
+        ...p.map(x => monthIdx(x.startMonth) + x.months - 1)
+      );
+
+      const n = new Date();
+
+      const ok = end >=
+        n.getFullYear() * 12 +
+        n.getMonth() +
+        (new Date(
+          n.getFullYear(),
+          n.getMonth(),
+          n.getDate() + 1
+        ).getDate() === 1 ? 1 : 0);
+
+      const e = document.getElementById("lvl");
+
+      e.textContent = ok
+        ? tr("paidUntil") + monthName(end)
+        : tr("paymentDue");
+
+      e.style.color = ok ? "#1e8e4a" : "#c0392b";
+    }).catch(() => {});
+
     renderPerformance(session.uid);
 
     document.getElementById("outBtn").onclick = async () => {
@@ -88,28 +217,59 @@ const btn = href => `<a href="${href}" style="display:inline-block;margin-top:8p
       location.href = "index.html";
     };
 
-    const certs = (await listDocs("certificados", session.uid)).filter(c => c.passed !== false && c.certType !== "none")
+    const certs = (await listDocs("certificados", session.uid))
+      .filter(c => c.passed !== false && c.certType !== "none")
       .sort((a, b) => b.when - a.when);
-    document.getElementById("myCerts").innerHTML = certs.length ? certs.map(c => `
-      <div class="question">
-        <div class="row" style="justify-content:space-between"><b>${esc((CERT_LABEL[c.certType] || "Certificate") + (c.topic ? " · " + c.topic : ""))}</b><span class="muted">${esc(c.number)}</span></div>
-        <p class="muted" style="margin:6px 0 0">${esc(fmtDay(c.when))} · ${esc(c.pct)}%</p>
-        ${btn("certificado.html?id=" + encodeURIComponent(c.id))}
-      </div>`).join("") : "<p class='muted'>No certificates yet. They appear here after you pass a test.</p>";
 
-    const recs = (await listDocs("pagamentos", session.uid)).sort((a, b) => b.paidOn - a.paidOn);
-    document.getElementById("myRecs").innerHTML = recs.length ? recs.map(p => `
-      <div class="question">
-        <div class="row" style="justify-content:space-between"><b>${esc(periodLabel(p.startMonth, p.months))}</b><span class="muted">${esc(p.number)}</span></div>
-        <p class="muted" style="margin:6px 0 0">${esc(fmtMoney(p.amount, p.currency))} · ${esc(fmtDay(p.paidOn))} · ${esc(p.method)}</p>
-        ${btn("recibo.html?id=" + encodeURIComponent(p.id))}
-      </div>`).join("") : "<p class='muted'>No receipts yet.</p>";
+    document.getElementById("myCerts").innerHTML = certs.length
+      ? certs.map(c => {
+          const type = LANG[lang].certTypes[c.certType] || tr("certificate");
+          const label = type + (c.topic ? " · " + c.topic : "");
+
+          return `
+            <div class="question">
+              <div class="row" style="justify-content:space-between">
+                <b>${esc(label)}</b>
+                <span class="muted">${esc(c.number)}</span>
+              </div>
+              <p class="muted" style="margin:6px 0 0">
+                ${esc(fmtDay(c.when))} · ${esc(c.pct)}%
+              </p>
+              ${btn("certificado.html?id=" + encodeURIComponent(c.id))}
+            </div>
+          `;
+        }).join("")
+      : `<p class="muted">${tr("noCerts")}</p>`;
+
+    const recs = (await listDocs("pagamentos", session.uid))
+      .sort((a, b) => b.paidOn - a.paidOn);
+
+    document.getElementById("myRecs").innerHTML = recs.length
+      ? recs.map(p => `
+          <div class="question">
+            <div class="row" style="justify-content:space-between">
+              <b>${esc(periodLabel(p.startMonth, p.months))}</b>
+              <span class="muted">${esc(p.number)}</span>
+            </div>
+            <p class="muted" style="margin:6px 0 0">
+              ${esc(fmtMoney(p.amount, p.currency))} ·
+              ${esc(fmtDay(p.paidOn))} ·
+              ${esc(p.method)}
+            </p>
+            ${btn("recibo.html?id=" + encodeURIComponent(p.id))}
+          </div>
+        `).join("")
+      : `<p class="muted">${tr("noReceipts")}</p>`;
+
   } catch (e) {
-    document.getElementById("msg").textContent = "Could not load your profile: " + (e.code || e.message);
+    document.getElementById("msg").textContent =
+      tr("loadError") + (e.code || e.message);
   }
 })();
 </script>
+
 <script src="visual.js?v=16"></script>
 <script src="natal.js"></script>
+
 </body>
 </html>

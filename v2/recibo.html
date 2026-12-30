@@ -6,14 +6,25 @@
 <title>Receipt · School of Communicators</title>
 <style>
 * { box-sizing: border-box; }
-body { margin: 0; background: #eef2f8; font-family: system-ui, sans-serif; color: #0b2a5b; }
-.bar { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px; }
-.bar button { background: #143d78; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-size: 15px; }
-.bar button.s { background: #e8f0fe; color: #0b2a5b; }
-#msg { padding: 0 12px; color: #b42318; }
-#note { padding: 0 12px 8px; color: #5b6785; font-size: 14px; }
-#wrap { padding: 0 12px 24px; display: none; }
-#cv { width: 100%; height: auto; display: block; background: #fff; box-shadow: 0 2px 10px #0003; }
+body { margin: 0; font-family: system-ui, sans-serif; color: #f6f4ee; }
+.bar { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px; max-width: 720px; margin: auto; }
+.bar button { background: #e8cd84; color: #0f1e3d; border: 0; border-radius: 12px; padding: 12px 18px; font-size: 15px; font-weight: 700; cursor: pointer; }
+.bar button.s { background: transparent; color: #e8cd84; border: 1px solid #e8cd84; }
+#msg { padding: 0 12px; color: #fca5a5; max-width: 720px; margin: auto; }
+#note { padding: 0 12px 8px; color: #b9c3da; font-size: 14px; max-width: 720px; margin: auto; }
+#wrap {
+  padding: 18px;
+  display: none;
+  max-width: 720px;
+  margin: 0 auto 24px;
+  background: rgba(255,255,255,.075);
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 24px;
+  box-shadow: 0 20px 60px #0005, inset 0 1px 0 rgba(255,255,255,.08);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+#cv { width: 100%; height: auto; display: block; background: #fff; box-shadow: 0 2px 10px #0003; border-radius: 12px; }
 </style>
 </head>
 <body>
@@ -39,6 +50,26 @@ body { margin: 0; background: #eef2f8; font-family: system-ui, sans-serif; color
 <script src="features.js"></script>
 <script src="finance.js"></script>
 <script>
+const L = (localStorage.getItem('lang') === 'en') ? {
+  back: 'Back',
+  pdf: 'Download PDF',
+  img: 'Download image',
+  note: 'To print: download the PDF, open it and print it from the PDF viewer (A5 or A4, landscape).',
+  notAvail: 'This receipt is not available.',
+  loadErr: e => 'Could not load the receipt: ' + e
+} : {
+  back: 'Voltar',
+  pdf: 'Descarregar PDF',
+  img: 'Descarregar imagem',
+  note: 'Para imprimir: descarrega o PDF, abre-o e imprime-o no leitor de PDF (A5 ou A4, horizontal).',
+  notAvail: 'Este recibo não está disponível.',
+  loadErr: e => 'Não foi possível carregar o recibo: ' + e
+};
+document.getElementById('backBtn').textContent = L.back;
+document.getElementById('pdfBtn').textContent = L.pdf;
+document.getElementById('imgBtn').textContent = L.img;
+document.getElementById('note').textContent = L.note;
+
 const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
 const W = cv.width, H = cv.height;
 const K = kit(ctx);
@@ -108,14 +139,24 @@ document.getElementById("imgBtn").onclick = () => savePng(cv, fileBase());
     document.getElementById("backBtn").onclick = () => { location.href = session.role === "admin" ? "index.html?tests=1" : "perfil.html"; };
     const id = new URLSearchParams(location.search).get("id");
     const rec = id ? await getDocData("pagamentos", id) : null;
-    if (!rec) { msg.textContent = "This receipt is not available."; return; }
+    if (!rec) { msg.textContent = L.notAvail; return; }
     REC = rec;
     draw(rec);
     document.getElementById("wrap").style.display = "block";
   } catch (err) {
-    msg.textContent = "Could not load the receipt: " + (err.code || err.message);
+    msg.textContent = L.loadErr(err.code || err.message);
   }
 })();
+
+// Depois do visual.js carregar, destaca a aba "Perfil" no menu em baixo
+setTimeout(() => {
+  const nav = document.getElementById('vNav');
+  if (!nav) return;
+  const links = nav.querySelectorAll('a');
+  links.forEach(a => a.classList.remove('on'));
+  if (links[3]) links[3].classList.add('on');
+}, 300);
 </script>
+<script src="visual.js?v=16"></script>
 </body>
 </html>

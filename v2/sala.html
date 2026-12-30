@@ -83,9 +83,9 @@ body{color:#1a2238!important}
 
 <!-- shows any erro on the page instead of staying on "A carregar…" -->
 <script>
-window.addEventListener('erro', function (ev) {
+window.addEventListener('error', function (ev) {
   var m = document.getElementById('lobbyMsg');
-  if (m) { m.classList.remove('hide'); m.style.color = '#b42318'; m.textContent = 'Erro: ' + ev.message + ' (line ' + ev.lineno + ')'; }
+  if (m) { m.classList.remove('hide'); m.style.color = '#b42318'; m.textContent = 'Erro: ' + ev.message + ' (linha ' + ev.lineno + ')'; }
 });
 window.addEventListener('unhandledrejection', function (ev) {
   var m = document.getElementById('lobbyMsg');
@@ -161,10 +161,10 @@ window.addEventListener('unhandledrejection', function (ev) {
   <h3>Ligar</h3>
   <div class="row">
     <button class="p" id="dLigar">Ligar</button>
-    <button class="p hide" id="dLigarG">Ligar the group</button>
-    <button class="s" id="dVoltarup">Voltarup call</button>
+    <button class="p hide" id="dLigarG">Ligar ao grupo</button>
+    <button class="s" id="dVoltarup">Chamada alternativa</button>
   </div>
-  <p class="note">Voltarup call opens a voice call in a new tab, with no time limit. In a group, everyone joins the same call.</p>
+  <p class="note">A chamada alternativa abre uma chamada de voz num novo separador, sem limite de duração. Numa aula de grupo, todos entram na mesma chamada.</p>
 
   <div id="dTeacher" class="hide">
     <div id="dGroup" class="hide">
@@ -174,7 +174,7 @@ window.addEventListener('unhandledrejection', function (ev) {
     </div>
 
     <h3>Tema da aula</h3>
-    <input type="text" id="topicIn" maxlength="80" placeholder="e.g. Verb to be" autocomplete="off">
+    <input type="text" id="topicIn" maxlength="80" placeholder="Ex.: Verbo to be" autocomplete="off">
     <div class="row"><button class="p" id="topicSet">Definir tema</button></div>
 
     <h3>Guardar esta aula</h3>
@@ -286,7 +286,7 @@ async function checkAccess() {
   blocked = !(acc === 'open' || (acc === 'auto' && (m.paidUntil || 0) >= need));
 }
 auth.onAuthStateChanged(async u => {
-  if (!u) { $('lobbyMsg').innerHTML = 'Please <a href="index.html">log in</a> first.'; return; }
+  if (!u) { $('lobbyMsg').innerHTML = 'Por favor, <a href="index.html">inicie sessão</a> primeiro.'; return; }
   user = u; isT = (u.email || '').toLowerCase() === TEACHER_EMAIL;
   $('lobbyMsg').classList.add('hide');
   if (!isT) { try { await checkAccess(); } catch (e) { blocked = true; } }
@@ -356,7 +356,7 @@ $('gCreate').onclick = async () => {
       name, group: true, members: sel, open: false, theme: 'white', alunosCanDraw: false, mode: 'blank',
       page: 0, pages: 1, ratio: screenRatio(), topic: '', createdBy: user.uid, t: Date.now()
     });
-    $('gName').value = ''; renderGroupPick(); toast('Group created.');
+    $('gName').value = ''; renderGroupPick(); toast('Grupo criado.');
   } catch (e) { toast('Não foi possível criar o grupo: ' + (e.code || e.message)); }
 };
 function loadGroups() {
@@ -368,11 +368,11 @@ function loadGroups() {
       row.innerHTML = '<span><b>' + esc(g.name) + '</b><br><span class="note">' + (g.members || []).length + ' alunos</span></span><span></span>';
       const sp = row.lastChild;
       const o = document.createElement('button'); o.className = 'p'; o.textContent = 'Abrir'; o.onclick = () => enterRoom(g.id);
-      const x = document.createElement('button'); x.className = 'd'; x.style.marginLeft = '6px'; x.textContent = 'Delete';
+      const x = document.createElement('button'); x.className = 'd'; x.style.marginLeft = '6px'; x.textContent = 'Eliminar';
       x.onclick = async () => {
         if (!confirm('Eliminar o grupo "' + g.name + '"?')) return;
         try { await wipe(g.id, 'strokes'); await wipe(g.id, 'pages'); await roomsCol().doc(g.id).delete(); }
-        catch (e) { toast('Could not delete: ' + (e.code || e.message)); }
+        catch (e) { toast('Não foi possível eliminar: ' + (e.code || e.message)); }
       };
       sp.appendChild(o); sp.appendChild(x); box.appendChild(row);
     });
@@ -386,7 +386,7 @@ function loadMyGroups() {
     list.forEach(g => {
       const row = document.createElement('div'); row.className = 'item';
       row.innerHTML = '<span><b>' + esc(g.name) + '</b></span><span></span>';
-      const b = document.createElement('button'); b.className = 'p'; b.textContent = 'Enter'; b.onclick = () => enterRoom(g.id);
+      const b = document.createElement('button'); b.className = 'p'; b.textContent = 'Entrar'; b.onclick = () => enterRoom(g.id);
       row.lastChild.appendChild(b); box.appendChild(row);
     });
   }, () => {});
@@ -932,7 +932,7 @@ function updateTools() {
   $('mCaneta').classList.toggle('on', mode === 'pen'); $('mTexto').classList.toggle('on', mode === 'text');
   $('mEra').classList.toggle('on', mode === 'erase'); $('mPtr').classList.toggle('on', mode === 'pointer');
   $('doneTxt').classList.toggle('hide', !(mode === 'text' && w));
-  $('szBtn').textContent = 'Size ' + SZN[sizeIdx];
+  $('szBtn').textContent = 'Tamanho ' + SZN[sizeIdx];
   $('pager').classList.toggle('hide', !isT);
   $('pg').textContent = (curPágina + 1) + ' / ' + (room.pages || 1);
 }
@@ -987,7 +987,7 @@ function renderDrawer() {
 }
 $('dLigar').onclick = () => {
   closeMenu();
-  if (isT) { if (room.dm) startLigar(room.dm, roomId, room.name || 'aluno'); else toast('Abrir a aluno room first.'); }
+  if (isT) { if (room.dm) startLigar(room.dm, roomId, room.name || 'aluno'); else toast('Abra primeiro a sala do aluno.'); }
   else startLigar('teacher', roomId, 'your teacher');
 };
 $('dLigarG').onclick = () => { closeMenu(); startGroupLigar(); };
@@ -1006,7 +1006,7 @@ $('thWhite').onclick = () => roomsCol().doc(roomId).update({ theme: 'white' });
 $('thBlack').onclick = () => roomsCol().doc(roomId).update({ theme: 'black' });
 $('allowD').onchange = e => roomsCol().doc(roomId).update({ alunosCanDraw: e.target.checked });
 $('fit').onclick = () => {
-  if (room.mode === 'pdf') { toast('A PDF keeps its own shape.'); return; }
+  if (room.mode === 'pdf') { toast('O PDF mantém as suas próprias proporções.'); return; }
   roomsCol().doc(roomId).update({ ratio: screenRatio(), ...resetViewDoc() }); view = { s: 1, tx: 0, ty: 0 };
 };
 $('clr').onclick = async () => { if (confirm('Pretende limpar esta página?')) await wipe(roomId, 'strokes', curPage); };
@@ -1065,7 +1065,7 @@ $('saveAula').onclick = async () => {
   if (vis === 'all') target = { uid: 'all' };
   else if (vis === 'group') target = { uid: 'group', uids: room.members || [] };
   else if (room.dm) target = { uid: room.dm };
-  else { toast('Abrir a aluno room first.'); return; }
+  else { toast('Abra primeiro a sala do aluno.'); return; }
   const attach = $('incDoc').checked, ink = $('incInk').checked;
   const st = $('classStat'), btn = $('saveAula'); btn.disabled = true;
   try {
@@ -1073,7 +1073,7 @@ $('saveAula').onclick = async () => {
     let ratio = room.ratio || 1.4;
     if (attach) {
       for (let i = 0; i < n; i++) {
-        st.textContent = 'A preparar página ' + (i + 1) + ' of ' + n + '…';
+        st.textContent = 'A preparar a página ' + (i + 1) + ' de ' + n + '…';
         const r = await renderPageImage(i, ink);
         if (i === 0) ratio = r.ratio;
         await db.collection('aulas').doc(id).collection('pages').doc(String(i)).set({ img: r.url });
@@ -1105,7 +1105,7 @@ async function loadAulaes() {
         a.style.cssTexto = 'display:inline-block;padding:8px 12px;border-radius:10px;background:#143d78;color:#fff;text-decoration:none;font-size:14px;margin-right:6px';
         sp.appendChild(a);
       }
-      const x = document.createElement('button'); x.className = 'd'; x.textContent = 'Delete';
+      const x = document.createElement('button'); x.className = 'd'; x.textContent = 'Eliminar';
       x.onclick = async () => {
         if (!confirm('Eliminar esta aula?')) return;
         const ps = await db.collection('aulas').doc(c.id).collection('pages').get();
@@ -1137,7 +1137,7 @@ async function pageToJpeg(pg, targetW) {
 }
 $('pdfIn').onchange = async e => {
   const file = e.target.files[0]; if (!file) return;
-  const st = $('pdfStat'); st.textContent = 'Reading PDF…';
+  const st = $('pdfStat'); st.textContent = 'A ler o PDF…';
   try {
     const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
     const n = Math.min(pdf.numPages, MAX_PDF_PAGES);
@@ -1152,9 +1152,9 @@ $('pdfIn').onchange = async e => {
     }
     curPágina = 0; view = { s: 1, tx: 0, ty: 0 };
     await roomsCol().doc(roomId).update({ mode: 'pdf', page: 0, pages: n, ratio, ...resetViewDoc() });
-    st.textContent = 'PDF ready (' + n + ' pages)' + (pdf.numPages > n ? ' – first ' + n + ' only' : '');
+    st.textContent = 'PDF pronto (' + n + ' páginas)' + (pdf.numPages > n ? ' – apenas as primeiras ' + n : '');
     closeMenu();
-  } catch (err) { st.textContent = 'Could not load this PDF: ' + (err.message || err); }
+  } catch (err) { st.textContent = 'Não foi possível carregar este PDF: ' + (err.message || err); }
   e.target.value = '';
 };
 
@@ -1184,7 +1184,7 @@ async function iceServers() {
     });
     if (r.ok) return (await r.json()).iceServers;
   } catch (e) { /* usa só o STUN */ }
-  toast('Ligar relay unavailable.');
+  toast('O serviço de ligação não está disponível.');
   return [{ urls: 'stun:stun.l.google.com:19302' }];
 }
 
@@ -1278,7 +1278,7 @@ function watchLigar(ref) {
     if (callRole === 'caller' && c.status === 'accepted') { armFallback(); if (roomId !== c.roomId) enterRoom(c.roomId); }
     if (c.fallback && !fbShown) { fbShown = true; showFallback('A chamada foi transferida para a alternativa. Toque para entrar.'); }
     if (['declined', 'missed', 'ended'].includes(c.status)) {
-      if (c.status === 'declined') toast('Ligar declined.');
+      if (c.status === 'declined') toast('Chamada recusada.');
       if (c.status === 'missed') toast('Sem resposta.');
       cleanupLigar();
     }
@@ -1299,7 +1299,7 @@ function showLigarBar(t) { $('callTxt').textContent = t; $('muteBtn').classList.
 $('muteBtn').onclick = () => {
   if (!localStream) return;
   const t = localStream.getAudioTracks()[0]; if (!t) return;
-  t.enabled = !t.enabled; $('muteBtn').textContent = t.enabled ? 'Silenciar' : 'Unmute';
+  t.enabled = !t.enabled; $('muteBtn').textContent = t.enabled ? 'Silenciar' : 'Activar som';
 };
 $('endBtn').onclick = () => { if (gcall) endGroup(); else hangup(); };
 function hangup() { if (callRef) callRef.update({ status: 'ended' }).catch(() => {}); cleanupLigar(); }
@@ -1320,7 +1320,7 @@ async function startGroupLigar() {
   if (!(await getMic())) return;
   let ac;
   try { ac = new (window.AudioContext || window.webkitAudioContext)(); await ac.resume(); }
-  catch (e) { toast('Audio is not available on this phone.'); if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; } return; }
+  catch (e) { toast('O áudio não está disponível neste telemóvel.'); if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; } return; }
   gcall = { ac, mic: ac.createMediaStreamSource(localStream), peers: new Map(), rid: roomId, fbShown: false };
   showLigarBar('Ligaring the group…'); renderDrawer();
   const ice = await iceServers();
@@ -1462,7 +1462,7 @@ buildColors(); updateTools(); relayout();
       } else {
         const nd = document.createElement('span');
         nd.className = 'note';
-        nd.textContent = 'No document';
+        nd.textContent = 'Sem documento';
         right.appendChild(nd);
       }
       row.appendChild(left);

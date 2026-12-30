@@ -4,7 +4,6 @@
   const S1 = ['experience', 'explain', 'unexpected', 'listen'];
   const SPOKEN = [...S1, 'problem', 'debate'];
   const MAX_WARN = 3;
-  const MAX_WARN = 3;
 
   const EN = localStorage.getItem('lang') === 'en';
   const L = EN ? {

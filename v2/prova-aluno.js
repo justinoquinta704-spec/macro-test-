@@ -1,4 +1,45 @@
 // Monthly exam card on the Tests page
+const PA_LANG = (() => {
+  const en = localStorage.getItem('lang') === 'en';
+  return en ? {
+    title: 'Monthly exam',
+    loading: 'Loading…',
+    ready1: 'Your exam is ready: 2 sessions of 1 hour. The Start button is coming soon.',
+    notAvail: 'Not available yet.',
+    ready2: 'Your exam is ready: 2 sessions of 1 hour, on two days in a row.',
+    readyPrefix: 'Your exam is ready',
+    start: 'Start',
+    rules: [
+      'Your voice is recorded during the exam.',
+      'You cannot leave a session before you finish.',
+      'Your camera checks that you are looking at the screen. Photos are taken only if you look away or seem to copy.',
+      'At the third warning, the exam stops.',
+      'Session 2 is on the next day.'
+    ],
+    testMic: 'Test my microphone',
+    micOk: 'Microphone allowed ✅',
+    micBlocked: 'Microphone blocked. Allow it and tap again'
+  } : {
+    title: 'Prova mensal',
+    loading: 'A carregar…',
+    ready1: 'A tua prova está pronta: 2 sessões de 1 hora. O botão Começar vem em breve.',
+    notAvail: 'Ainda não está disponível.',
+    ready2: 'A tua prova está pronta: 2 sessões de 1 hora, em dois dias seguidos.',
+    readyPrefix: 'A tua prova está pronta',
+    start: 'Começar',
+    rules: [
+      'A tua voz é gravada durante a prova.',
+      'Não podes sair de uma sessão antes de terminares.',
+      'A tua câmara verifica se estás a olhar para o ecrã. As fotos só são tiradas se olhares para o lado ou pareceres copiar.',
+      'À terceira advertência, a prova para.',
+      'A sessão 2 é no dia seguinte.'
+    ],
+    testMic: 'Testar o meu microfone',
+    micOk: 'Microfone permitido ✅',
+    micBlocked: 'Microfone bloqueado. Permite-o e toca outra vez'
+  };
+})();
+
 (function () {
   let lastUid = '';
 
@@ -10,7 +51,7 @@
       card.className = 'card';
       document.getElementById('view-student').prepend(card);
     }
-    card.innerHTML = '<h2>Monthly exam</h2><p>Loading…</p>';
+    card.innerHTML = '<h2>' + PA_LANG.title + '</h2><p>' + PA_LANG.loading + '</p>';
     const text = card.querySelector('p');
     try {
       const base = `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}/`;
@@ -33,10 +74,10 @@
       const snap = await F.getDoc(
         F.doc(F.getFirestore(A.getApp()), 'provas', uid + '_' + month));
       text.textContent = snap.exists() && snap.data().status === 'approved'
-        ? 'Your exam is ready: 2 sessions of 1 hour. The Start button is coming soon.'
-        : 'Not available yet.';
+        ? PA_LANG.ready1
+        : PA_LANG.notAvail;
     } catch (e) {
-      text.textContent = 'Not available yet.';
+      text.textContent = PA_LANG.notAvail;
       console.warn(e.code || e.message);
     }
   }
@@ -55,38 +96,32 @@ setInterval(() => {
   const card = document.getElementById('monthlyCard');
   if (!card || card.querySelector('button')) return;
   const text = card.querySelector('p');
-  if (!text || !text.textContent.startsWith('Your exam is ready')) return;
-  text.textContent = 'Your exam is ready: 2 sessions of 1 hour, on two days in a row.';
+  if (!text || !text.textContent.startsWith(PA_LANG.readyPrefix)) return;
+  text.textContent = PA_LANG.ready2;
 
   const start = document.createElement('button');
   start.type = 'button';
-  start.textContent = 'Start';
+  start.textContent = PA_LANG.start;
   card.append(start);
 
   start.onclick = () => {
     text.textContent = '';
     const rules = document.createElement('ul');
-    [
-      'Your voice is recorded during the exam.',
-      'You cannot leave a session before you finish.',
-      'Your camera checks that you are looking at the screen. Photos are taken only if you look away or seem to copy.',
-      'At the third warning, the exam stops.',
-      'Session 2 is on the next day.'
-    ].forEach(rule => {
+    PA_LANG.rules.forEach(rule => {
       const li = document.createElement('li');
       li.textContent = rule;
       rules.append(li);
     });
     text.after(rules);
-    start.textContent = 'Test my microphone';
+    start.textContent = PA_LANG.testMic;
     start.onclick = async () => {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         stream.getTracks().forEach(t => t.stop());
-        start.textContent = 'Microphone allowed ✅';
+        start.textContent = PA_LANG.micOk;
         start.disabled = true;
       } catch (e) {
-        start.textContent = 'Microphone blocked. Allow it and tap again';
+        start.textContent = PA_LANG.micBlocked;
       }
     };
   };

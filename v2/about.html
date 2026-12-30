@@ -4,178 +4,161 @@
 <meta name="google" content="notranslate">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>About | School of Communicators</title>
-<link rel="stylesheet" href="style.css">
+<meta name="theme-color" content="#071d3d">
+<title>Sobre nós · School of Communicators</title>
 <style>
-  *{box-sizing:border-box}
-  html,body{margin:0;padding:0;min-height:100%}
-  body{
-    font-family:Roboto,system-ui,-apple-system,sans-serif;
-    color:#f6f4ee;
-    background:
-      radial-gradient(circle at 0% 22%, #1e3a6d 0, transparent 55%),
-      radial-gradient(circle at 100% 100%, #6e5c20 0, transparent 52%),
-      #081326;
-    padding-bottom:96px;
-  }
-  header{
-    padding:16px 20px 10px;
-    color:#e8cd84;
-    font-size:14px;
-    font-weight:600;
-    letter-spacing:3.2px;
-    text-transform:uppercase;
-    background:transparent;
-    border:0;
-    display:block;
-    min-height:0;
-  }
-  .about-wrap{
-    max-width:760px;
-    margin:0 auto;
-    padding:12px 18px 24px;
-  }
-  .about-card{
-    background:rgba(255,255,255,.06);
-    border:1px solid rgba(255,255,255,.18);
-    border-radius:22px;
-    padding:22px 20px;
-    box-shadow:0 8px 28px rgba(0,0,0,.25);
-  }
-  .about-card h2{
-    font-family:Georgia,serif;
-    color:#e8cd84;
-    font-size:26px;
-    font-weight:700;
-    margin:0 0 16px;
-    white-space:normal;
-  }
-  .about-card p{
-    font-size:16px;
-    line-height:1.55;
-    color:#f6f4ee;
-    margin:0 0 16px;
-    white-space:normal;
-  }
-  .about-card p:last-child{margin-bottom:0}
-
-  /* Barra inferior igual à da segunda imagem */
-  .bottom-nav{
-    position:fixed;
-    left:0;right:0;bottom:0;
-    z-index:1000;
-    background:#071d3d;
-    border-top:1px solid rgba(255,255,255,.14);
-    display:flex;
-    justify-content:space-around;
-    align-items:center;
-    padding:8px 6px 12px;
-  }
-  .bottom-nav a{
-    flex:1;
-    text-decoration:none;
-    color:#f6f4ee;
-    font-size:12px;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    gap:4px;
-    padding:4px 2px;
-  }
-  .bottom-nav a svg{
-    width:24px;height:24px;
-    stroke:currentColor;
-    fill:none;
-    stroke-width:1.8;
-    stroke-linecap:round;
-    stroke-linejoin:round;
-  }
-  .bottom-nav a.active{
-    background:#e8cd84;
-    color:#0b162a;
-    border-radius:20px;
-    padding:8px 10px;
-    font-weight:700;
-    margin-top:-6px;
-  }
-  .bottom-nav a.active svg{
-    width:26px;height:26px;
-    stroke:#0b162a;
-  }
+:root{--navy:#0b2a5b;--blue:#143d78;--soft:#e8f0fe;--ink:#1a2238;--mut:#5b6785}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%}
+body{
+  font-family:Roboto,system-ui,-apple-system,sans-serif;
+  color:#f6f4ee;
+  background:
+    radial-gradient(circle at 0 25%,#2a4a8f 0,transparent 55%),
+    radial-gradient(circle at 100% 100%,#6e5c20 0,transparent 50%),
+    #0b162a;
+  padding-bottom:100px;
+}
+header{
+  background:#071d3d;color:#fff;padding:12px 16px;
+  display:flex;justify-content:space-between;align-items:center;
+  gap:12px;position:relative;z-index:100;
+}
+header h1{font-size:18px;margin:0;flex:1;font-weight:600}
+.hr{display:flex;gap:8px;align-items:center;flex-shrink:0}
+header button{
+  color:#fff;background:none;border:1px solid #ffffff55;
+  border-radius:8px;padding:7px 12px;font-size:14px
+}
+.hide{display:none!important}
+main{max-width:760px;margin:0 auto;padding:18px 16px 12px}
+.about-card{
+  background:rgba(255,255,255,.07)!important;
+  border:1px solid rgba(255,255,255,.18)!important;
+  border-radius:22px;
+  padding:22px 20px;
+  box-shadow:0 8px 24px rgba(0,0,0,.22);
+}
+.about-card h2{
+  font-family:Georgia,"Noto Serif",serif;
+  color:#e8cd84;
+  font-size:26px;
+  font-weight:700;
+  margin:0 0 16px;
+}
+.about-card p{
+  font-size:17px;
+  line-height:1.55;
+  color:#f6f4ee;
+  margin:0 0 16px;
+}
+.about-card p:last-child{margin-bottom:0}
+footer{
+  text-align:center;
+  padding:24px 16px 16px;
+  font-size:14px;
+  color:#b9c3da;
+}
+footer a{color:#e6cc84;text-decoration:underline}
 </style>
 </head>
 <body>
 
-<header id="brandHeader">SCHOOL OF COMMUNICATORS</header>
+<div id="err" class="hide"></div>
 
-<div class="about-wrap">
-  <section class="about-card">
-    <div id="en">
-      <h2>About us</h2>
-      <p>School of Communicators is an English school focused on clear communication. We help people express themselves with clarity and achieve results through English.</p>
-      <p>We teach professionals, leaders and people who make an impact in the world.</p>
+<header>
+  <details class="menu hide">
+    <summary>☰</summary>
+    <div class="menu-panel">
+      <a href="about.html" data-i="aboutLink">Sobre nós</a>
     </div>
+  </details>
 
-    <div id="pt" lang="pt" hidden>
+  <h1 data-i="home">Início</h1>
+
+  <div class="hr">
+    <button id="lang" type="button">EN</button>
+    <button id="out" data-i="logout">Sair</button>
+  </div>
+</header>
+
+<main>
+  <section class="about-card">
+    <div id="pt" lang="pt">
       <h2>Sobre nós</h2>
       <p>A School of Communicators é uma escola de inglês focada na comunicação clara. Ajudamos as pessoas a expressarem-se com clareza e a alcançarem resultados através do inglês.</p>
       <p>Ensinamos profissionais, líderes e pessoas que criam impacto no mundo.</p>
     </div>
+
+    <div id="en" lang="en" hidden>
+      <h2>About us</h2>
+      <p>School of Communicators is an English school focused on clear communication. We help people express themselves with clarity and achieve results through English.</p>
+      <p>We teach professionals, leaders and people who make an impact in the world.</p>
+    </div>
   </section>
-</div>
+</main>
 
-<nav class="bottom-nav" aria-label="Navegação">
-  <a href="home.html" id="navHome">
-    <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
-    <span data-i="home">Início</span>
-  </a>
-  <a href="index.html?tests=1" id="navTests">
-    <svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
-    <span data-i="tests">Testes</span>
-  </a>
-  <a href="sala.html" id="navRoom">
-    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
-    <span data-i="room">Sala</span>
-  </a>
-  <a href="perfil.html" id="navProfile">
-    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-4 5-5.5 8-5.5s6.2 1.5 8 5.5"/></svg>
-    <span data-i="profile">Perfil</span>
-  </a>
-</nav>
+<footer>
+  © 2026 School of Communicators · <a href="about.html" id="aboutFooterLink" data-i="aboutLink">Sobre nós</a>
+</footer>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
 (function () {
   var lang = 'pt';
-  try {
-    lang = localStorage.getItem('lang') === 'en' ? 'en' : 'pt';
-  } catch (e) {}
+  try { lang = localStorage.getItem('lang') === 'en' ? 'en' : 'pt'; } catch (e) {}
+
+  var TX = {
+    pt: {
+      title: 'Sobre nós · School of Communicators',
+      home: 'Início', logout: 'Sair', aboutLink: 'Sobre nós'
+    },
+    en: {
+      title: 'About us · School of Communicators',
+      home: 'Home', logout: 'Log out', aboutLink: 'About us'
+    }
+  };
 
   function applyLang() {
     document.documentElement.lang = lang;
+    document.title = TX[lang].title;
 
-    var en = document.getElementById('en');
     var pt = document.getElementById('pt');
-    if (en && pt) {
-      en.hidden = lang !== 'en';
+    var en = document.getElementById('en');
+    if (pt && en) {
       pt.hidden = lang !== 'pt';
+      en.hidden = lang !== 'en';
     }
 
-    var labels = {
-      en: { home: 'Home', tests: 'Tests', room: 'Room', profile: 'Profile' },
-      pt: { home: 'Início', tests: 'Testes', room: 'Sala', profile: 'Perfil' }
-    };
+    var langBtn = document.getElementById('lang');
+    if (langBtn) langBtn.textContent = lang === 'en' ? 'PT' : 'EN';
 
     document.querySelectorAll('[data-i]').forEach(function (el) {
-      el.textContent = labels[lang][el.dataset.i] || '';
+      el.textContent = TX[lang][el.dataset.i] || '';
     });
+  }
+
+  var langBtn = document.getElementById('lang');
+  if (langBtn) {
+    langBtn.onclick = function () {
+      lang = lang === 'en' ? 'pt' : 'en';
+      try { localStorage.setItem('lang', lang); } catch (e) {}
+      applyLang();
+    };
   }
 
   applyLang();
   window.addEventListener('pageshow', applyLang);
-  window.addEventListener('storage', applyLang);
+  window.addEventListener('storage', function (e) {
+    if (e.key === 'lang') {
+      lang = e.newValue === 'en' ? 'en' : 'pt';
+      applyLang();
+    }
+  });
 })();
 </script>
 
-<script src="natal.js"></script>
+<script src="visual.js?v=30"></script>
 </body>
 </html>

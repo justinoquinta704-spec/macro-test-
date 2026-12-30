@@ -10,8 +10,6 @@
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#0b1220;font-family:Roboto,system-ui,sans-serif;color:var(--ink)}
 button{font-family:inherit}
 .hide{display:none!important}
-
-/* lobby */
 #lobby{position:fixed;inset:0;overflow:auto;background:#eef2f8}
 #lobby .top{background:#071d3d;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
 #lobby .top a{color:#fff;border:1px solid #fff5;border-radius:8px;padding:6px 10px;text-decoration:none;font-size:14px}
@@ -29,8 +27,6 @@ h2{font-size:18px;color:var(--navy);margin:0 0 10px}
 input[type=text]{width:100%;padding:10px;border:1px solid #cfd8ea;border-radius:10px;font-size:15px;margin:6px 0}
 select{width:100%;padding:10px;border:1px solid #cfd8ea;border-radius:10px;font-size:15px;margin:6px 0;background:#fff}
 .pick label{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:15px;color:var(--ink)}
-
-/* classroom */
 #app{position:fixed;left:0;right:0;top:0;height:100%;display:flex;flex-direction:column;background:#0b1220}
 #stage{position:relative;flex:1;min-height:0;overflow:hidden}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
@@ -55,10 +51,11 @@ select{width:100%;padding:10px;border:1px solid #cfd8ea;border-radius:10px;font-
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;font-size:14px;max-width:86vw;text-align:center}
 #kb{position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;font-size:16px;border:0;padding:0;resize:none}
 label.t{display:flex;align-items:center;gap:8px;font-size:15px;margin:8px 0}
-/* lobby em vidro escuro */
-#lobby{background:radial-gradient(120% 60% at 0% 15%,#2a4d94 0%,transparent 60%),radial-gradient(90% 50% at 100% 85%,#6b561f 0%,transparent 65%),#0a1428!important;color:#f6f4ee}
-#lobby .top{background:transparent!important;padding:18px 20px}
+#lobby{background:radial-gradient(120% 60% at 0% 15%,#2a4d94 0%,transparent 60%),radial-gradient(90% 50% at 100% 85%,#6b561f 0%,transparent 65%),#0a1428!important;color:#f6f4ee;padding-bottom:100px}
+#lobby .top{background:transparent!important;padding:18px 20px;flex-wrap:wrap}
 #lobby .top b{color:#e6cc84;font:26px Georgia,"Noto Serif",serif}
+#lobby .top::before{content:"SCHOOL OF COMMUNICATORS";width:100%;margin-bottom:14px;font-size:11px;letter-spacing:3px;color:#e8cd84}
+#lobby .top>b,#lobby .top>a{display:none}
 #lobby .card{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.18)!important;border-radius:24px;padding:20px;color:#f6f4ee!important}
 #lobby h2,#lobby h3{color:#e6cc84!important;font-family:Georgia,"Noto Serif",serif;font-size:22px}
 #lobby .card p,#lobby .card div:not(.item),#lobby .card label{color:#f6f4ee!important}
@@ -68,20 +65,14 @@ label.t{display:flex;align-items:center;gap:8px;font-size:15px;margin:8px 0}
 #lobby .item{background:rgba(255,255,255,.07)!important}
 #lobby input[type=text]{background:#101d3d;color:#fff;border-color:#4a5878}
 #lobby a{color:#e6cc84}
-<style>
 body{color:#1a2238!important}
-#lobby{padding-bottom:100px}
-#lobby .top{flex-wrap:wrap}
-#lobby .top::before{content:"SCHOOL OF COMMUNICATORS";width:100%;margin-bottom:14px;font-size:11px;letter-spacing:3px;color:#e8cd84}
 #app:not(.hide)~#vNav,#ring:not(.hide)~#vNav{display:none}
-#lobby .top>b,#lobby .top>a{display:none}
+#lobby #sAulaes #myAulaList > button.p{display:block!important;width:100%!important;margin-top:10px!important;background:transparent!important;color:#e6cc84!important;border:1px solid #e6cc84!important;border-radius:12px!important;padding:11px 14px!important;text-align:center!important;font-weight:600!important}
 </style>
 <script src="visual.js?v=30" defer></script>
-</style>
 </head>
 <body>
 
-<!-- shows any erro on the page instead of staying on "A carregar…" -->
 <script>
 window.addEventListener('error', function (ev) {
   var m = document.getElementById('lobbyMsg');
@@ -93,17 +84,16 @@ window.addEventListener('unhandledrejection', function (ev) {
 });
 </script>
 
-<!-- LOBBY -->
 <div id="lobby">
   <div class="top"><b>Sala de Aula</b><a href="home.html">Voltar</a></div>
   <div class="wrap">
     <p id="lobbyMsg" class="note">A carregar…</p>
     <div id="blocked" class="card hide">
-      <h2>Acesso às aulas bloqueado</h2>
-      <p>A sua mensalidade não está actualizada. Por isso, a sala de aula e as aulas guardadas estão bloqueadas. Assim que o pagamento for registado, o acesso será reactivado automaticamente.</p>
+      <h2 id="blockedTitle">Acesso às aulas bloqueado</h2>
+      <p id="blockedText">A sua mensalidade não está actualizada. Por isso, a sala de aula e as aulas guardadas estão bloqueadas. Assim que o pagamento for registado, o acesso será reactivado automaticamente.</p>
     </div>
     <div id="tLobby" class="card hide">
-      <h2>Alunos</h2>
+      <h2 id="studentsTitle">Alunos</h2>
       <div id="stus" class="note">Nenhum aluno abriu a plataforma ainda.</div>
     </div>
     <div id="gLobby" class="card hide">
@@ -114,9 +104,9 @@ window.addEventListener('unhandledrejection', function (ev) {
       <div id="gList"></div>
     </div>
     <div id="sLobby" class="card hide">
-      <h2>O seu professor</h2>
+      <h2 id="teacherCardTitle">O seu professor</h2>
       <div class="row"><button class="p" id="callT">Ligar ao professor</button><button class="s" id="myRoom">Abrir a minha sala</button></div>
-      <p class="note">Permita o acesso ao microfone quando for solicitado.</p>
+      <p class="note" id="micNote">Permita o acesso ao microfone quando for solicitado.</p>
     </div>
     <div id="sGroups" class="card hide">
       <h2>Aulas de grupo</h2>
@@ -125,7 +115,6 @@ window.addEventListener('unhandledrejection', function (ev) {
   </div>
 </div>
 
-<!-- CLASSROOM -->
 <div id="app" class="hide">
   <div id="stage">
     <canvas id="cv"></canvas>
@@ -154,10 +143,8 @@ window.addEventListener('unhandledrejection', function (ev) {
   <div id="pad" class="hide">Mova o dedo aqui para apontar no quadro</div>
 </div>
 
-<!-- MENU -->
 <div id="drawer" class="hide">
   <div class="dh"><b id="dTitle">Menu</b><button class="s" id="dFechar">Fechar</button></div>
-
   <h3>Ligar</h3>
   <div class="row">
     <button class="p" id="dLigar">Ligar</button>
@@ -165,18 +152,15 @@ window.addEventListener('unhandledrejection', function (ev) {
     <button class="s" id="dVoltarup">Chamada alternativa</button>
   </div>
   <p class="note">A chamada alternativa abre uma chamada de voz num novo separador, sem limite de duração. Numa aula de grupo, todos entram na mesma chamada.</p>
-
   <div id="dTeacher" class="hide">
     <div id="dGroup" class="hide">
       <h3>Membros do grupo</h3>
       <div id="dgPick" class="pick"></div>
       <div class="row"><button class="s" id="dgSave">Guardar membros</button></div>
     </div>
-
     <h3>Tema da aula</h3>
     <input type="text" id="topicIn" maxlength="80" placeholder="Ex.: Verbo to be" autocomplete="off">
     <div class="row"><button class="p" id="topicSet">Definir tema</button></div>
-
     <h3>Guardar esta aula</h3>
     <select id="visSel"></select>
     <label class="t"><input type="checkbox" id="incDoc" checked> Anexar o documento do quadro</label>
@@ -184,13 +168,12 @@ window.addEventListener('unhandledrejection', function (ev) {
     <div class="row"><button class="p" id="saveAula">Guardar aula</button></div>
     <p class="note" id="classStat"></p>
     <div id="classList"></div>
-
     <h3>Quadro</h3>
     <div class="row">
       <button class="s" id="thWhite">Quadro branco</button>
       <button class="s" id="thBlack">Quadro preto</button>
     </div>
-    <label class="t"><input type="checkbox" id="allowD"> Alunos can write</label>
+    <label class="t"><input type="checkbox" id="allowD"> Alunos podem escrever</label>
     <div class="row">
       <button class="s" id="upPdf">Carregar PDF</button>
       <button class="s" id="blank">Criar novo quadro em branco</button>
@@ -198,7 +181,6 @@ window.addEventListener('unhandledrejection', function (ev) {
       <button class="d" id="clr">Limpar página</button>
     </div>
     <p class="note" id="pdfStat"></p>
-
     <h3>Alunos online</h3>
     <div id="dStus" class="note"></div>
   </div>
@@ -233,9 +215,6 @@ const FIREBASE_CONFIG = {
 };
 const TEACHER_EMAIL = 'justinoquinta704@gmail.com';
 const JITSI_DOMAIN = 'meet.jit.si', JITSI_PREFIX = 'SchoolOfCommunicators-';
-/* optional free TURN relay (metered.ca). Makes voice calls work on mobile data. */
-const METERED_APP = '';
-const METERED_KEY = '';
 const MAX_PDF_PAGES = 40;
 const FONT = '"Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
 const COLORS = ['ink', '#e11d48', '#16a34a', '#f59e0b', '#0ea5e9'];
@@ -252,15 +231,64 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const newId = () => db.collection('x').doc().id;
 const roomsCol = () => db.collection('salas');
 
-let user, isT = false, blocked = false, roomId = null, room = {}, items = [], curPágina = 0, imgCache = {}, unsubs = [];
+let lang = 'pt';
+try { lang = localStorage.getItem('lang') === 'en' ? 'en' : 'pt'; } catch (e) {}
+
+const TR = {
+  pt: {
+    loading:'A carregar…', blockedTitle:'Acesso às aulas bloqueado',
+    blockedText:'A sua mensalidade não está actualizada. Por isso, a sala de aula e as aulas guardadas estão bloqueadas. Assim que o pagamento for registado, o acesso será reactivado automaticamente.',
+    studentsTitle:'Alunos', noStudents:'Nenhum aluno abriu a plataforma ainda.',
+    teacherCard:'O seu professor', callTeacher:'Ligar ao professor', myRoom:'Abrir a minha sala',
+    micNote:'Permita o acesso ao microfone quando for solicitado.',
+    myClasses:'As minhas aulas', open:'Abrir', seeAll:'Ver todas', seeLess:'Mostrar menos',
+    noClasses:'Ainda não há aulas. Elas aparecerão aqui depois de o professor as guardar.',
+    noDoc:'Sem documento', loadingClasses:'A carregar…'
+  },
+  en: {
+    loading:'Loading…', blockedTitle:'Class access blocked',
+    blockedText:'Your monthly fee is not up to date. Therefore, the classroom and saved classes are blocked. As soon as payment is registered, access will be reactivated automatically.',
+    studentsTitle:'Students', noStudents:'No student has opened the platform yet.',
+    teacherCard:'Your teacher', callTeacher:'Call teacher', myRoom:'Open my room',
+    micNote:'Allow microphone access when prompted.',
+    myClasses:'My classes', open:'Open', seeAll:'See all', seeLess:'Show less',
+    noClasses:'No classes yet. They will appear here after your teacher saves them.',
+    noDoc:'No document', loadingClasses:'Loading…'
+  }
+};
+const t = k => (TR[lang] && TR[lang][k]) || TR.pt[k] || k;
+
+function applyLobbyLang() {
+  document.documentElement.lang = lang === 'en' ? 'en' : 'pt-AO';
+  const set = (id, txt) => { const el = $(id); if (el) el.textContent = txt; };
+  set('lobbyMsg', t('loading'));
+  set('blockedTitle', t('blockedTitle'));
+  set('blockedText', t('blockedText'));
+  set('studentsTitle', t('studentsTitle'));
+  const stus = $('stus'); if (stus && !stus.children.length) stus.textContent = t('noStudents');
+  set('teacherCardTitle', t('teacherCard'));
+  set('callT', t('callTeacher'));
+  set('myRoom', t('myRoom'));
+  set('micNote', t('micNote'));
+}
+applyLobbyLang();
+window.addEventListener('storage', e => {
+  if (e.key === 'lang') {
+    lang = e.newValue === 'en' ? 'en' : 'pt';
+    applyLobbyLang();
+    window.dispatchEvent(new CustomEvent('scLangChanged', { detail: lang }));
+  }
+});
+
+let user, isT = false, blocked = false, roomId = null, room = {}, items = [], curPage = 0, imgCache = {}, unsubs = [];
 let mode = 'pen', color = 'ink', sizeIdx = 1, editing = null, textTimer = 0, resizing = false, handlePos = null;
 let view = { s: 1, tx: 0, ty: 0 }, lastViewT = 0;
 let stageW = 0, stageH = 0, dpr = 1, baseH = innerHeight, kbH = 0;
 let ptr = { x: 0.5, y: 0.5, on: false }, rptr = null;
 let eraserPos = null;
 const gone = new Set();
-const eraseCanetading = new Map();   /* id -> change (null = delete, {paths}, or {text}) waiting to be saved */
-const eraseMem = new Map();       /* id -> { change, until }: keeps the erased look until the server catches up */
+const erasePending = new Map();
+const eraseMem = new Map();
 let eraseSaveTimer = null;
 let autoAtender = new URLSearchParams(location.search).get('answer') === '1';
 
@@ -271,11 +299,10 @@ const screenRatio = () => innerWidth / Math.max(300, baseH);
 const isDarkBg = () => room.theme === 'black' && room.mode !== 'pdf';
 
 function toast(m) {
-  const t = $('toast'); t.textContent = m; t.classList.remove('hide');
-  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add('hide'), 3200);
+  const el = $('toast'); el.textContent = m; el.classList.remove('hide');
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.add('hide'), 3200);
 }
 
-/* ================= AUTH + ACCESS + LOBBY ================= */
 async function checkAccess() {
   const d = await db.collection('members').doc(user.uid).get();
   const m = d.exists ? d.data() : {};
@@ -286,7 +313,7 @@ async function checkAccess() {
   blocked = !(acc === 'open' || (acc === 'auto' && (m.paidUntil || 0) >= need));
 }
 auth.onAuthStateChanged(async u => {
-  if (!u) { $('lobbyMsg').innerHTML = 'Por favor, <a href="index.html">inicie sessão</a> primeiro.'; return; }
+  if (!u) { $('lobbyMsg').innerHTML = lang === 'en' ? 'Please <a href="index.html">sign in</a> first.' : 'Por favor, <a href="index.html">inicie sessão</a> primeiro.'; return; }
   user = u; isT = (u.email || '').toLowerCase() === TEACHER_EMAIL;
   $('lobbyMsg').classList.add('hide');
   if (!isT) { try { await checkAccess(); } catch (e) { blocked = true; } }
@@ -319,7 +346,7 @@ function alunoRows(el, closeDrawer) {
     const row = document.createElement('div'); row.className = 'item';
     row.innerHTML = '<span><span class="dot' + (isOnline(st) ? ' on' : '') + '"></span><b>' + esc(st.name || st.email || '') + '</b></span><span></span>';
     const sp = row.lastChild;
-    const o = document.createElement('button'); o.className = 's'; o.textContent = 'Abrir';
+    const o = document.createElement('button'); o.className = 's'; o.textContent = t('open');
     o.onclick = async () => { await ensureDm(st.uid, st.name); if (closeDrawer) closeMenu(); enterRoom('dm_' + st.uid); };
     const c = document.createElement('button'); c.className = 'p'; c.style.marginLeft = '6px'; c.textContent = 'Ligar';
     c.onclick = async () => { await ensureDm(st.uid, st.name); if (closeDrawer) closeMenu(); await enterRoom('dm_' + st.uid); startLigar(st.uid, 'dm_' + st.uid, st.name); };
@@ -337,7 +364,6 @@ async function ensureDm(uid, name) {
 $('callT').onclick = () => startLigar('teacher', 'dm_' + user.uid, 'your teacher');
 $('myRoom').onclick = () => enterRoom('dm_' + user.uid);
 
-/* ================= GROUP CLASSES ================= */
 function pickHtml(selected) {
   if (!alunos.length) return '<span class="note">Ainda não há alunos.</span>';
   return alunos.map(st => '<label><input type="checkbox" value="' + esc(st.uid) + '"' + (selected && selected.has(st.uid) ? ' checked' : '') + '> ' + esc(st.name || st.email || '') + '</label>').join('');
@@ -367,7 +393,7 @@ function loadGroups() {
       const row = document.createElement('div'); row.className = 'item';
       row.innerHTML = '<span><b>' + esc(g.name) + '</b><br><span class="note">' + (g.members || []).length + ' alunos</span></span><span></span>';
       const sp = row.lastChild;
-      const o = document.createElement('button'); o.className = 'p'; o.textContent = 'Abrir'; o.onclick = () => enterRoom(g.id);
+      const o = document.createElement('button'); o.className = 'p'; o.textContent = t('open'); o.onclick = () => enterRoom(g.id);
       const x = document.createElement('button'); x.className = 'd'; x.style.marginLeft = '6px'; x.textContent = 'Eliminar';
       x.onclick = async () => {
         if (!confirm('Eliminar o grupo "' + g.name + '"?')) return;
@@ -386,7 +412,7 @@ function loadMyGroups() {
     list.forEach(g => {
       const row = document.createElement('div'); row.className = 'item';
       row.innerHTML = '<span><b>' + esc(g.name) + '</b></span><span></span>';
-      const b = document.createElement('button'); b.className = 'p'; b.textContent = 'Entrar'; b.onclick = () => enterRoom(g.id);
+      const b = document.createElement('button'); b.className = 'p'; b.textContent = lang === 'en' ? 'Enter' : 'Entrar'; b.onclick = () => enterRoom(g.id);
       row.lastChild.appendChild(b); box.appendChild(row);
     });
   }, () => {});
@@ -401,9 +427,6 @@ $('dgSave').onclick = async () => {
   await roomsCol().doc(roomId).update({ members: sel }); toast('Membros guardados.');
 };
 
-/* ================= ROOM ================= */
-/* strokes are stored with "pts" (one line) or "paths" (a line cut into pieces by the eraser).
-   Firestore does not allow lists inside lists, so each piece is saved as { p: [...] }. */
 const fromDoc = d => {
   const o = { id: d.id, ...d.data() };
   if (Array.isArray(o.paths)) o.paths = o.paths.map(x => (x && x.p) || []);
@@ -413,8 +436,8 @@ const fromDoc = d => {
 async function enterRoom(id) {
   if (blocked) { toast('As aulas estão bloqueadas até ao pagamento da mensalidade.'); return; }
   unsubs.forEach(u => u()); unsubs = [];
-  roomId = id; items = []; imgCache = {}; curPágina = 0; room = {}; editing = null; lastViewT = 0;
-  gone.clear(); eraseCanetading.clear(); eraseMem.clear(); eraserPos = null;
+  roomId = id; items = []; imgCache = {}; curPage = 0; room = {}; editing = null; lastViewT = 0;
+  gone.clear(); erasePending.clear(); eraseMem.clear(); eraserPos = null;
   view = { s: 1, tx: 0, ty: 0 };
   $('lobby').classList.add('hide'); $('app').classList.remove('hide');
   mode = 'pen';
@@ -426,7 +449,7 @@ async function enterRoom(id) {
   unsubs.push(ref.onSnapshot(s => {
     if (!s.exists) { toast('Esta sala ainda não está aberta. Contacte o seu professor.'); exitToLobby(true); return; }
     room = s.data();
-    if (!isT) curPágina = room.page || 0;
+    if (!isT) curPage = room.page || 0;
     if (!isT && room.pointer && Date.now() - room.pointer.t < 2500 && !(dc && dc.readyState === 'open')) setRemotePtr(room.pointer);
     if (!isT && room.view && room.view.t !== lastViewT && pts.size === 0) { lastViewT = room.view.t; applyView(room.view); }
     $('allowD').checked = room.alunosCanDraw === true;
@@ -462,7 +485,6 @@ function exitToLobby(silent) {
 }
 $('exitBtn').onclick = () => exitToLobby(false);
 
-/* ================= VIEWPORT: the board fills what the keyboard leaves ================= */
 function relayout() {
   const vv = window.visualViewport;
   const h = vv ? vv.height : innerHeight;
@@ -485,7 +507,6 @@ function resizeCanvas() {
 if (window.visualViewport) { visualViewport.addEventListener('resize', relayout); visualViewport.addEventListener('scroll', relayout); }
 addEventListener('resize', relayout);
 
-/* ================= GEOMETRY + SHARED ZOOM ================= */
 function geom() {
   const r = room.ratio || (stageW / Math.max(1, stageH));
   const pw = Math.min(stageW, stageH * r);
@@ -521,8 +542,7 @@ function pushView(now) {
 const resetViewDoc = () => ({ view: { s: 1, x: 0.5, y: 0.5, t: Date.now() } });
 $('zoomReset').onclick = () => { view = { s: 1, tx: 0, ty: 0 }; draw(); pushView(true); };
 
-/* ================= TEXT LAYOUT (paragraph with a width, wraps by words) ================= */
-function layoutTexto(it, pw, c) {
+function layoutText(it, pw, c) {
   const g = c || ctx;
   const px = Math.max(6, it.size * pw);
   g.font = '500 ' + px + 'px ' + FONT;
@@ -531,7 +551,7 @@ function layoutTexto(it, pw, c) {
   String(it.text || '').split('\n').forEach(para => {
     let start = 0, lastSpace = -1, i = 0;
     while (i < para.length) {
-      if (maxW && i > start && g.measureTexto(para.slice(start, i + 1)).width > maxW) {
+      if (maxW && i > start && g.measureText(para.slice(start, i + 1)).width > maxW) {
         const end = lastSpace >= start ? lastSpace + 1 : i;
         lines.push({ s: idx + start, e: idx + end, t: para.slice(start, end) });
         start = end; lastSpace = -1; i = start; continue;
@@ -545,11 +565,11 @@ function layoutTexto(it, pw, c) {
   return { px, lh: px * 1.25, lines };
 }
 function textBox(it, x0, y0, pw, ph) {
-  const L = layoutTexto(it, pw);
-  const w = it.w ? it.w * pw : Math.max(L.px * 2, ...L.lines.map(l => ctx.measureTexto(l.t).width));
+  const L = layoutText(it, pw);
+  const w = it.w ? it.w * pw : Math.max(L.px * 2, ...L.lines.map(l => ctx.measureText(l.t).width));
   return { x: x0 + it.x * pw, y: y0 + it.y * ph, w, h: Math.max(1, L.lines.length) * L.lh, L };
 }
-function hitTexto(it, x, y, x0, y0, pw, ph) {
+function hitText(it, x, y, x0, y0, pw, ph) {
   const b = textBox(it, x0, y0, pw, ph);
   return x >= b.x - 12 && x <= b.x + b.w + 12 && y >= b.y - 12 && y <= b.y + b.h + 12;
 }
@@ -559,13 +579,12 @@ function indexAt(it, x, y, x0, y0, pw, ph) {
   const ln = L.lines[li];
   let best = 0, bestD = Infinity;
   for (let k = 0; k <= ln.t.length; k++) {
-    const d = Math.abs(b.x + ctx.measureTexto(ln.t.slice(0, k)).width - x);
+    const d = Math.abs(b.x + ctx.measureText(ln.t.slice(0, k)).width - x);
     if (d < bestD) { bestD = d; best = k; }
   }
   return clamp(ln.s + best, 0, String(it.text || '').length);
 }
 
-/* ================= RENDER ================= */
 let raf = 0;
 function draw() { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; render(); }); }
 const inkColor = c => (c === 'ink' ? (isDarkBg() ? '#f8fafc' : '#111827') : c);
@@ -574,20 +593,20 @@ function render() {
   if (!stageW) return;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const bg = ctx.createLinearGradient(0, 0, stageW, stageH);
-bg.addColorStop(0, '#1c3a75'); bg.addColorStop(0.5, '#0a1428'); bg.addColorStop(1, '#4a3c18');
-ctx.fillStyle = bg; ctx.fillRect(0, 0, stageW, stageH);
+  bg.addColorStop(0, '#1c3a75'); bg.addColorStop(0.5, '#0a1428'); bg.addColorStop(1, '#4a3c18');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, stageW, stageH);
   const { x0, y0, pw, ph } = pageRect(), g = geom();
   const pdf = room.mode === 'pdf';
   ctx.fillStyle = pdf ? '#ffffff' : (isDarkBg() ? '#10141b' : '#ffffff'); ctx.fillRect(x0, y0, pw, ph);
   if (pdf) {
     const im = imgCache[curPage];
     if (im) { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, x0, y0, pw, ph); }
-    else { ctx.fillStyle = '#64748b'; ctx.font = '16px ' + FONT; ctx.textAlign = 'center'; ctx.fillTexto('A carregar página…', g.w / 2, g.h / 2); }
+    else { ctx.fillStyle = '#64748b'; ctx.font = '16px ' + FONT; ctx.textAlign = 'center'; ctx.fillText('A carregar página…', g.w / 2, g.h / 2); }
   }
-  items.forEach(it => { if (it.page === curPágina && !(editing && editing.id === it.id)) drawItem(it, x0, y0, pw, ph, false); });
+  items.forEach(it => { if (it.page === curPage && !(editing && editing.id === it.id)) drawItem(it, x0, y0, pw, ph, false); });
   if (editing && editing.page === curPage) { drawItem(editing, x0, y0, pw, ph, false); drawEditFrame(x0, y0, pw, ph); } else handlePos = null;
   if (drawing) drawItem(drawing, x0, y0, pw, ph, false);
-  drawPonteiro(isT ? ptr : rptr, x0, y0, pw, ph);
+  drawPointer(isT ? ptr : rptr, x0, y0, pw, ph);
   if (eraserPos) {
     ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.5; ctx.fillStyle = 'rgba(239,68,68,.12)';
     ctx.beginPath(); ctx.arc(eraserPos.x, eraserPos.y, ERASE_R[sizeIdx], 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -597,9 +616,9 @@ ctx.fillStyle = bg; ctx.fillRect(0, 0, stageW, stageH);
 function drawItem(it, x0, y0, pw, ph, isEdit, c) {
   const g = c || ctx, col = inkColor(it.color);
   if (it.kind === 'text') {
-    const L = layoutTexto(it, pw, g);
+    const L = layoutText(it, pw, g);
     g.font = '500 ' + L.px + 'px ' + FONT; g.fillStyle = col; g.textAlign = 'left'; g.textBaseline = 'top';
-    L.lines.forEach((ln, i) => g.fillTexto(ln.t, x0 + it.x * pw, y0 + it.y * ph + i * L.lh));
+    L.lines.forEach((ln, i) => g.fillText(ln.t, x0 + it.x * pw, y0 + it.y * ph + i * L.lh));
     g.textBaseline = 'alphabetic';
     return;
   }
@@ -614,7 +633,6 @@ function drawItem(it, x0, y0, pw, ph, isEdit, c) {
   }
 }
 
-/* dashed frame around the text field being edited, a handle to change its width, and the caret */
 function drawEditFrame(x0, y0, pw, ph) {
   const e = editing, b = textBox(e, x0, y0, pw, ph), L = b.L;
   const fx = b.x - 6, fy = b.y - 4, fw = b.w + 12, fh = b.h + 8;
@@ -629,13 +647,13 @@ function drawEditFrame(x0, y0, pw, ph) {
     let li = 0; for (let i = 0; i < L.lines.length; i++) if (L.lines[i].s <= idx) li = i;
     const ln = L.lines[li];
     ctx.font = '500 ' + L.px + 'px ' + FONT;
-    const cx = b.x + ctx.measureTexto(ln.t.slice(0, idx - ln.s)).width;
+    const cx = b.x + ctx.measureText(ln.t.slice(0, idx - ln.s)).width;
     ctx.fillStyle = inkColor(e.color); ctx.fillRect(cx, b.y + li * L.lh, Math.max(2, L.px * 0.06), L.px);
   }
   ctx.restore();
 }
 
-function drawPonteiro(p, x0, y0, pw, ph) {
+function drawPointer(p, x0, y0, pw, ph) {
   if (!p) return;
   const visible = p.on || (Date.now() - (p.t || 0) < 1500);
   if (!visible) return;
@@ -647,30 +665,26 @@ function drawPonteiro(p, x0, y0, pw, ph) {
 setInterval(() => { if (editing || (rptr && Date.now() - (rptr.t || 0) < 1800) || (isT && ptr.on)) draw(); }, 400);
 document.addEventListener('selectionchange', () => { if (editing) draw(); });
 
-/* ================= BACKGROUND (PDF pages) ================= */
 async function getPageImg(i) {
   if (imgCache[i]) return imgCache[i];
   const rid = roomId;
   const d = await roomsCol().doc(rid).collection('pages').doc(String(i)).get();
   if (!d.exists || rid !== roomId) return null;
   const im = new Image(); im.src = d.data().img;
-  await new Promise(r => { im.onload = r; im.onerro = r; });
+  await new Promise(r => { im.onload = r; im.onerror = r; });
   imgCache[i] = im; return im;
 }
 async function loadBg() {
   if (room.mode !== 'pdf' || !roomId) return;
-  const need = [curPage, curPágina + 1].filter(n => n < (room.pages || 1) && !imgCache[n]);
+  const need = [curPage, curPage + 1].filter(n => n < (room.pages || 1) && !imgCache[n]);
   for (const n of need) {
-    try { await getPageImg(n); if (n === curPage) draw(); } catch (e) { /* ignore */ }
+    try { await getPageImg(n); if (n === curPage) draw(); } catch (e) {}
   }
 }
 
-/* ================= ERASER: gradual. Cuts lines, erases typed letters, never touches the PDF ================= */
-/* returns the pieces of the line that survive, or null when the eraser did not touch it */
 function erasePaths(it, x, y, x0, y0, pw, ph, radius) {
   const source = it.paths || (it.pts ? [it.pts] : []);
   const limit = radius + Math.max(1, (it.size * pw) / 2);
-
   let minx = Infinity, miny = Infinity, maxx = -Infinity, maxy = -Infinity;
   for (const p of source) {
     for (let i = 0; i + 1 < p.length; i += 2) {
@@ -680,12 +694,11 @@ function erasePaths(it, x, y, x0, y0, pw, ph, radius) {
     }
   }
   if (x < minx - limit || x > maxx + limit || y < miny - limit || y > maxy + limit) return null;
-
   let hit = false;
   const result = [];
   for (const path of source) {
     if (!path || path.length < 2) continue;
-    if (path.length === 2) {               /* a single dot */
+    if (path.length === 2) {
       const sx = x0 + path[0] * pw, sy = y0 + path[1] * ph;
       if (Math.hypot(sx - x, sy - y) <= limit) hit = true; else result.push(path);
       continue;
@@ -709,8 +722,7 @@ function erasePaths(it, x, y, x0, y0, pw, ph, radius) {
   return hit ? result : null;
 }
 
-/* typed text: only the letters the eraser touches become blank */
-function eraseTextoChars(it, x, y, x0, y0, pw, ph, r) {
+function eraseTextChars(it, x, y, x0, y0, pw, ph, r) {
   const b = textBox(it, x0, y0, pw, ph), L = b.L;
   if (x < b.x - r || x > b.x + b.w + r || y < b.y - r || y > b.y + b.h + r) return null;
   const chars = String(it.text || '').split('');
@@ -720,7 +732,7 @@ function eraseTextoChars(it, x, y, x0, y0, pw, ph, r) {
     if (y + r < ty || y - r > ty + L.lh) return;
     for (let k = 0; k < ln.t.length; k++) {
       if (ln.t[k] === ' ') continue;
-      const cx1 = b.x + ctx.measureTexto(ln.t.slice(0, k)).width, cx2 = b.x + ctx.measureTexto(ln.t.slice(0, k + 1)).width;
+      const cx1 = b.x + ctx.measureText(ln.t.slice(0, k)).width, cx2 = b.x + ctx.measureText(ln.t.slice(0, k + 1)).width;
       const nx = Math.max(cx1, Math.min(x, cx2)), ny = Math.max(ty, Math.min(y, ty + L.lh));
       if (Math.hypot(x - nx, y - ny) <= r) { chars[ln.s + k] = ' '; hit = true; }
     }
@@ -729,15 +741,15 @@ function eraseTextoChars(it, x, y, x0, y0, pw, ph, r) {
 }
 
 function queueErase(id, change) {
-  eraseCanetading.set(id, change);
+  erasePending.set(id, change);
   eraseMem.set(id, { change, until: Date.now() + 6000 });
   clearTimeout(eraseSaveTimer);
   eraseSaveTimer = setTimeout(flushEraseSaves, 150);
 }
 async function flushEraseSaves() {
   clearTimeout(eraseSaveTimer); eraseSaveTimer = null;
-  if (!roomId || !eraseCanetading.size) return;
-  const pending = new Map(eraseCanetading); eraseCanetading.clear();
+  if (!roomId || !erasePending.size) return;
+  const pending = new Map(erasePending); erasePending.clear();
   const col = roomsCol().doc(roomId).collection('strokes');
   await Promise.all([...pending].map(([id, change]) => {
     const ref = col.doc(id);
@@ -753,9 +765,9 @@ function eraseAt(x, y) {
   eraserPos = { x, y };
   const { x0, y0, pw, ph } = pageRect(), radius = ERASE_R[sizeIdx];
   items = items.map(it => {
-    if (it.page !== curPágina || gone.has(it.id) || !(isT || it.uid === user.uid)) return it;
+    if (it.page !== curPage || gone.has(it.id) || !(isT || it.uid === user.uid)) return it;
     if (it.kind === 'text') {
-      const nt = eraseTextoChars(it, x, y, x0, y0, pw, ph, radius);
+      const nt = eraseTextChars(it, x, y, x0, y0, pw, ph, radius);
       if (nt === null) return it;
       if (!nt.trim()) { gone.add(it.id); queueErase(it.id, null); return null; }
       queueErase(it.id, { text: nt });
@@ -770,14 +782,13 @@ function eraseAt(x, y) {
   draw();
 }
 
-/* ================= TOUCH: draw, type, erase, point, zoom ================= */
 const pts = new Map();
 let drawing = null, panOne = null, pinch = null, hadPinch = false;
 const loc = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 cv.addEventListener('pointerdown', e => {
-  e.preventDefault(); cv.setPonteiroCapture(e.pointerId);
+  e.preventDefault(); cv.setPointerCapture(e.pointerId);
   const p = loc(e); pts.set(e.pointerId, { x: p.x, y: p.y, sx: p.x, sy: p.y, moved: false });
   if (pts.size === 2) { drawing = null; panOne = null; eraserPos = null; resizing = false; startPinch(); return; }
   if (pts.size > 2) return;
@@ -807,7 +818,7 @@ cv.addEventListener('pointermove', e => {
     clampView(); draw(); viewDirty = true; pushView(false);
   }
 });
-function pointerTerminar(e) {
+function pointerEnd(e) {
   const o = pts.get(e.pointerId); pts.delete(e.pointerId);
   if (pts.size < 2) pinch = null;
   if (resizing) { resizing = false; syncTexto(); }
@@ -820,8 +831,8 @@ function pointerTerminar(e) {
     hadPinch = false; panOne = null;
   }
 }
-cv.addEventListener('pointerup', pointerTerminar);
-cv.addEventListener('pointercancel', pointerTerminar);
+cv.addEventListener('pointerup', pointerEnd);
+cv.addEventListener('pointercancel', pointerEnd);
 
 function startPinch() {
   const [a, b] = [...pts.values()];
@@ -845,15 +856,14 @@ async function commitStroke() {
   }).catch(e => toast('Não foi possível guardar: ' + (e.code || e.message)));
 }
 
-/* ---- typing on the board with the keyboard ---- */
 const kb = $('kb');
 function textTap(sx, sy) {
   const { x0, y0, pw, ph } = pageRect();
-  if (editing && editing.page === curPágina && hitTexto(editing, sx, sy, x0, y0, pw, ph)) {
+  if (editing && editing.page === curPage && hitText(editing, sx, sy, x0, y0, pw, ph)) {
     const idx = indexAt(editing, sx, sy, x0, y0, pw, ph);
     kb.focus({ preventScroll: true }); kb.setSelectionRange(idx, idx); draw(); return;
   }
-  const hit = [...items].reverse().find(it => it.kind === 'text' && it.page === curPágina && !gone.has(it.id) && (isT || it.uid === user.uid) && hitTexto(it, sx, sy, x0, y0, pw, ph));
+  const hit = [...items].reverse().find(it => it.kind === 'text' && it.page === curPage && !gone.has(it.id) && (isT || it.uid === user.uid) && hitText(it, sx, sy, x0, y0, pw, ph));
   if (hit) { startEdit(hit, indexAt(hit, sx, sy, x0, y0, pw, ph)); return; }
   const q = toPage(sx, sy);
   startTexto(clamp(q[0], 0, 0.9), clamp(q[1], 0, 0.97));
@@ -890,9 +900,8 @@ async function finishTexto() {
 }
 $('doneTxt').onclick = async () => { await finishTexto(); kb.blur(); };
 
-/* ---- pointer pad: moves the red dot like a mouse ---- */
 const pad = $('pad'); let padLast = null, lastDc = 0, lastFs = 0;
-pad.addEventListener('pointerdown', e => { e.preventDefault(); pad.setPonteiroCapture(e.pointerId); padLast = { x: e.clientX, y: e.clientY }; ptr.on = true; ptr.t = Date.now(); sendPtr(true); draw(); });
+pad.addEventListener('pointerdown', e => { e.preventDefault(); pad.setPointerCapture(e.pointerId); padLast = { x: e.clientX, y: e.clientY }; ptr.on = true; ptr.t = Date.now(); sendPtr(true); draw(); });
 pad.addEventListener('pointermove', e => {
   if (!padLast) return;
   const dx = e.clientX - padLast.x, dy = e.clientY - padLast.y; padLast = { x: e.clientX, y: e.clientY };
@@ -900,8 +909,8 @@ pad.addEventListener('pointermove', e => {
   ptr.x = clamp(ptr.x + dx * 1.6 / (g.pw * view.s), 0, 1); ptr.y = clamp(ptr.y + dy * 1.6 / (g.ph * view.s), 0, 1);
   ptr.on = true; ptr.t = Date.now(); sendPtr(false); draw();
 });
-const padTerminar = () => { padLast = null; ptr.on = false; ptr.t = Date.now(); sendPtr(true); draw(); };
-pad.addEventListener('pointerup', padTerminar); pad.addEventListener('pointercancel', padTerminar);
+const padEnd = () => { padLast = null; ptr.on = false; ptr.t = Date.now(); sendPtr(true); draw(); };
+pad.addEventListener('pointerup', padEnd); pad.addEventListener('pointercancel', padEnd);
 
 function sendPtr(final) {
   const m = { k: 'ptr', x: +ptr.x.toFixed(4), y: +ptr.y.toFixed(4), on: ptr.on }, now = Date.now();
@@ -913,7 +922,6 @@ function sendPtr(final) {
 }
 function setRemotePtr(p) { rptr = { x: p.x, y: p.y, on: !!p.on, t: Date.now() }; draw(); }
 
-/* ================= TOOLS UI ================= */
 function buildColors() {
   const box = $('cols'); box.innerHTML = '';
   COLORS.forEach(c => {
@@ -934,7 +942,7 @@ function updateTools() {
   $('doneTxt').classList.toggle('hide', !(mode === 'text' && w));
   $('szBtn').textContent = 'Tamanho ' + SZN[sizeIdx];
   $('pager').classList.toggle('hide', !isT);
-  $('pg').textContent = (curPágina + 1) + ' / ' + (room.pages || 1);
+  $('pg').textContent = (curPage + 1) + ' / ' + (room.pages || 1);
 }
 function setMode(m) {
   if (m === 'pointer' && !isT) return;
@@ -955,18 +963,17 @@ $('undo').onclick = async () => {
   const mine = items.filter(i => i.uid === user.uid && i.page === curPage).pop();
   if (mine) { gone.add(mine.id); items = items.filter(i => i.id !== mine.id); draw(); roomsCol().doc(roomId).collection('strokes').doc(mine.id).delete().catch(() => { gone.delete(mine.id); }); }
 };
-$('prev').onclick = () => goPage(curPágina - 1);
-$('next').onclick = () => goPage(curPágina + 1);
+$('prev').onclick = () => goPage(curPage - 1);
+$('next').onclick = () => goPage(curPage + 1);
 function goPage(p) {
   if (p < 0 || !isT) return;
   const max = room.pages || 1;
   finishTexto(); flushEraseSaves();
   if (p >= max) { if (room.mode === 'pdf') return; roomsCol().doc(roomId).update({ page: p, pages: p + 1, ...resetViewDoc() }); }
   else roomsCol().doc(roomId).update({ page: p, ...resetViewDoc() });
-  curPágina = p; view = { s: 1, tx: 0, ty: 0 }; updateTools(); loadBg(); draw();
+  curPage = p; view = { s: 1, tx: 0, ty: 0 }; updateTools(); loadBg(); draw();
 }
 
-/* ================= MENU / TEACHER CONTROLS ================= */
 function openMenu() { $('drawer').classList.remove('hide'); renderDrawer(); renderDrawerAlunos(); fillGroupEditor(); if (isT) loadAulaes(); }
 function closeMenu() { $('drawer').classList.add('hide'); }
 $('menuBtn').onclick = openMenu; $('dFechar').onclick = closeMenu;
@@ -975,14 +982,14 @@ function renderDrawer() {
   $('dTitle').textContent = isT ? (room.name || 'Menu') : 'Menu';
   $('dTeacher').classList.toggle('hide', !isT);
   $('dGroup').classList.toggle('hide', !(isT && grp));
-  $('dLigar').textContent = isT ? 'Ligar ' + (room.name || 'aluno') : 'Ligar ao professor';
+  $('dLigar').textContent = isT ? 'Ligar ' + (room.name || 'aluno') : (lang === 'en' ? 'Call teacher' : 'Ligar ao professor');
   $('dLigar').classList.toggle('hide', !!pc || !!gcall || (isT && grp));
   $('dLigarG').classList.toggle('hide', !(isT && grp) || !!pc || !!gcall);
   $('menuBtn').textContent = isT ? 'Alunos' : 'Menu';
   const vs = $('visSel'), want = grp ? 'group' : 'one';
   if (vs.dataset.kind !== want) {
     vs.dataset.kind = want;
-    vs.innerHTML = (grp ? '<option value="group">Para este grupo</option>' : '<option value="one">For this aluno</option>') + '<option value="all">For all alunos</option>';
+    vs.innerHTML = (grp ? '<option value="group">Para este grupo</option>' : '<option value="one">Para este aluno</option>') + '<option value="all">Para todos os alunos</option>';
   }
 }
 $('dLigar').onclick = () => {
@@ -991,7 +998,7 @@ $('dLigar').onclick = () => {
   else startLigar('teacher', roomId, 'your teacher');
 };
 $('dLigarG').onclick = () => { closeMenu(); startGroupLigar(); };
-const jitsiUrl = rid => 'https://' + JITSI_DOMAIN + '/' + JITSI_PREFIX + rid + '#config.prejoinPageEnabled=false&config.startWithVideoSilenciard=true&userInfo.displayName=' + encodeURIComponent('"' + nameOf() + '"');
+const jitsiUrl = rid => 'https://' + JITSI_DOMAIN + '/' + JITSI_PREFIX + rid + '#config.prejoinPageEnabled=false&config.startWithVideoMuted=true&userInfo.displayName=' + encodeURIComponent('"' + nameOf() + '"');
 function openVoltarup() {
   if (!roomId) return;
   window.open(jitsiUrl(roomId), '_blank');
@@ -1001,7 +1008,6 @@ function openVoltarup() {
 }
 $('dVoltarup').onclick = openVoltarup;
 $('fbBtn').onclick = openVoltarup;
-
 $('thWhite').onclick = () => roomsCol().doc(roomId).update({ theme: 'white' });
 $('thBlack').onclick = () => roomsCol().doc(roomId).update({ theme: 'black' });
 $('allowD').onchange = e => roomsCol().doc(roomId).update({ alunosCanDraw: e.target.checked });
@@ -1012,7 +1018,7 @@ $('fit').onclick = () => {
 $('clr').onclick = async () => { if (confirm('Pretende limpar esta página?')) await wipe(roomId, 'strokes', curPage); };
 $('blank').onclick = async () => {
   if (!confirm('Criar um novo quadro em branco? Isto apagará tudo o que foi escrito.')) return;
-  await wipe(roomId, 'strokes'); await wipe(roomId, 'pages'); imgCache = {}; curPágina = 0; view = { s: 1, tx: 0, ty: 0 };
+  await wipe(roomId, 'strokes'); await wipe(roomId, 'pages'); imgCache = {}; curPage = 0; view = { s: 1, tx: 0, ty: 0 };
   await roomsCol().doc(roomId).update({ mode: 'blank', page: 0, pages: 1, ratio: screenRatio(), topic: '', ...resetViewDoc() });
   closeMenu();
 };
@@ -1020,20 +1026,18 @@ async function wipe(id, sub, onlyPage) {
   const s = await roomsCol().doc(id).collection(sub).get();
   let batch = db.batch(), n = 0;
   for (const d of s.docs) {
-    if (onlyPágina !== undefined && d.data().page !== onlyPage) continue;
+    if (onlyPage !== undefined && d.data().page !== onlyPage) continue;
     batch.delete(d.ref); if (++n % 400 === 0) { await batch.commit(); batch = db.batch(); }
   }
   await batch.commit();
 }
 
-/* ---- lesson topic ---- */
 $('topicSet').onclick = async () => {
   if (!roomId) return;
   await roomsCol().doc(roomId).update({ topic: $('topicIn').value.trim() });
   toast('Tema definido.');
 };
 
-/* ---- save a class (topic + optional document) ---- */
 const jpegFit = c => {
   let cc = c;
   for (let k = 0; k < 4; k++) {
@@ -1047,7 +1051,7 @@ async function renderPageImage(i, ink) {
   let W2, H2, bgIm = null;
   if (room.mode === 'pdf') {
     bgIm = await getPageImg(i);
-    if (!bgIm) throw new Error('Página ' + (i + 1) + ' is missing');
+    if (!bgIm) throw new Error('Página ' + (i + 1) + ' em falta');
     W2 = bgIm.naturalWidth; H2 = bgIm.naturalHeight;
   } else { W2 = 1800; H2 = Math.round(1800 / (room.ratio || 1.4)); }
   const c = document.createElement('canvas'); c.width = W2; c.height = H2;
@@ -1098,11 +1102,11 @@ async function loadAulaes() {
     list.forEach(c => {
       const row = document.createElement('div'); row.className = 'item';
       row.innerHTML = '<span><b>' + esc(c.title) + '</b><br><span class="note">' + new Date(c.createdAt).toLocaleDateString('en-GB') +
-        (c.uid === 'all' ? ' · all alunos' : (c.uid === 'group' ? ' · grupo' : '')) + (c.hasDoc ? ' · document' : '') + '</span></span><span></span>';
+        (c.uid === 'all' ? ' · todos os alunos' : (c.uid === 'group' ? ' · grupo' : '')) + (c.hasDoc ? ' · documento' : '') + '</span></span><span></span>';
       const sp = row.lastChild;
       if (c.hasDoc) {
-        const a = document.createElement('a'); a.href = 'aula.html?id=' + encodeURIComponent(c.id); a.target = '_blank'; a.textContent = 'Abrir';
-        a.style.cssTexto = 'display:inline-block;padding:8px 12px;border-radius:10px;background:#143d78;color:#fff;text-decoration:none;font-size:14px;margin-right:6px';
+        const a = document.createElement('a'); a.href = 'aula.html?id=' + encodeURIComponent(c.id); a.target = '_blank'; a.textContent = t('open');
+        a.style.cssText = 'display:inline-block;padding:8px 12px;border-radius:10px;background:#143d78;color:#fff;text-decoration:none;font-size:14px;margin-right:6px';
         sp.appendChild(a);
       }
       const x = document.createElement('button'); x.className = 'd'; x.textContent = 'Eliminar';
@@ -1117,7 +1121,6 @@ async function loadAulaes() {
   } catch (e) { box.textContent = ''; }
 }
 
-/* ---- PDF upload: high resolution pages ---- */
 $('upPdf').onclick = () => $('pdfIn').click();
 async function pageToJpeg(pg, targetW) {
   const vp0 = pg.getViewport({ scale: 1 });
@@ -1144,13 +1147,13 @@ $('pdfIn').onchange = async e => {
     await wipe(roomId, 'strokes'); await wipe(roomId, 'pages'); imgCache = {};
     let ratio = 0.75;
     for (let i = 1; i <= n; i++) {
-      st.textContent = 'A preparar página ' + i + ' of ' + n + '…';
+      st.textContent = 'A preparar página ' + i + ' de ' + n + '…';
       const pg = await pdf.getPage(i);
       const r = await pageToJpeg(pg, 2000);
       if (i === 1) ratio = r.ratio;
       await roomsCol().doc(roomId).collection('pages').doc(String(i - 1)).set({ img: r.url });
     }
-    curPágina = 0; view = { s: 1, tx: 0, ty: 0 };
+    curPage = 0; view = { s: 1, tx: 0, ty: 0 };
     await roomsCol().doc(roomId).update({ mode: 'pdf', page: 0, pages: n, ratio, ...resetViewDoc() });
     st.textContent = 'PDF pronto (' + n + ' páginas)' + (pdf.numPages > n ? ' – apenas as primeiras ' + n : '');
     closeMenu();
@@ -1158,7 +1161,6 @@ $('pdfIn').onchange = async e => {
   e.target.value = '';
 };
 
-/* ================= VOICE CALL (WebRTC, signalled through Firestore) ================= */
 let pc = null, dc = null, localStream = null, callRef = null, callRole = '', callUn = null, callTimer = 0, durTimer = 0, fbTimer = 0;
 let connected = false, incoming = null, fbShown = false, armed = false, gcall = null;
 let actx = null, ringTimer = null;
@@ -1183,7 +1185,7 @@ async function iceServers() {
       headers: { Authorization: 'Bearer ' + token }
     });
     if (r.ok) return (await r.json()).iceServers;
-  } catch (e) { /* usa só o STUN */ }
+  } catch (e) {}
   toast('O serviço de ligação não está disponível.');
   return [{ urls: 'stun:stun.l.google.com:19302' }];
 }
@@ -1244,7 +1246,7 @@ async function startLigar(toUid, rid, label) {
     await ref.set({ fromUid: user.uid, fromName: isT ? 'O seu professor' : nameOf(), toUid, roomId: rid, status: 'ringing', t: Date.now(),
       offer: { type: pc.localDescription.type, sdp: pc.localDescription.sdp } });
   } catch (e) { toast('Não foi possível iniciar a chamada.'); cleanupLigar(); return; }
-  showLigarBar('Ligaring ' + label + '…'); renderDrawer();
+  showLigarBar((lang === 'en' ? 'Calling ' : 'A ligar ') + label + '…'); renderDrawer();
   watchLigar(ref);
   callTimer = setTimeout(() => { if (!connected && !armed) ref.update({ status: 'missed' }).catch(() => {}); }, 45000);
 }
@@ -1257,10 +1259,10 @@ $('acc').onclick = async () => {
     const ref = db.collection('chamadas').doc(c.id);
     await makePc(false); callRef = ref;
     await pc.setRemoteDescription(c.offer);
-    await pc.setLocalDescription(await pc.createAtender());
+    await pc.setLocalDescription(await pc.createAnswer());
     await waitIce();
     await ref.update({ answer: { type: pc.localDescription.type, sdp: pc.localDescription.sdp }, status: 'accepted' });
-    showLigarBar('Connecting…'); renderDrawer();
+    showLigarBar('A ligar…'); renderDrawer();
     watchLigar(ref); armFallback();
     if (roomId !== c.roomId) enterRoom(c.roomId);
   } catch (e) { toast('Não foi possível atender a chamada.'); cleanupLigar(); }
@@ -1291,15 +1293,15 @@ function callConnected() {
   clearInterval(durTimer);
   durTimer = setInterval(() => {
     const s = Math.floor((Date.now() - t0) / 1000);
-    $('callTxt').textContent = 'Em chamada · ' + String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    $('callTxt').textContent = (lang === 'en' ? 'In call · ' : 'Em chamada · ') + String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
   }, 1000);
-  $('callTxt').textContent = 'Em chamada · 00:00';
+  $('callTxt').textContent = (lang === 'en' ? 'In call · ' : 'Em chamada · ') + '00:00';
 }
-function showLigarBar(t) { $('callTxt').textContent = t; $('muteBtn').classList.add('hide'); $('fbBtn').classList.add('hide'); $('callbar').classList.remove('hide'); }
+function showLigarBar(txt) { $('callTxt').textContent = txt; $('muteBtn').classList.add('hide'); $('fbBtn').classList.add('hide'); $('callbar').classList.remove('hide'); }
 $('muteBtn').onclick = () => {
   if (!localStream) return;
   const t = localStream.getAudioTracks()[0]; if (!t) return;
-  t.enabled = !t.enabled; $('muteBtn').textContent = t.enabled ? 'Silenciar' : 'Activar som';
+  t.enabled = !t.enabled; $('muteBtn').textContent = t.enabled ? (lang === 'en' ? 'Mute' : 'Silenciar') : (lang === 'en' ? 'Unmute' : 'Activar som');
 };
 $('endBtn').onclick = () => { if (gcall) endGroup(); else hangup(); };
 function hangup() { if (callRef) callRef.update({ status: 'ended' }).catch(() => {}); cleanupLigar(); }
@@ -1309,11 +1311,10 @@ function cleanupLigar() {
   if (dc) { try { dc.close(); } catch (e) {} dc = null; }
   if (pc) { try { pc.close(); } catch (e) {} pc = null; }
   if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
-  $('rau').srcObject = null; $('callbar').classList.add('hide'); $('fbBtn').classList.add('hide'); $('muteBtn').textContent = 'Silenciar';
+  $('rau').srcObject = null; $('callbar').classList.add('hide'); $('fbBtn').classList.add('hide'); $('muteBtn').textContent = lang === 'en' ? 'Mute' : 'Silenciar';
   callRef = null; connected = false; fbShown = false; armed = false; renderDrawer();
 }
 
-/* ================= GROUP CALL: the teacher's phone is the hub and mixes the audio ================= */
 async function startGroupLigar() {
   if (!isT || !room.group) return;
   if (pc || gcall) { toast('Já está numa chamada.'); return; }
@@ -1322,7 +1323,7 @@ async function startGroupLigar() {
   try { ac = new (window.AudioContext || window.webkitAudioContext)(); await ac.resume(); }
   catch (e) { toast('O áudio não está disponível neste telemóvel.'); if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; } return; }
   gcall = { ac, mic: ac.createMediaStreamSource(localStream), peers: new Map(), rid: roomId, fbShown: false };
-  showLigarBar('Ligaring the group…'); renderDrawer();
+  showLigarBar(lang === 'en' ? 'Calling the group…' : 'A ligar ao grupo…'); renderDrawer();
   const ice = await iceServers();
   for (const uid of (room.members || [])) { try { await addPeer(uid, ice); } catch (e) { console.warn(e); } }
   if (!gcall.peers.size) endGroup();
@@ -1340,13 +1341,13 @@ async function addPeer(uid, ice) {
   pc2.ontrack = e => {
     const stream = e.streams[0];
     peer.audio = new Audio(); peer.audio.srcObject = stream; peer.audio.muted = true; peer.audio.play().catch(() => {});
-      peer.src = g.ac.createMediaStreamSource(stream);
+    peer.src = g.ac.createMediaStreamSource(stream);
     peer.src.connect(g.ac.destination);
     g.peers.forEach(o => { if (o !== peer) peer.src.connect(o.dest); });
   };
   pc2.onconnectionstatechange = () => {
     if (pc2.connectionState === 'connected') { peer.connected = true; updateGroupBar(); }
-    if (pc2.connectionState === 'failed') showFallback('A aluno could not connect. They can use the backup call.');
+    if (pc2.connectionState === 'failed') showFallback('Um aluno não conseguiu ligar-se. Pode usar a chamada alternativa.');
   };
   await pc2.setLocalDescription(await pc2.createOffer());
   await waitIceFor(pc2);
@@ -1359,7 +1360,7 @@ async function addPeer(uid, ice) {
       peer.accepted = true;
       setTimeout(() => { if (gcall && !peer.connected) showFallback('Alguém não está a conseguir ligar-se. Pode usar a chamada alternativa.'); }, 15000);
     }
-    if (c.fallback && !g.fbShown) { g.fbShown = true; showFallback('A aluno switched to the backup call. Tap to join.'); }
+    if (c.fallback && !g.fbShown) { g.fbShown = true; showFallback('Um aluno passou para a chamada alternativa. Toque para entrar.'); }
     if (['declined', 'missed', 'ended'].includes(c.status)) dropPeer(uid);
   });
   peer.timer = setTimeout(() => { if (!peer.accepted) ref.update({ status: 'missed' }).catch(() => {}); }, 45000);
@@ -1367,7 +1368,7 @@ async function addPeer(uid, ice) {
 function updateGroupBar() {
   if (!gcall) return;
   const n = [...gcall.peers.values()].filter(p => p.connected).length;
-  $('callTxt').textContent = 'Chamada de grupo · ' + n + ' aluno' + (n === 1 ? '' : 's');
+  $('callTxt').textContent = (lang === 'en' ? 'Group call · ' : 'Chamada de grupo · ') + n + (lang === 'en' ? (n === 1 ? ' student' : ' students') : (' aluno' + (n === 1 ? '' : 's')));
   $('muteBtn').classList.remove('hide');
 }
 function dropPeer(uid) {
@@ -1389,25 +1390,25 @@ function endGroup() {
   });
   try { g.ac.close(); } catch (e) {}
   if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
-  $('callbar').classList.add('hide'); $('fbBtn').classList.add('hide'); $('muteBtn').textContent = 'Silenciar';
+  $('callbar').classList.add('hide'); $('fbBtn').classList.add('hide'); $('muteBtn').textContent = lang === 'en' ? 'Mute' : 'Silenciar';
   renderDrawer();
 }
 
-/* ================= START ================= */
 buildColors(); updateTools(); relayout();
 </script>
 <script src="atencao.js"></script>
 <script src="docs.js"></script>
 <script src="chamada.js"></script>
-  <script src="gravacao.js"></script>
-  <script src="bloqueio.js"></script>
-  <script src="paleta.js?v=3"></script>
+<script src="gravacao.js"></script>
+<script src="bloqueio.js"></script>
+<script src="paleta.js?v=3"></script>
 <script>
 (function () {
   if (window.__myAulaesAdded) return;
   window.__myAulaesAdded = true;
-
   const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let lang2 = 'pt';
+  try { lang2 = localStorage.getItem('lang') === 'en' ? 'en' : 'pt'; } catch (e) {}
 
   const style = document.createElement('style');
   style.textContent = `
@@ -1425,7 +1426,7 @@ buildColors(); updateTools(); relayout();
     card = document.createElement('div');
     card.id = 'sAulaes';
     card.className = 'card hide';
-    card.innerHTML = '<h2>As minhas aulas</h2><div id="myAulaList"><p class="note">A carregar…</p></div>';
+    card.innerHTML = '<h2 id="myClassesTitle">As minhas aulas</h2><div id="myAulaList"><p class="note">A carregar…</p></div>';
     sLobby.parentNode.insertBefore(card, sLobby.nextSibling);
     return card;
   }
@@ -1435,8 +1436,13 @@ buildColors(); updateTools(); relayout();
   function render() {
     const box = document.getElementById('myAulaList');
     if (!box) return;
+    const title = document.getElementById('myClassesTitle');
+    if (title) title.textContent = lang2 === 'en' ? 'My classes' : 'As minhas aulas';
+    const openTxt = lang2 === 'en' ? 'Open' : 'Abrir';
+    const noDocTxt = lang2 === 'en' ? 'No document' : 'Sem documento';
+    const noClassesTxt = lang2 === 'en' ? 'No classes yet. They will appear here after your teacher saves them.' : 'Ainda não há aulas. Elas aparecerão aqui depois de o professor as guardar.';
     if (!myAulaes.length) {
-      box.innerHTML = '<p class="note">Ainda não há aulas. Elas aparecerão aqui depois de o professor as guardar.</p>';
+      box.innerHTML = '<p class="note">' + noClassesTxt + '</p>';
       return;
     }
     const list = showAll ? myAulaes : myAulaes.slice(0, 3);
@@ -1444,11 +1450,12 @@ buildColors(); updateTools(); relayout();
     list.forEach(c => {
       const row = document.createElement('div');
       row.className = 'item';
-      const date = c.createdAt ? new Date(c.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+      const locale = lang2 === 'en' ? 'en-GB' : 'pt-PT';
+      const date = c.createdAt ? new Date(c.createdAt).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
       const left = document.createElement('span');
-      left.innerHTML = '<b>' + esc(c.title || 'Aula') + '</b>';
+      left.innerHTML = '<b>' + esc(c.title || (lang2 === 'en' ? 'Class' : 'Aula')) + '</b>';
       const right = document.createElement('span');
-      right.style.cssTexto = 'display:flex;align-items:center;gap:10px;flex-wrap:wrap';
+      right.style.cssText = 'display:flex;align-items:center;gap:10px;flex-wrap:wrap';
       const dt = document.createElement('span');
       dt.className = 'note';
       dt.textContent = date;
@@ -1456,13 +1463,13 @@ buildColors(); updateTools(); relayout();
       if (c.hasDoc) {
         const a = document.createElement('button');
         a.className = 'p';
-        a.textContent = 'Abrir';
+        a.textContent = openTxt;
         a.onclick = () => { location.href = 'aula.html?id=' + encodeURIComponent(c.id); };
         right.appendChild(a);
       } else {
         const nd = document.createElement('span');
         nd.className = 'note';
-        nd.textContent = 'Sem documento';
+        nd.textContent = noDocTxt;
         right.appendChild(nd);
       }
       row.appendChild(left);
@@ -1473,7 +1480,7 @@ buildColors(); updateTools(); relayout();
       const b = document.createElement('button');
       b.className = 'p';
       b.style.marginTop = '8px';
-      b.textContent = showAll ? 'Mostrar menos' : 'Ver todas';
+      b.textContent = showAll ? (lang2 === 'en' ? 'Show less' : 'Mostrar menos') : (lang2 === 'en' ? 'See all' : 'Ver todas');
       b.onclick = () => { showAll = !showAll; render(); };
       box.appendChild(b);
     }
@@ -1483,7 +1490,7 @@ buildColors(); updateTools(); relayout();
     if (loading || !uid) return;
     loading = true;
     const box = document.getElementById('myAulaList');
-    if (box) box.innerHTML = '<p class="note">A carregar…</p>';
+    if (box) box.innerHTML = '<p class="note">' + (lang2 === 'en' ? 'Loading…' : 'A carregar…') + '</p>';
     try {
       const db = firebase.firestore();
       const [s1, s2] = await Promise.all([
@@ -1498,7 +1505,7 @@ buildColors(); updateTools(); relayout();
       showAll = false;
       render();
     } catch (e) {
-      if (box) box.innerHTML = '<p class="note">As suas aulas estão bloqueadas. A sua mensalidade pode não estar actualizada.</p>';
+      if (box) box.innerHTML = '<p class="note">' + (lang2 === 'en' ? 'Your classes are blocked. Your monthly fee may not be up to date.' : 'As suas aulas estão bloqueadas. A sua mensalidade pode não estar actualizada.') + '</p>';
     }
     loading = false;
   }
@@ -1519,20 +1526,12 @@ buildColors(); updateTools(); relayout();
   if (sLobby) new MutationObserver(sync).observe(sLobby, { attributes: true, attributeFilter: ['class'] });
   const app = document.getElementById('app');
   if (app) new MutationObserver(() => { if (app.classList.contains('hide')) sync(); }).observe(app, { attributes: true, attributeFilter: ['class'] });
-
+  window.addEventListener('scLangChanged', e => { lang2 = e.detail; render(); });
   firebase.auth().onAuthStateChanged(u => {
     currentUid = u ? u.uid : null;
     if (currentUid) sync();
   });
 })();
-    </script>
-<style>
-#lobby #sAulaes #myAulaList > button.p{
-  display:block!important;width:100%!important;margin-top:10px!important;
-  background:transparent!important;color:#e6cc84!important;
-  border:1px solid #e6cc84!important;border-radius:12px!important;
-  padding:11px 14px!important;text-align:center!important;font-weight:600!important;
-}
-</style>
+</script>
 </body>
 </html>

@@ -1,3 +1,4 @@
+
 (() => {
 const css = `
 body{background:#081226;color:#f6f4ee;font-family:system-ui,sans-serif;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
@@ -163,6 +164,8 @@ const icon = d =>
 
 const nav = document.createElement('nav');
 nav.id='vNav';
+nav.className='notranslate';
+nav.setAttribute('translate','no');
 document.body.appendChild(nav);
 
 const page=location.pathname.split('/').pop();
@@ -221,6 +224,7 @@ if(f){
     ' School of Communicators · '+
     '<a href="about.html" style="color:#e8cd84">About</a>';
 }
+
 nav.setAttribute('translate','no');
 
 document.head.insertAdjacentHTML('beforeend','<style>'+

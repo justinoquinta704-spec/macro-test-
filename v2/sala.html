@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-AO">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, interactive-widget=resizes-visual">
-<title>Classroom · School of Communicators</title>
+<title>Sala de Aula · School of Communicators</title>
 <style>
 :root{--navy:#0b2a5b;--blue:#143d78;--soft:#e8f0fe;--ink:#1a2238;--mut:#5b6785}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -81,45 +81,45 @@ body{color:#1a2238!important}
 </head>
 <body>
 
-<!-- shows any error on the page instead of staying on "Loading…" -->
+<!-- shows any erro on the page instead of staying on "A carregar…" -->
 <script>
-window.addEventListener('error', function (ev) {
+window.addEventListener('erro', function (ev) {
   var m = document.getElementById('lobbyMsg');
-  if (m) { m.classList.remove('hide'); m.style.color = '#b42318'; m.textContent = 'Error: ' + ev.message + ' (line ' + ev.lineno + ')'; }
+  if (m) { m.classList.remove('hide'); m.style.color = '#b42318'; m.textContent = 'Erro: ' + ev.message + ' (line ' + ev.lineno + ')'; }
 });
 window.addEventListener('unhandledrejection', function (ev) {
   var m = document.getElementById('lobbyMsg');
-  if (m) { m.classList.remove('hide'); m.style.color = '#b42318'; m.textContent = 'Error: ' + ((ev.reason && ev.reason.message) || ev.reason); }
+  if (m) { m.classList.remove('hide'); m.style.color = '#b42318'; m.textContent = 'Erro: ' + ((ev.reason && ev.reason.message) || ev.reason); }
 });
 </script>
 
 <!-- LOBBY -->
 <div id="lobby">
-  <div class="top"><b>Classroom</b><a href="home.html">Back</a></div>
+  <div class="top"><b>Sala de Aula</b><a href="home.html">Voltar</a></div>
   <div class="wrap">
-    <p id="lobbyMsg" class="note">Loading…</p>
+    <p id="lobbyMsg" class="note">A carregar…</p>
     <div id="blocked" class="card hide">
-      <h2>Classes locked</h2>
-      <p>Your tuition is not up to date, so the classroom and your saved classes are locked. When your payment is recorded, access opens again automatically.</p>
+      <h2>Acesso às aulas bloqueado</h2>
+      <p>A sua mensalidade não está actualizada. Por isso, a sala de aula e as aulas guardadas estão bloqueadas. Assim que o pagamento for registado, o acesso será reactivado automaticamente.</p>
     </div>
     <div id="tLobby" class="card hide">
-      <h2>Students</h2>
-      <div id="stus" class="note">No student has opened the platform yet.</div>
+      <h2>Alunos</h2>
+      <div id="stus" class="note">Nenhum aluno abriu a plataforma ainda.</div>
     </div>
     <div id="gLobby" class="card hide">
-      <h2>Group classes</h2>
-      <input type="text" id="gName" maxlength="60" placeholder="Group name (e.g. Evening class)" autocomplete="off">
-      <div id="gPick" class="pick note">Choose the students…</div>
-      <div class="row"><button class="p" id="gCreate">Create group</button></div>
+      <h2>Aulas de grupo</h2>
+      <input type="text" id="gName" maxlength="60" placeholder="Nome do grupo (ex.: Turma da noite)" autocomplete="off">
+      <div id="gPick" class="pick note">Escolha os alunos…</div>
+      <div class="row"><button class="p" id="gCreate">Criar grupo</button></div>
       <div id="gList"></div>
     </div>
     <div id="sLobby" class="card hide">
-      <h2>Your teacher</h2>
-      <div class="row"><button class="p" id="callT">Call teacher</button><button class="s" id="myRoom">Open my room</button></div>
-      <p class="note">Allow the microphone when asked.</p>
+      <h2>O seu professor</h2>
+      <div class="row"><button class="p" id="callT">Ligar ao professor</button><button class="s" id="myRoom">Abrir a minha sala</button></div>
+      <p class="note">Permita o acesso ao microfone quando for solicitado.</p>
     </div>
     <div id="sGroups" class="card hide">
-      <h2>Group classes</h2>
+      <h2>Aulas de grupo</h2>
       <div id="sgList"></div>
     </div>
   </div>
@@ -129,87 +129,87 @@ window.addEventListener('unhandledrejection', function (ev) {
 <div id="app" class="hide">
   <div id="stage">
     <canvas id="cv"></canvas>
-    <button class="fab" id="exitBtn">Exit</button>
+    <button class="fab" id="exitBtn">Sair</button>
     <div id="topic" class="hide"></div>
     <button class="fab" id="menuBtn">Menu</button>
     <div id="callbar" class="hide">
       <span id="callTxt"></span>
-      <button id="fbBtn" class="hide" style="background:#f59e0b;color:#111">Use backup call</button>
-      <button id="muteBtn" class="hide" style="background:#334155;color:#fff">Mute</button>
-      <button id="endBtn" style="background:#dc2626;color:#fff">End</button>
+      <button id="fbBtn" class="hide" style="background:#f59e0b;color:#111">Usar chamada alternativa</button>
+      <button id="muteBtn" class="hide" style="background:#334155;color:#fff">Silenciar</button>
+      <button id="endBtn" style="background:#dc2626;color:#fff">Terminar</button>
     </div>
     <div id="tools">
-      <button id="mPen">Pen</button>
-      <button id="mText">Text</button>
-      <button id="mEra">Eraser</button>
-      <button id="mPtr" class="hide">Pointer</button>
+      <button id="mCaneta">Caneta</button>
+      <button id="mTexto">Texto</button>
+      <button id="mEra">Borracha</button>
+      <button id="mPtr" class="hide">Ponteiro</button>
       <span id="cols" style="display:flex;gap:6px"></span>
-      <button id="szBtn">Size M</button>
-      <button id="undo">Undo</button>
+      <button id="szBtn">Tamanho M</button>
+      <button id="undo">Anular</button>
       <button id="zoomReset" class="hide">1×</button>
-      <button id="doneTxt" class="hide">Done</button>
+      <button id="doneTxt" class="hide">Concluir</button>
       <span id="pager" class="hide"><button id="prev">‹</button><span id="pg"></span><button id="next">›</button></span>
     </div>
   </div>
-  <div id="pad" class="hide">Move your finger here to point on the board</div>
+  <div id="pad" class="hide">Mova o dedo aqui para apontar no quadro</div>
 </div>
 
 <!-- MENU -->
 <div id="drawer" class="hide">
-  <div class="dh"><b id="dTitle">Menu</b><button class="s" id="dClose">Close</button></div>
+  <div class="dh"><b id="dTitle">Menu</b><button class="s" id="dFechar">Fechar</button></div>
 
-  <h3>Call</h3>
+  <h3>Ligar</h3>
   <div class="row">
-    <button class="p" id="dCall">Call</button>
-    <button class="p hide" id="dCallG">Call the group</button>
-    <button class="s" id="dBackup">Backup call</button>
+    <button class="p" id="dLigar">Ligar</button>
+    <button class="p hide" id="dLigarG">Ligar the group</button>
+    <button class="s" id="dVoltarup">Voltarup call</button>
   </div>
-  <p class="note">Backup call opens a voice call in a new tab, with no time limit. In a group, everyone joins the same call.</p>
+  <p class="note">Voltarup call opens a voice call in a new tab, with no time limit. In a group, everyone joins the same call.</p>
 
   <div id="dTeacher" class="hide">
     <div id="dGroup" class="hide">
-      <h3>Group members</h3>
+      <h3>Membros do grupo</h3>
       <div id="dgPick" class="pick"></div>
-      <div class="row"><button class="s" id="dgSave">Save members</button></div>
+      <div class="row"><button class="s" id="dgSave">Guardar membros</button></div>
     </div>
 
-    <h3>Lesson topic</h3>
+    <h3>Tema da aula</h3>
     <input type="text" id="topicIn" maxlength="80" placeholder="e.g. Verb to be" autocomplete="off">
-    <div class="row"><button class="p" id="topicSet">Set topic</button></div>
+    <div class="row"><button class="p" id="topicSet">Definir tema</button></div>
 
-    <h3>Save this class</h3>
+    <h3>Guardar esta aula</h3>
     <select id="visSel"></select>
-    <label class="t"><input type="checkbox" id="incDoc" checked> Attach the board document</label>
-    <label class="t"><input type="checkbox" id="incInk" checked> Include what I wrote</label>
-    <div class="row"><button class="p" id="saveClass">Save class</button></div>
+    <label class="t"><input type="checkbox" id="incDoc" checked> Anexar o documento do quadro</label>
+    <label class="t"><input type="checkbox" id="incInk" checked> Incluir o que escrevi</label>
+    <div class="row"><button class="p" id="saveAula">Guardar aula</button></div>
     <p class="note" id="classStat"></p>
     <div id="classList"></div>
 
-    <h3>Board</h3>
+    <h3>Quadro</h3>
     <div class="row">
-      <button class="s" id="thWhite">White board</button>
-      <button class="s" id="thBlack">Black board</button>
+      <button class="s" id="thWhite">Quadro branco</button>
+      <button class="s" id="thBlack">Quadro preto</button>
     </div>
-    <label class="t"><input type="checkbox" id="allowD"> Students can write</label>
+    <label class="t"><input type="checkbox" id="allowD"> Alunos can write</label>
     <div class="row">
-      <button class="s" id="upPdf">Upload PDF</button>
-      <button class="s" id="blank">New blank board</button>
-      <button class="s" id="fit">Fit board to my screen</button>
-      <button class="d" id="clr">Clear page</button>
+      <button class="s" id="upPdf">Carregar PDF</button>
+      <button class="s" id="blank">Criar novo quadro em branco</button>
+      <button class="s" id="fit">Ajustar o quadro ao meu ecrã</button>
+      <button class="d" id="clr">Limpar página</button>
     </div>
     <p class="note" id="pdfStat"></p>
 
-    <h3>Students online</h3>
+    <h3>Alunos online</h3>
     <div id="dStus" class="note"></div>
   </div>
 </div>
 
 <div id="ring" class="hide">
-  <div style="font-size:18px;opacity:.85">Incoming call</div>
+  <div style="font-size:18px;opacity:.85">Chamada recebida</div>
   <h2 id="ringName"></h2>
   <div class="row" style="justify-content:center;gap:16px">
-    <button class="d" id="dec" style="padding:14px 22px;font-size:17px">Decline</button>
-    <button class="p" id="acc" style="padding:14px 22px;font-size:17px;background:#12805c">Answer</button>
+    <button class="d" id="dec" style="padding:14px 22px;font-size:17px">Recusar</button>
+    <button class="p" id="acc" style="padding:14px 22px;font-size:17px;background:#12805c">Atender</button>
   </div>
 </div>
 <div id="toast" class="hide"></div>
@@ -252,21 +252,21 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const newId = () => db.collection('x').doc().id;
 const roomsCol = () => db.collection('salas');
 
-let user, isT = false, blocked = false, roomId = null, room = {}, items = [], curPage = 0, imgCache = {}, unsubs = [];
+let user, isT = false, blocked = false, roomId = null, room = {}, items = [], curPágina = 0, imgCache = {}, unsubs = [];
 let mode = 'pen', color = 'ink', sizeIdx = 1, editing = null, textTimer = 0, resizing = false, handlePos = null;
 let view = { s: 1, tx: 0, ty: 0 }, lastViewT = 0;
 let stageW = 0, stageH = 0, dpr = 1, baseH = innerHeight, kbH = 0;
 let ptr = { x: 0.5, y: 0.5, on: false }, rptr = null;
 let eraserPos = null;
 const gone = new Set();
-const erasePending = new Map();   /* id -> change (null = delete, {paths}, or {text}) waiting to be saved */
+const eraseCanetading = new Map();   /* id -> change (null = delete, {paths}, or {text}) waiting to be saved */
 const eraseMem = new Map();       /* id -> { change, until }: keeps the erased look until the server catches up */
 let eraseSaveTimer = null;
-let autoAnswer = new URLSearchParams(location.search).get('answer') === '1';
+let autoAtender = new URLSearchParams(location.search).get('answer') === '1';
 
 const cv = $('cv'), ctx = cv.getContext('2d');
-const nameOf = () => user.displayName || (user.email || 'Student').split('@')[0];
-const canWrite = () => isT || room.studentsCanDraw === true;
+const nameOf = () => user.displayName || (user.email || 'Aluno').split('@')[0];
+const canWrite = () => isT || room.alunosCanDraw === true;
 const screenRatio = () => innerWidth / Math.max(300, baseH);
 const isDarkBg = () => room.theme === 'black' && room.mode !== 'pdf';
 
@@ -294,53 +294,53 @@ auth.onAuthStateChanged(async u => {
   $('gLobby').classList.toggle('hide', !isT);
   $('sLobby').classList.toggle('hide', isT || blocked);
   $('blocked').classList.toggle('hide', !blocked);
-  if (isT) { loadStudents(); loadGroups(); } else { beat(); setInterval(beat, 30000); }
+  if (isT) { loadAlunos(); loadGroups(); } else { beat(); setInterval(beat, 30000); }
   if (blocked) return;
   if (!isT) loadMyGroups();
-  listenCalls();
+  listenLigars();
   const id = new URLSearchParams(location.search).get('sala');
   if (id) enterRoom(id);
 });
 
 const beat = () => db.collection('alunos').doc(user.uid).set({ name: nameOf(), email: user.email || '', seen: Date.now() }, { merge: true }).catch(() => {});
-let students = [], groups = [];
-function loadStudents() {
+let alunos = [], groups = [];
+function loadAlunos() {
   db.collection('alunos').onSnapshot(s => {
-    students = s.docs.map(d => ({ uid: d.id, ...d.data() })).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
-    renderStudents(); renderDrawerStudents(); renderGroupPick();
+    alunos = s.docs.map(d => ({ uid: d.id, ...d.data() })).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+    renderAlunos(); renderDrawerAlunos(); renderGroupPick();
   });
-  setInterval(() => { renderStudents(); renderDrawerStudents(); }, 20000);
+  setInterval(() => { renderAlunos(); renderDrawerAlunos(); }, 20000);
 }
 const isOnline = st => Date.now() - (st.seen || 0) < 75000;
-function studentRows(el, closeDrawer) {
-  if (!students.length) return;
+function alunoRows(el, closeDrawer) {
+  if (!alunos.length) return;
   el.innerHTML = '';
-  [...students].sort((a, b) => isOnline(b) - isOnline(a)).forEach(st => {
+  [...alunos].sort((a, b) => isOnline(b) - isOnline(a)).forEach(st => {
     const row = document.createElement('div'); row.className = 'item';
     row.innerHTML = '<span><span class="dot' + (isOnline(st) ? ' on' : '') + '"></span><b>' + esc(st.name || st.email || '') + '</b></span><span></span>';
     const sp = row.lastChild;
-    const o = document.createElement('button'); o.className = 's'; o.textContent = 'Open';
+    const o = document.createElement('button'); o.className = 's'; o.textContent = 'Abrir';
     o.onclick = async () => { await ensureDm(st.uid, st.name); if (closeDrawer) closeMenu(); enterRoom('dm_' + st.uid); };
-    const c = document.createElement('button'); c.className = 'p'; c.style.marginLeft = '6px'; c.textContent = 'Call';
-    c.onclick = async () => { await ensureDm(st.uid, st.name); if (closeDrawer) closeMenu(); await enterRoom('dm_' + st.uid); startCall(st.uid, 'dm_' + st.uid, st.name); };
+    const c = document.createElement('button'); c.className = 'p'; c.style.marginLeft = '6px'; c.textContent = 'Ligar';
+    c.onclick = async () => { await ensureDm(st.uid, st.name); if (closeDrawer) closeMenu(); await enterRoom('dm_' + st.uid); startLigar(st.uid, 'dm_' + st.uid, st.name); };
     sp.appendChild(o); sp.appendChild(c);
     el.appendChild(row);
   });
 }
-const renderStudents = () => studentRows($('stus'), false);
-const renderDrawerStudents = () => { if (!$('drawer').classList.contains('hide')) studentRows($('dStus'), true); };
+const renderAlunos = () => alunoRows($('stus'), false);
+const renderDrawerAlunos = () => { if (!$('drawer').classList.contains('hide')) alunoRows($('dStus'), true); };
 
 async function ensureDm(uid, name) {
   const ref = roomsCol().doc('dm_' + uid), d = await ref.get();
-  if (!d.exists) await ref.set({ name: name || 'Student', open: false, dm: uid, theme: 'white', studentsCanDraw: false, mode: 'blank', page: 0, pages: 1, ratio: screenRatio(), topic: '', createdBy: user.uid, t: Date.now() });
+  if (!d.exists) await ref.set({ name: name || 'Aluno', open: false, dm: uid, theme: 'white', alunosCanDraw: false, mode: 'blank', page: 0, pages: 1, ratio: screenRatio(), topic: '', createdBy: user.uid, t: Date.now() });
 }
-$('callT').onclick = () => startCall('teacher', 'dm_' + user.uid, 'your teacher');
+$('callT').onclick = () => startLigar('teacher', 'dm_' + user.uid, 'your teacher');
 $('myRoom').onclick = () => enterRoom('dm_' + user.uid);
 
 /* ================= GROUP CLASSES ================= */
 function pickHtml(selected) {
-  if (!students.length) return '<span class="note">No students yet.</span>';
-  return students.map(st => '<label><input type="checkbox" value="' + esc(st.uid) + '"' + (selected && selected.has(st.uid) ? ' checked' : '') + '> ' + esc(st.name || st.email || '') + '</label>').join('');
+  if (!alunos.length) return '<span class="note">Ainda não há alunos.</span>';
+  return alunos.map(st => '<label><input type="checkbox" value="' + esc(st.uid) + '"' + (selected && selected.has(st.uid) ? ' checked' : '') + '> ' + esc(st.name || st.email || '') + '</label>').join('');
 }
 function renderGroupPick() {
   const keep = new Set([...document.querySelectorAll('#gPick input:checked')].map(i => i.value));
@@ -349,28 +349,28 @@ function renderGroupPick() {
 $('gCreate').onclick = async () => {
   const name = $('gName').value.trim();
   const sel = [...document.querySelectorAll('#gPick input:checked')].map(i => i.value);
-  if (!name) { toast('Give the group a name.'); return; }
-  if (sel.length < 2) { toast('Choose at least 2 students.'); return; }
+  if (!name) { toast('Dê um nome ao grupo.'); return; }
+  if (sel.length < 2) { toast('Escolha pelo menos 2 alunos.'); return; }
   try {
     await roomsCol().doc('grp_' + newId()).set({
-      name, group: true, members: sel, open: false, theme: 'white', studentsCanDraw: false, mode: 'blank',
+      name, group: true, members: sel, open: false, theme: 'white', alunosCanDraw: false, mode: 'blank',
       page: 0, pages: 1, ratio: screenRatio(), topic: '', createdBy: user.uid, t: Date.now()
     });
     $('gName').value = ''; renderGroupPick(); toast('Group created.');
-  } catch (e) { toast('Could not create the group: ' + (e.code || e.message)); }
+  } catch (e) { toast('Não foi possível criar o grupo: ' + (e.code || e.message)); }
 };
 function loadGroups() {
   roomsCol().where('group', '==', true).onSnapshot(s => {
     groups = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.t || 0) - (a.t || 0));
-    const box = $('gList'); box.innerHTML = groups.length ? '<p class="note">Your groups</p>' : '';
+    const box = $('gList'); box.innerHTML = groups.length ? '<p class="note">Os seus grupos</p>' : '';
     groups.forEach(g => {
       const row = document.createElement('div'); row.className = 'item';
-      row.innerHTML = '<span><b>' + esc(g.name) + '</b><br><span class="note">' + (g.members || []).length + ' students</span></span><span></span>';
+      row.innerHTML = '<span><b>' + esc(g.name) + '</b><br><span class="note">' + (g.members || []).length + ' alunos</span></span><span></span>';
       const sp = row.lastChild;
-      const o = document.createElement('button'); o.className = 'p'; o.textContent = 'Open'; o.onclick = () => enterRoom(g.id);
+      const o = document.createElement('button'); o.className = 'p'; o.textContent = 'Abrir'; o.onclick = () => enterRoom(g.id);
       const x = document.createElement('button'); x.className = 'd'; x.style.marginLeft = '6px'; x.textContent = 'Delete';
       x.onclick = async () => {
-        if (!confirm('Delete the group "' + g.name + '"?')) return;
+        if (!confirm('Eliminar o grupo "' + g.name + '"?')) return;
         try { await wipe(g.id, 'strokes'); await wipe(g.id, 'pages'); await roomsCol().doc(g.id).delete(); }
         catch (e) { toast('Could not delete: ' + (e.code || e.message)); }
       };
@@ -397,8 +397,8 @@ function fillGroupEditor() {
 }
 $('dgSave').onclick = async () => {
   const sel = [...document.querySelectorAll('#dgPick input:checked')].map(i => i.value);
-  if (sel.length < 1) { toast('Choose at least 1 student.'); return; }
-  await roomsCol().doc(roomId).update({ members: sel }); toast('Members saved.');
+  if (sel.length < 1) { toast('Escolha pelo menos 1 aluno.'); return; }
+  await roomsCol().doc(roomId).update({ members: sel }); toast('Membros guardados.');
 };
 
 /* ================= ROOM ================= */
@@ -411,25 +411,25 @@ const fromDoc = d => {
 };
 
 async function enterRoom(id) {
-  if (blocked) { toast('Classes are locked until your tuition is paid.'); return; }
+  if (blocked) { toast('As aulas estão bloqueadas até ao pagamento da mensalidade.'); return; }
   unsubs.forEach(u => u()); unsubs = [];
-  roomId = id; items = []; imgCache = {}; curPage = 0; room = {}; editing = null; lastViewT = 0;
-  gone.clear(); erasePending.clear(); eraseMem.clear(); eraserPos = null;
+  roomId = id; items = []; imgCache = {}; curPágina = 0; room = {}; editing = null; lastViewT = 0;
+  gone.clear(); eraseCanetading.clear(); eraseMem.clear(); eraserPos = null;
   view = { s: 1, tx: 0, ty: 0 };
   $('lobby').classList.add('hide'); $('app').classList.remove('hide');
   mode = 'pen';
   relayout(); updateTools(); renderDrawer();
   const ref = roomsCol().doc(id);
   const onErr = err => {
-    if (err && err.code === 'permission-denied') { blocked = !isT; toast('Access to this room is locked.'); exitToLobby(true); }
+    if (err && err.code === 'permission-denied') { blocked = !isT; toast('O acesso a esta sala está bloqueado.'); exitToLobby(true); }
   };
   unsubs.push(ref.onSnapshot(s => {
-    if (!s.exists) { toast('This room is not open yet. Ask your teacher.'); exitToLobby(true); return; }
+    if (!s.exists) { toast('Esta sala ainda não está aberta. Contacte o seu professor.'); exitToLobby(true); return; }
     room = s.data();
-    if (!isT) curPage = room.page || 0;
+    if (!isT) curPágina = room.page || 0;
     if (!isT && room.pointer && Date.now() - room.pointer.t < 2500 && !(dc && dc.readyState === 'open')) setRemotePtr(room.pointer);
     if (!isT && room.view && room.view.t !== lastViewT && pts.size === 0) { lastViewT = room.view.t; applyView(room.view); }
-    $('allowD').checked = room.studentsCanDraw === true;
+    $('allowD').checked = room.alunosCanDraw === true;
     $('topic').textContent = room.topic || ''; $('topic').classList.toggle('hide', !room.topic);
     if (isT && document.activeElement !== $('topicIn')) $('topicIn').value = room.topic || '';
     if (!canWrite() && (mode === 'pen' || mode === 'text' || mode === 'erase')) mode = isT ? 'pen' : 'view';
@@ -451,7 +451,7 @@ async function enterRoom(id) {
   }, onErr));
 }
 function exitToLobby(silent) {
-  if (!silent && (pc || gcall) && !confirm('Leave the room and end the call?')) return;
+  if (!silent && (pc || gcall) && !confirm('Pretende sair da sala e terminar a chamada?')) return;
   flushEraseSaves();
   if (gcall) endGroup();
   if (pc) hangup();
@@ -522,7 +522,7 @@ const resetViewDoc = () => ({ view: { s: 1, x: 0.5, y: 0.5, t: Date.now() } });
 $('zoomReset').onclick = () => { view = { s: 1, tx: 0, ty: 0 }; draw(); pushView(true); };
 
 /* ================= TEXT LAYOUT (paragraph with a width, wraps by words) ================= */
-function layoutText(it, pw, c) {
+function layoutTexto(it, pw, c) {
   const g = c || ctx;
   const px = Math.max(6, it.size * pw);
   g.font = '500 ' + px + 'px ' + FONT;
@@ -531,7 +531,7 @@ function layoutText(it, pw, c) {
   String(it.text || '').split('\n').forEach(para => {
     let start = 0, lastSpace = -1, i = 0;
     while (i < para.length) {
-      if (maxW && i > start && g.measureText(para.slice(start, i + 1)).width > maxW) {
+      if (maxW && i > start && g.measureTexto(para.slice(start, i + 1)).width > maxW) {
         const end = lastSpace >= start ? lastSpace + 1 : i;
         lines.push({ s: idx + start, e: idx + end, t: para.slice(start, end) });
         start = end; lastSpace = -1; i = start; continue;
@@ -545,11 +545,11 @@ function layoutText(it, pw, c) {
   return { px, lh: px * 1.25, lines };
 }
 function textBox(it, x0, y0, pw, ph) {
-  const L = layoutText(it, pw);
-  const w = it.w ? it.w * pw : Math.max(L.px * 2, ...L.lines.map(l => ctx.measureText(l.t).width));
+  const L = layoutTexto(it, pw);
+  const w = it.w ? it.w * pw : Math.max(L.px * 2, ...L.lines.map(l => ctx.measureTexto(l.t).width));
   return { x: x0 + it.x * pw, y: y0 + it.y * ph, w, h: Math.max(1, L.lines.length) * L.lh, L };
 }
-function hitText(it, x, y, x0, y0, pw, ph) {
+function hitTexto(it, x, y, x0, y0, pw, ph) {
   const b = textBox(it, x0, y0, pw, ph);
   return x >= b.x - 12 && x <= b.x + b.w + 12 && y >= b.y - 12 && y <= b.y + b.h + 12;
 }
@@ -559,7 +559,7 @@ function indexAt(it, x, y, x0, y0, pw, ph) {
   const ln = L.lines[li];
   let best = 0, bestD = Infinity;
   for (let k = 0; k <= ln.t.length; k++) {
-    const d = Math.abs(b.x + ctx.measureText(ln.t.slice(0, k)).width - x);
+    const d = Math.abs(b.x + ctx.measureTexto(ln.t.slice(0, k)).width - x);
     if (d < bestD) { bestD = d; best = k; }
   }
   return clamp(ln.s + best, 0, String(it.text || '').length);
@@ -582,12 +582,12 @@ ctx.fillStyle = bg; ctx.fillRect(0, 0, stageW, stageH);
   if (pdf) {
     const im = imgCache[curPage];
     if (im) { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, x0, y0, pw, ph); }
-    else { ctx.fillStyle = '#64748b'; ctx.font = '16px ' + FONT; ctx.textAlign = 'center'; ctx.fillText('Loading page…', g.w / 2, g.h / 2); }
+    else { ctx.fillStyle = '#64748b'; ctx.font = '16px ' + FONT; ctx.textAlign = 'center'; ctx.fillTexto('A carregar página…', g.w / 2, g.h / 2); }
   }
-  items.forEach(it => { if (it.page === curPage && !(editing && editing.id === it.id)) drawItem(it, x0, y0, pw, ph, false); });
+  items.forEach(it => { if (it.page === curPágina && !(editing && editing.id === it.id)) drawItem(it, x0, y0, pw, ph, false); });
   if (editing && editing.page === curPage) { drawItem(editing, x0, y0, pw, ph, false); drawEditFrame(x0, y0, pw, ph); } else handlePos = null;
   if (drawing) drawItem(drawing, x0, y0, pw, ph, false);
-  drawPointer(isT ? ptr : rptr, x0, y0, pw, ph);
+  drawPonteiro(isT ? ptr : rptr, x0, y0, pw, ph);
   if (eraserPos) {
     ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.5; ctx.fillStyle = 'rgba(239,68,68,.12)';
     ctx.beginPath(); ctx.arc(eraserPos.x, eraserPos.y, ERASE_R[sizeIdx], 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -597,9 +597,9 @@ ctx.fillStyle = bg; ctx.fillRect(0, 0, stageW, stageH);
 function drawItem(it, x0, y0, pw, ph, isEdit, c) {
   const g = c || ctx, col = inkColor(it.color);
   if (it.kind === 'text') {
-    const L = layoutText(it, pw, g);
+    const L = layoutTexto(it, pw, g);
     g.font = '500 ' + L.px + 'px ' + FONT; g.fillStyle = col; g.textAlign = 'left'; g.textBaseline = 'top';
-    L.lines.forEach((ln, i) => g.fillText(ln.t, x0 + it.x * pw, y0 + it.y * ph + i * L.lh));
+    L.lines.forEach((ln, i) => g.fillTexto(ln.t, x0 + it.x * pw, y0 + it.y * ph + i * L.lh));
     g.textBaseline = 'alphabetic';
     return;
   }
@@ -629,13 +629,13 @@ function drawEditFrame(x0, y0, pw, ph) {
     let li = 0; for (let i = 0; i < L.lines.length; i++) if (L.lines[i].s <= idx) li = i;
     const ln = L.lines[li];
     ctx.font = '500 ' + L.px + 'px ' + FONT;
-    const cx = b.x + ctx.measureText(ln.t.slice(0, idx - ln.s)).width;
+    const cx = b.x + ctx.measureTexto(ln.t.slice(0, idx - ln.s)).width;
     ctx.fillStyle = inkColor(e.color); ctx.fillRect(cx, b.y + li * L.lh, Math.max(2, L.px * 0.06), L.px);
   }
   ctx.restore();
 }
 
-function drawPointer(p, x0, y0, pw, ph) {
+function drawPonteiro(p, x0, y0, pw, ph) {
   if (!p) return;
   const visible = p.on || (Date.now() - (p.t || 0) < 1500);
   if (!visible) return;
@@ -654,12 +654,12 @@ async function getPageImg(i) {
   const d = await roomsCol().doc(rid).collection('pages').doc(String(i)).get();
   if (!d.exists || rid !== roomId) return null;
   const im = new Image(); im.src = d.data().img;
-  await new Promise(r => { im.onload = r; im.onerror = r; });
+  await new Promise(r => { im.onload = r; im.onerro = r; });
   imgCache[i] = im; return im;
 }
 async function loadBg() {
   if (room.mode !== 'pdf' || !roomId) return;
-  const need = [curPage, curPage + 1].filter(n => n < (room.pages || 1) && !imgCache[n]);
+  const need = [curPage, curPágina + 1].filter(n => n < (room.pages || 1) && !imgCache[n]);
   for (const n of need) {
     try { await getPageImg(n); if (n === curPage) draw(); } catch (e) { /* ignore */ }
   }
@@ -710,7 +710,7 @@ function erasePaths(it, x, y, x0, y0, pw, ph, radius) {
 }
 
 /* typed text: only the letters the eraser touches become blank */
-function eraseTextChars(it, x, y, x0, y0, pw, ph, r) {
+function eraseTextoChars(it, x, y, x0, y0, pw, ph, r) {
   const b = textBox(it, x0, y0, pw, ph), L = b.L;
   if (x < b.x - r || x > b.x + b.w + r || y < b.y - r || y > b.y + b.h + r) return null;
   const chars = String(it.text || '').split('');
@@ -720,7 +720,7 @@ function eraseTextChars(it, x, y, x0, y0, pw, ph, r) {
     if (y + r < ty || y - r > ty + L.lh) return;
     for (let k = 0; k < ln.t.length; k++) {
       if (ln.t[k] === ' ') continue;
-      const cx1 = b.x + ctx.measureText(ln.t.slice(0, k)).width, cx2 = b.x + ctx.measureText(ln.t.slice(0, k + 1)).width;
+      const cx1 = b.x + ctx.measureTexto(ln.t.slice(0, k)).width, cx2 = b.x + ctx.measureTexto(ln.t.slice(0, k + 1)).width;
       const nx = Math.max(cx1, Math.min(x, cx2)), ny = Math.max(ty, Math.min(y, ty + L.lh));
       if (Math.hypot(x - nx, y - ny) <= r) { chars[ln.s + k] = ' '; hit = true; }
     }
@@ -729,15 +729,15 @@ function eraseTextChars(it, x, y, x0, y0, pw, ph, r) {
 }
 
 function queueErase(id, change) {
-  erasePending.set(id, change);
+  eraseCanetading.set(id, change);
   eraseMem.set(id, { change, until: Date.now() + 6000 });
   clearTimeout(eraseSaveTimer);
   eraseSaveTimer = setTimeout(flushEraseSaves, 150);
 }
 async function flushEraseSaves() {
   clearTimeout(eraseSaveTimer); eraseSaveTimer = null;
-  if (!roomId || !erasePending.size) return;
-  const pending = new Map(erasePending); erasePending.clear();
+  if (!roomId || !eraseCanetading.size) return;
+  const pending = new Map(eraseCanetading); eraseCanetading.clear();
   const col = roomsCol().doc(roomId).collection('strokes');
   await Promise.all([...pending].map(([id, change]) => {
     const ref = col.doc(id);
@@ -745,7 +745,7 @@ async function flushEraseSaves() {
     if (change === null) op = ref.delete();
     else if (change.paths) op = ref.update({ paths: change.paths.map(p => ({ p: p.map(v => +v.toFixed(4)) })), pts: firebase.firestore.FieldValue.delete() });
     else op = ref.update({ text: change.text });
-    return op.catch(err => { if (err && err.code !== 'not-found') toast('Could not save the erase.'); });
+    return op.catch(err => { if (err && err.code !== 'not-found') toast('Não foi possível guardar a borracha.'); });
   }));
 }
 
@@ -753,9 +753,9 @@ function eraseAt(x, y) {
   eraserPos = { x, y };
   const { x0, y0, pw, ph } = pageRect(), radius = ERASE_R[sizeIdx];
   items = items.map(it => {
-    if (it.page !== curPage || gone.has(it.id) || !(isT || it.uid === user.uid)) return it;
+    if (it.page !== curPágina || gone.has(it.id) || !(isT || it.uid === user.uid)) return it;
     if (it.kind === 'text') {
-      const nt = eraseTextChars(it, x, y, x0, y0, pw, ph, radius);
+      const nt = eraseTextoChars(it, x, y, x0, y0, pw, ph, radius);
       if (nt === null) return it;
       if (!nt.trim()) { gone.add(it.id); queueErase(it.id, null); return null; }
       queueErase(it.id, { text: nt });
@@ -777,7 +777,7 @@ const loc = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX -
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 cv.addEventListener('pointerdown', e => {
-  e.preventDefault(); cv.setPointerCapture(e.pointerId);
+  e.preventDefault(); cv.setPonteiroCapture(e.pointerId);
   const p = loc(e); pts.set(e.pointerId, { x: p.x, y: p.y, sx: p.x, sy: p.y, moved: false });
   if (pts.size === 2) { drawing = null; panOne = null; eraserPos = null; resizing = false; startPinch(); return; }
   if (pts.size > 2) return;
@@ -807,10 +807,10 @@ cv.addEventListener('pointermove', e => {
     clampView(); draw(); viewDirty = true; pushView(false);
   }
 });
-function pointerEnd(e) {
+function pointerTerminar(e) {
   const o = pts.get(e.pointerId); pts.delete(e.pointerId);
   if (pts.size < 2) pinch = null;
-  if (resizing) { resizing = false; syncText(); }
+  if (resizing) { resizing = false; syncTexto(); }
   else if (drawing && pts.size === 0) commitStroke();
   else if (o && !o.moved && pts.size === 0 && !hadPinch && mode === 'text' && canWrite()) textTap(o.sx, o.sy);
   if (pts.size === 0) {
@@ -820,8 +820,8 @@ function pointerEnd(e) {
     hadPinch = false; panOne = null;
   }
 }
-cv.addEventListener('pointerup', pointerEnd);
-cv.addEventListener('pointercancel', pointerEnd);
+cv.addEventListener('pointerup', pointerTerminar);
+cv.addEventListener('pointercancel', pointerTerminar);
 
 function startPinch() {
   const [a, b] = [...pts.values()];
@@ -842,29 +842,29 @@ async function commitStroke() {
   if (!d || !roomId) return;
   await roomsCol().doc(roomId).collection('strokes').add({
     kind: 'pen', page: d.page, color: d.color, size: d.size, pts: d.pts.map(v => +v.toFixed(4)), uid: user.uid, t: Date.now()
-  }).catch(e => toast('Could not save: ' + (e.code || e.message)));
+  }).catch(e => toast('Não foi possível guardar: ' + (e.code || e.message)));
 }
 
 /* ---- typing on the board with the keyboard ---- */
 const kb = $('kb');
 function textTap(sx, sy) {
   const { x0, y0, pw, ph } = pageRect();
-  if (editing && editing.page === curPage && hitText(editing, sx, sy, x0, y0, pw, ph)) {
+  if (editing && editing.page === curPágina && hitTexto(editing, sx, sy, x0, y0, pw, ph)) {
     const idx = indexAt(editing, sx, sy, x0, y0, pw, ph);
     kb.focus({ preventScroll: true }); kb.setSelectionRange(idx, idx); draw(); return;
   }
-  const hit = [...items].reverse().find(it => it.kind === 'text' && it.page === curPage && !gone.has(it.id) && (isT || it.uid === user.uid) && hitText(it, sx, sy, x0, y0, pw, ph));
+  const hit = [...items].reverse().find(it => it.kind === 'text' && it.page === curPágina && !gone.has(it.id) && (isT || it.uid === user.uid) && hitTexto(it, sx, sy, x0, y0, pw, ph));
   if (hit) { startEdit(hit, indexAt(hit, sx, sy, x0, y0, pw, ph)); return; }
   const q = toPage(sx, sy);
-  startText(clamp(q[0], 0, 0.9), clamp(q[1], 0, 0.97));
+  startTexto(clamp(q[0], 0, 0.9), clamp(q[1], 0, 0.97));
 }
-function startText(x, y) {
-  finishText();
+function startTexto(x, y) {
+  finishTexto();
   editing = { id: newId(), kind: 'text', page: curPage, color, size: TXT[sizeIdx], x, y, w: clamp(0.94 - x, 0.2, 0.9), text: '', uid: user.uid, created: false, t: Date.now() };
   kb.value = ''; kb.focus({ preventScroll: true }); updateTools(); draw();
 }
 function startEdit(t, idx) {
-  finishText();
+  finishTexto();
   editing = { ...t, created: true };
   kb.value = t.text || ''; kb.focus({ preventScroll: true }); kb.setSelectionRange(idx, idx);
   updateTools(); draw();
@@ -872,27 +872,27 @@ function startEdit(t, idx) {
 kb.addEventListener('input', () => {
   if (!editing) return;
   editing.text = kb.value; draw();
-  clearTimeout(textTimer); textTimer = setTimeout(syncText, 350);
+  clearTimeout(textTimer); textTimer = setTimeout(syncTexto, 350);
 });
-async function syncText() {
+async function syncTexto() {
   const e = editing; if (!e || !roomId) return;
   const ref = roomsCol().doc(roomId).collection('strokes').doc(e.id);
   try {
     if (!e.text.trim()) { if (e.created) { await ref.delete(); e.created = false; } return; }
     await ref.set({ kind: 'text', page: e.page, color: e.color, size: e.size, x: +e.x.toFixed(4), y: +e.y.toFixed(4), w: +(e.w || 0).toFixed(4), text: e.text, uid: e.uid, t: e.t });
     e.created = true;
-  } catch (err) { toast('Could not save text: ' + (err.code || err.message)); }
+  } catch (err) { toast('Não foi possível guardar o texto: ' + (err.code || err.message)); }
 }
-async function finishText() {
+async function finishTexto() {
   clearTimeout(textTimer);
-  if (editing) await syncText();
+  if (editing) await syncTexto();
   editing = null; handlePos = null; kb.value = ''; updateTools(); draw();
 }
-$('doneTxt').onclick = async () => { await finishText(); kb.blur(); };
+$('doneTxt').onclick = async () => { await finishTexto(); kb.blur(); };
 
 /* ---- pointer pad: moves the red dot like a mouse ---- */
 const pad = $('pad'); let padLast = null, lastDc = 0, lastFs = 0;
-pad.addEventListener('pointerdown', e => { e.preventDefault(); pad.setPointerCapture(e.pointerId); padLast = { x: e.clientX, y: e.clientY }; ptr.on = true; ptr.t = Date.now(); sendPtr(true); draw(); });
+pad.addEventListener('pointerdown', e => { e.preventDefault(); pad.setPonteiroCapture(e.pointerId); padLast = { x: e.clientX, y: e.clientY }; ptr.on = true; ptr.t = Date.now(); sendPtr(true); draw(); });
 pad.addEventListener('pointermove', e => {
   if (!padLast) return;
   const dx = e.clientX - padLast.x, dy = e.clientY - padLast.y; padLast = { x: e.clientX, y: e.clientY };
@@ -900,8 +900,8 @@ pad.addEventListener('pointermove', e => {
   ptr.x = clamp(ptr.x + dx * 1.6 / (g.pw * view.s), 0, 1); ptr.y = clamp(ptr.y + dy * 1.6 / (g.ph * view.s), 0, 1);
   ptr.on = true; ptr.t = Date.now(); sendPtr(false); draw();
 });
-const padEnd = () => { padLast = null; ptr.on = false; ptr.t = Date.now(); sendPtr(true); draw(); };
-pad.addEventListener('pointerup', padEnd); pad.addEventListener('pointercancel', padEnd);
+const padTerminar = () => { padLast = null; ptr.on = false; ptr.t = Date.now(); sendPtr(true); draw(); };
+pad.addEventListener('pointerup', padTerminar); pad.addEventListener('pointercancel', padTerminar);
 
 function sendPtr(final) {
   const m = { k: 'ptr', x: +ptr.x.toFixed(4), y: +ptr.y.toFixed(4), on: ptr.on }, now = Date.now();
@@ -919,100 +919,100 @@ function buildColors() {
   COLORS.forEach(c => {
     const b = document.createElement('button'); b.className = 'cdot' + (c === color ? ' sel' : '');
     b.style.background = c === 'ink' ? 'linear-gradient(135deg,#111827 50%,#f8fafc 50%)' : c;
-    b.onclick = () => { color = c; if (editing) { editing.color = c; syncText(); } buildColors(); draw(); };
+    b.onclick = () => { color = c; if (editing) { editing.color = c; syncTexto(); } buildColors(); draw(); };
     box.appendChild(b);
   });
 }
 function updateTools() {
   const w = canWrite();
-  $('mPen').classList.toggle('hide', !w); $('mText').classList.toggle('hide', !w); $('mEra').classList.toggle('hide', !w);
+  $('mCaneta').classList.toggle('hide', !w); $('mTexto').classList.toggle('hide', !w); $('mEra').classList.toggle('hide', !w);
   $('mPtr').classList.toggle('hide', !isT);
   $('cols').classList.toggle('hide', !w); $('szBtn').classList.toggle('hide', !w); $('undo').classList.toggle('hide', !w);
   $('zoomReset').classList.toggle('hide', !isT);
-  $('mPen').classList.toggle('on', mode === 'pen'); $('mText').classList.toggle('on', mode === 'text');
+  $('mCaneta').classList.toggle('on', mode === 'pen'); $('mTexto').classList.toggle('on', mode === 'text');
   $('mEra').classList.toggle('on', mode === 'erase'); $('mPtr').classList.toggle('on', mode === 'pointer');
   $('doneTxt').classList.toggle('hide', !(mode === 'text' && w));
   $('szBtn').textContent = 'Size ' + SZN[sizeIdx];
   $('pager').classList.toggle('hide', !isT);
-  $('pg').textContent = (curPage + 1) + ' / ' + (room.pages || 1);
+  $('pg').textContent = (curPágina + 1) + ' / ' + (room.pages || 1);
 }
 function setMode(m) {
   if (m === 'pointer' && !isT) return;
   if ((m === 'pen' || m === 'text' || m === 'erase') && !canWrite()) return;
-  if (mode === 'text' && m !== 'text') finishText();
+  if (mode === 'text' && m !== 'text') finishTexto();
   flushEraseSaves();
   mode = m; eraserPos = null;
   if (m === 'text') kb.focus({ preventScroll: true }); else kb.blur();
   updateTools(); setTimeout(relayout, 90); draw();
 }
-$('mPen').onclick = () => setMode('pen');
-$('mText').onclick = () => setMode('text');
+$('mCaneta').onclick = () => setMode('pen');
+$('mTexto').onclick = () => setMode('text');
 $('mEra').onclick = () => setMode('erase');
 $('mPtr').onclick = () => setMode('pointer');
-$('szBtn').onclick = () => { sizeIdx = (sizeIdx + 1) % 3; if (editing) { editing.size = TXT[sizeIdx]; syncText(); } updateTools(); draw(); };
+$('szBtn').onclick = () => { sizeIdx = (sizeIdx + 1) % 3; if (editing) { editing.size = TXT[sizeIdx]; syncTexto(); } updateTools(); draw(); };
 $('undo').onclick = async () => {
-  if (editing) { editing.text = ''; kb.value = ''; await finishText(); return; }
+  if (editing) { editing.text = ''; kb.value = ''; await finishTexto(); return; }
   const mine = items.filter(i => i.uid === user.uid && i.page === curPage).pop();
   if (mine) { gone.add(mine.id); items = items.filter(i => i.id !== mine.id); draw(); roomsCol().doc(roomId).collection('strokes').doc(mine.id).delete().catch(() => { gone.delete(mine.id); }); }
 };
-$('prev').onclick = () => goPage(curPage - 1);
-$('next').onclick = () => goPage(curPage + 1);
+$('prev').onclick = () => goPage(curPágina - 1);
+$('next').onclick = () => goPage(curPágina + 1);
 function goPage(p) {
   if (p < 0 || !isT) return;
   const max = room.pages || 1;
-  finishText(); flushEraseSaves();
+  finishTexto(); flushEraseSaves();
   if (p >= max) { if (room.mode === 'pdf') return; roomsCol().doc(roomId).update({ page: p, pages: p + 1, ...resetViewDoc() }); }
   else roomsCol().doc(roomId).update({ page: p, ...resetViewDoc() });
-  curPage = p; view = { s: 1, tx: 0, ty: 0 }; updateTools(); loadBg(); draw();
+  curPágina = p; view = { s: 1, tx: 0, ty: 0 }; updateTools(); loadBg(); draw();
 }
 
 /* ================= MENU / TEACHER CONTROLS ================= */
-function openMenu() { $('drawer').classList.remove('hide'); renderDrawer(); renderDrawerStudents(); fillGroupEditor(); if (isT) loadClasses(); }
+function openMenu() { $('drawer').classList.remove('hide'); renderDrawer(); renderDrawerAlunos(); fillGroupEditor(); if (isT) loadAulaes(); }
 function closeMenu() { $('drawer').classList.add('hide'); }
-$('menuBtn').onclick = openMenu; $('dClose').onclick = closeMenu;
+$('menuBtn').onclick = openMenu; $('dFechar').onclick = closeMenu;
 function renderDrawer() {
   const grp = !!room.group;
   $('dTitle').textContent = isT ? (room.name || 'Menu') : 'Menu';
   $('dTeacher').classList.toggle('hide', !isT);
   $('dGroup').classList.toggle('hide', !(isT && grp));
-  $('dCall').textContent = isT ? 'Call ' + (room.name || 'student') : 'Call teacher';
-  $('dCall').classList.toggle('hide', !!pc || !!gcall || (isT && grp));
-  $('dCallG').classList.toggle('hide', !(isT && grp) || !!pc || !!gcall);
-  $('menuBtn').textContent = isT ? 'Students' : 'Menu';
+  $('dLigar').textContent = isT ? 'Ligar ' + (room.name || 'aluno') : 'Ligar ao professor';
+  $('dLigar').classList.toggle('hide', !!pc || !!gcall || (isT && grp));
+  $('dLigarG').classList.toggle('hide', !(isT && grp) || !!pc || !!gcall);
+  $('menuBtn').textContent = isT ? 'Alunos' : 'Menu';
   const vs = $('visSel'), want = grp ? 'group' : 'one';
   if (vs.dataset.kind !== want) {
     vs.dataset.kind = want;
-    vs.innerHTML = (grp ? '<option value="group">For this group</option>' : '<option value="one">For this student</option>') + '<option value="all">For all students</option>';
+    vs.innerHTML = (grp ? '<option value="group">Para este grupo</option>' : '<option value="one">For this aluno</option>') + '<option value="all">For all alunos</option>';
   }
 }
-$('dCall').onclick = () => {
+$('dLigar').onclick = () => {
   closeMenu();
-  if (isT) { if (room.dm) startCall(room.dm, roomId, room.name || 'student'); else toast('Open a student room first.'); }
-  else startCall('teacher', roomId, 'your teacher');
+  if (isT) { if (room.dm) startLigar(room.dm, roomId, room.name || 'aluno'); else toast('Abrir a aluno room first.'); }
+  else startLigar('teacher', roomId, 'your teacher');
 };
-$('dCallG').onclick = () => { closeMenu(); startGroupCall(); };
-const jitsiUrl = rid => 'https://' + JITSI_DOMAIN + '/' + JITSI_PREFIX + rid + '#config.prejoinPageEnabled=false&config.startWithVideoMuted=true&userInfo.displayName=' + encodeURIComponent('"' + nameOf() + '"');
-function openBackup() {
+$('dLigarG').onclick = () => { closeMenu(); startGroupLigar(); };
+const jitsiUrl = rid => 'https://' + JITSI_DOMAIN + '/' + JITSI_PREFIX + rid + '#config.prejoinPageEnabled=false&config.startWithVideoSilenciard=true&userInfo.displayName=' + encodeURIComponent('"' + nameOf() + '"');
+function openVoltarup() {
   if (!roomId) return;
   window.open(jitsiUrl(roomId), '_blank');
   if (callRef) callRef.update({ fallback: true }).catch(() => {});
   if (gcall) gcall.peers.forEach(p => p.ref.update({ fallback: true }).catch(() => {}));
   $('fbBtn').classList.add('hide');
 }
-$('dBackup').onclick = openBackup;
-$('fbBtn').onclick = openBackup;
+$('dVoltarup').onclick = openVoltarup;
+$('fbBtn').onclick = openVoltarup;
 
 $('thWhite').onclick = () => roomsCol().doc(roomId).update({ theme: 'white' });
 $('thBlack').onclick = () => roomsCol().doc(roomId).update({ theme: 'black' });
-$('allowD').onchange = e => roomsCol().doc(roomId).update({ studentsCanDraw: e.target.checked });
+$('allowD').onchange = e => roomsCol().doc(roomId).update({ alunosCanDraw: e.target.checked });
 $('fit').onclick = () => {
   if (room.mode === 'pdf') { toast('A PDF keeps its own shape.'); return; }
   roomsCol().doc(roomId).update({ ratio: screenRatio(), ...resetViewDoc() }); view = { s: 1, tx: 0, ty: 0 };
 };
-$('clr').onclick = async () => { if (confirm('Clear this page?')) await wipe(roomId, 'strokes', curPage); };
+$('clr').onclick = async () => { if (confirm('Pretende limpar esta página?')) await wipe(roomId, 'strokes', curPage); };
 $('blank').onclick = async () => {
-  if (!confirm('Start a new blank board? This clears everything written.')) return;
-  await wipe(roomId, 'strokes'); await wipe(roomId, 'pages'); imgCache = {}; curPage = 0; view = { s: 1, tx: 0, ty: 0 };
+  if (!confirm('Criar um novo quadro em branco? Isto apagará tudo o que foi escrito.')) return;
+  await wipe(roomId, 'strokes'); await wipe(roomId, 'pages'); imgCache = {}; curPágina = 0; view = { s: 1, tx: 0, ty: 0 };
   await roomsCol().doc(roomId).update({ mode: 'blank', page: 0, pages: 1, ratio: screenRatio(), topic: '', ...resetViewDoc() });
   closeMenu();
 };
@@ -1020,7 +1020,7 @@ async function wipe(id, sub, onlyPage) {
   const s = await roomsCol().doc(id).collection(sub).get();
   let batch = db.batch(), n = 0;
   for (const d of s.docs) {
-    if (onlyPage !== undefined && d.data().page !== onlyPage) continue;
+    if (onlyPágina !== undefined && d.data().page !== onlyPage) continue;
     batch.delete(d.ref); if (++n % 400 === 0) { await batch.commit(); batch = db.batch(); }
   }
   await batch.commit();
@@ -1030,7 +1030,7 @@ async function wipe(id, sub, onlyPage) {
 $('topicSet').onclick = async () => {
   if (!roomId) return;
   await roomsCol().doc(roomId).update({ topic: $('topicIn').value.trim() });
-  toast('Topic set.');
+  toast('Tema definido.');
 };
 
 /* ---- save a class (topic + optional document) ---- */
@@ -1041,13 +1041,13 @@ const jpegFit = c => {
     const n = document.createElement('canvas'); n.width = Math.round(cc.width * 0.8); n.height = Math.round(cc.height * 0.8);
     n.getContext('2d').drawImage(cc, 0, 0, n.width, n.height); cc = n;
   }
-  throw new Error('A page is too heavy');
+  throw new Error('A página é demasiado pesada');
 };
 async function renderPageImage(i, ink) {
   let W2, H2, bgIm = null;
   if (room.mode === 'pdf') {
     bgIm = await getPageImg(i);
-    if (!bgIm) throw new Error('Page ' + (i + 1) + ' is missing');
+    if (!bgIm) throw new Error('Página ' + (i + 1) + ' is missing');
     W2 = bgIm.naturalWidth; H2 = bgIm.naturalHeight;
   } else { W2 = 1800; H2 = Math.round(1800 / (room.ratio || 1.4)); }
   const c = document.createElement('canvas'); c.width = W2; c.height = H2;
@@ -1057,60 +1057,60 @@ async function renderPageImage(i, ink) {
   if (ink) items.filter(it => it.page === i).forEach(it => drawItem(it, 0, 0, W2, H2, false, x));
   return { url: jpegFit(c), ratio: W2 / H2 };
 }
-$('saveClass').onclick = async () => {
+$('saveAula').onclick = async () => {
   const title = ($('topicIn').value || room.topic || '').trim();
-  if (!title) { toast('Write the lesson topic first.'); return; }
+  if (!title) { toast('Escreva primeiro o tema da aula.'); return; }
   const vis = $('visSel').value;
   let target;
   if (vis === 'all') target = { uid: 'all' };
   else if (vis === 'group') target = { uid: 'group', uids: room.members || [] };
   else if (room.dm) target = { uid: room.dm };
-  else { toast('Open a student room first.'); return; }
+  else { toast('Abrir a aluno room first.'); return; }
   const attach = $('incDoc').checked, ink = $('incInk').checked;
-  const st = $('classStat'), btn = $('saveClass'); btn.disabled = true;
+  const st = $('classStat'), btn = $('saveAula'); btn.disabled = true;
   try {
     const id = newId(), n = room.pages || 1;
     let ratio = room.ratio || 1.4;
     if (attach) {
       for (let i = 0; i < n; i++) {
-        st.textContent = 'Preparing page ' + (i + 1) + ' of ' + n + '…';
+        st.textContent = 'A preparar página ' + (i + 1) + ' of ' + n + '…';
         const r = await renderPageImage(i, ink);
         if (i === 0) ratio = r.ratio;
         await db.collection('aulas').doc(id).collection('pages').doc(String(i)).set({ img: r.url });
       }
     }
     await db.collection('aulas').doc(id).set({
-      title, ...target, roomId, studentName: room.name || '', hasDoc: attach, pages: attach ? n : 0, ratio, createdAt: Date.now()
+      title, ...target, roomId, alunoName: room.name || '', hasDoc: attach, pages: attach ? n : 0, ratio, createdAt: Date.now()
     });
     if (title !== room.topic) await roomsCol().doc(roomId).update({ topic: title });
-    st.textContent = 'Class saved.'; toast('Class saved.');
-    loadClasses();
-  } catch (e) { st.textContent = 'Could not save the class: ' + (e.code || e.message); }
+    st.textContent = 'Aula guardada.'; toast('Aula guardada.');
+    loadAulaes();
+  } catch (e) { st.textContent = 'Não foi possível guardar a aula: ' + (e.code || e.message); }
   btn.disabled = false;
 };
-async function loadClasses() {
+async function loadAulaes() {
   if (!roomId || !isT) return;
   const box = $('classList');
   try {
     const s = await db.collection('aulas').where('roomId', '==', roomId).get();
     const list = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => b.createdAt - a.createdAt);
-    box.innerHTML = list.length ? '<p class="note">Saved classes (this room)</p>' : '';
+    box.innerHTML = list.length ? '<p class="note">Aulas guardadas (nesta sala)</p>' : '';
     list.forEach(c => {
       const row = document.createElement('div'); row.className = 'item';
       row.innerHTML = '<span><b>' + esc(c.title) + '</b><br><span class="note">' + new Date(c.createdAt).toLocaleDateString('en-GB') +
-        (c.uid === 'all' ? ' · all students' : (c.uid === 'group' ? ' · group' : '')) + (c.hasDoc ? ' · document' : '') + '</span></span><span></span>';
+        (c.uid === 'all' ? ' · all alunos' : (c.uid === 'group' ? ' · grupo' : '')) + (c.hasDoc ? ' · document' : '') + '</span></span><span></span>';
       const sp = row.lastChild;
       if (c.hasDoc) {
-        const a = document.createElement('a'); a.href = 'aula.html?id=' + encodeURIComponent(c.id); a.target = '_blank'; a.textContent = 'Open';
-        a.style.cssText = 'display:inline-block;padding:8px 12px;border-radius:10px;background:#143d78;color:#fff;text-decoration:none;font-size:14px;margin-right:6px';
+        const a = document.createElement('a'); a.href = 'aula.html?id=' + encodeURIComponent(c.id); a.target = '_blank'; a.textContent = 'Abrir';
+        a.style.cssTexto = 'display:inline-block;padding:8px 12px;border-radius:10px;background:#143d78;color:#fff;text-decoration:none;font-size:14px;margin-right:6px';
         sp.appendChild(a);
       }
       const x = document.createElement('button'); x.className = 'd'; x.textContent = 'Delete';
       x.onclick = async () => {
-        if (!confirm('Delete this class?')) return;
+        if (!confirm('Eliminar esta aula?')) return;
         const ps = await db.collection('aulas').doc(c.id).collection('pages').get();
         const b = db.batch(); ps.docs.forEach(d => b.delete(d.ref)); await b.commit();
-        await db.collection('aulas').doc(c.id).delete(); loadClasses();
+        await db.collection('aulas').doc(c.id).delete(); loadAulaes();
       };
       sp.appendChild(x); box.appendChild(row);
     });
@@ -1133,7 +1133,7 @@ async function pageToJpeg(pg, targetW) {
     }
     w = Math.round(w * 0.82);
   }
-  throw new Error('A page is too heavy');
+  throw new Error('A página é demasiado pesada');
 }
 $('pdfIn').onchange = async e => {
   const file = e.target.files[0]; if (!file) return;
@@ -1144,13 +1144,13 @@ $('pdfIn').onchange = async e => {
     await wipe(roomId, 'strokes'); await wipe(roomId, 'pages'); imgCache = {};
     let ratio = 0.75;
     for (let i = 1; i <= n; i++) {
-      st.textContent = 'Preparing page ' + i + ' of ' + n + '…';
+      st.textContent = 'A preparar página ' + i + ' of ' + n + '…';
       const pg = await pdf.getPage(i);
       const r = await pageToJpeg(pg, 2000);
       if (i === 1) ratio = r.ratio;
       await roomsCol().doc(roomId).collection('pages').doc(String(i - 1)).set({ img: r.url });
     }
-    curPage = 0; view = { s: 1, tx: 0, ty: 0 };
+    curPágina = 0; view = { s: 1, tx: 0, ty: 0 };
     await roomsCol().doc(roomId).update({ mode: 'pdf', page: 0, pages: n, ratio, ...resetViewDoc() });
     st.textContent = 'PDF ready (' + n + ' pages)' + (pdf.numPages > n ? ' – first ' + n + ' only' : '');
     closeMenu();
@@ -1184,24 +1184,24 @@ async function iceServers() {
     });
     if (r.ok) return (await r.json()).iceServers;
   } catch (e) { /* usa só o STUN */ }
-  toast('Call relay unavailable.');
+  toast('Ligar relay unavailable.');
   return [{ urls: 'stun:stun.l.google.com:19302' }];
 }
 
-function listenCalls() {
+function listenLigars() {
   const to = isT ? 'teacher' : user.uid;
   db.collection('chamadas').where('toUid', '==', to).where('status', '==', 'ringing').onSnapshot(s => {
     const c = s.docs.map(x => ({ id: x.id, ...x.data() })).filter(x => Date.now() - x.t < 60000).sort((a, b) => b.t - a.t)[0];
     if (!c || pc || gcall) { $('ring').classList.add('hide'); ringOff(); incoming = null; return; }
-    incoming = c; $('ringName').textContent = c.fromName + (c.group ? ' (group class)' : ''); $('ring').classList.remove('hide'); ringOn();
-    if (autoAnswer) { autoAnswer = false; setTimeout(() => $('acc').click(), 400); }
+    incoming = c; $('ringName').textContent = c.fromName + (c.group ? ' (aula de grupo)' : ''); $('ring').classList.remove('hide'); ringOn();
+    if (autoAtender) { autoAtender = false; setTimeout(() => $('acc').click(), 400); }
   });
 }
 async function getMic() {
   try {
     localStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
     return true;
-  } catch (e) { toast('Allow the microphone to make calls.'); return false; }
+  } catch (e) { toast('Permita o acesso ao microfone para fazer chamadas.'); return false; }
 }
 const waitIceFor = p => new Promise(res => {
   if (p.iceGatheringState === 'complete') return res();
@@ -1218,13 +1218,13 @@ async function makePc(caller) {
   pc.onconnectionstatechange = () => {
     if (!pc) return;
     if (pc.connectionState === 'connected') callConnected();
-    if (pc.connectionState === 'failed') showFallback('The call could not connect. Use the backup call.');
+    if (pc.connectionState === 'failed') showFallback('Não foi possível estabelecer a chamada. Use a chamada alternativa.');
   };
 }
 function armFallback() {
   if (armed) return; armed = true;
   clearTimeout(fbTimer);
-  fbTimer = setTimeout(() => { if (pc && !connected) showFallback('Not connecting. Use the backup call.'); }, 15000);
+  fbTimer = setTimeout(() => { if (pc && !connected) showFallback('A ligação não está a funcionar. Use a chamada alternativa.'); }, 15000);
 }
 function showFallback(msg) {
   $('callTxt').textContent = msg; $('callbar').classList.remove('hide'); $('fbBtn').classList.remove('hide');
@@ -1232,8 +1232,8 @@ function showFallback(msg) {
 function bindDc(ch) {
   ch.onmessage = m => { try { const p = JSON.parse(m.data); if (p.k === 'ptr' && !isT) setRemotePtr(p); } catch (e) {} };
 }
-async function startCall(toUid, rid, label) {
-  if (pc || gcall) { toast('You are already in a call.'); return; }
+async function startLigar(toUid, rid, label) {
+  if (pc || gcall) { toast('Já está numa chamada.'); return; }
   if (!(await getMic())) return;
   const ref = db.collection('chamadas').doc();
   await makePc(true); callRef = ref;
@@ -1241,11 +1241,11 @@ async function startCall(toUid, rid, label) {
   try {
     await pc.setLocalDescription(await pc.createOffer());
     await waitIce();
-    await ref.set({ fromUid: user.uid, fromName: isT ? 'Your teacher' : nameOf(), toUid, roomId: rid, status: 'ringing', t: Date.now(),
+    await ref.set({ fromUid: user.uid, fromName: isT ? 'O seu professor' : nameOf(), toUid, roomId: rid, status: 'ringing', t: Date.now(),
       offer: { type: pc.localDescription.type, sdp: pc.localDescription.sdp } });
-  } catch (e) { toast('Could not start the call.'); cleanupCall(); return; }
-  showCallBar('Calling ' + label + '…'); renderDrawer();
-  watchCall(ref);
+  } catch (e) { toast('Não foi possível iniciar a chamada.'); cleanupLigar(); return; }
+  showLigarBar('Ligaring ' + label + '…'); renderDrawer();
+  watchLigar(ref);
   callTimer = setTimeout(() => { if (!connected && !armed) ref.update({ status: 'missed' }).catch(() => {}); }, 45000);
 }
 $('acc').onclick = async () => {
@@ -1257,30 +1257,30 @@ $('acc').onclick = async () => {
     const ref = db.collection('chamadas').doc(c.id);
     await makePc(false); callRef = ref;
     await pc.setRemoteDescription(c.offer);
-    await pc.setLocalDescription(await pc.createAnswer());
+    await pc.setLocalDescription(await pc.createAtender());
     await waitIce();
     await ref.update({ answer: { type: pc.localDescription.type, sdp: pc.localDescription.sdp }, status: 'accepted' });
-    showCallBar('Connecting…'); renderDrawer();
-    watchCall(ref); armFallback();
+    showLigarBar('Connecting…'); renderDrawer();
+    watchLigar(ref); armFallback();
     if (roomId !== c.roomId) enterRoom(c.roomId);
-  } catch (e) { toast('Could not answer the call.'); cleanupCall(); }
+  } catch (e) { toast('Não foi possível atender a chamada.'); cleanupLigar(); }
 };
 $('dec').onclick = () => {
   const c = incoming; if (!c) return;
   ringOff(); $('ring').classList.add('hide'); incoming = null;
   db.collection('chamadas').doc(c.id).update({ status: 'declined' }).catch(() => {});
 };
-function watchCall(ref) {
+function watchLigar(ref) {
   if (callUn) callUn();
   callUn = ref.onSnapshot(s => {
     const c = s.data(); if (!c || !pc) return;
     if (callRole === 'caller' && c.answer && pc.signalingState === 'have-local-offer') pc.setRemoteDescription(c.answer).catch(() => {});
     if (callRole === 'caller' && c.status === 'accepted') { armFallback(); if (roomId !== c.roomId) enterRoom(c.roomId); }
-    if (c.fallback && !fbShown) { fbShown = true; showFallback('Switched to the backup call. Tap to join.'); }
+    if (c.fallback && !fbShown) { fbShown = true; showFallback('A chamada foi transferida para a alternativa. Toque para entrar.'); }
     if (['declined', 'missed', 'ended'].includes(c.status)) {
-      if (c.status === 'declined') toast('Call declined.');
-      if (c.status === 'missed') toast('No answer.');
-      cleanupCall();
+      if (c.status === 'declined') toast('Ligar declined.');
+      if (c.status === 'missed') toast('Sem resposta.');
+      cleanupLigar();
     }
   });
 }
@@ -1291,38 +1291,38 @@ function callConnected() {
   clearInterval(durTimer);
   durTimer = setInterval(() => {
     const s = Math.floor((Date.now() - t0) / 1000);
-    $('callTxt').textContent = 'On call · ' + String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    $('callTxt').textContent = 'Em chamada · ' + String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
   }, 1000);
-  $('callTxt').textContent = 'On call · 00:00';
+  $('callTxt').textContent = 'Em chamada · 00:00';
 }
-function showCallBar(t) { $('callTxt').textContent = t; $('muteBtn').classList.add('hide'); $('fbBtn').classList.add('hide'); $('callbar').classList.remove('hide'); }
+function showLigarBar(t) { $('callTxt').textContent = t; $('muteBtn').classList.add('hide'); $('fbBtn').classList.add('hide'); $('callbar').classList.remove('hide'); }
 $('muteBtn').onclick = () => {
   if (!localStream) return;
   const t = localStream.getAudioTracks()[0]; if (!t) return;
-  t.enabled = !t.enabled; $('muteBtn').textContent = t.enabled ? 'Mute' : 'Unmute';
+  t.enabled = !t.enabled; $('muteBtn').textContent = t.enabled ? 'Silenciar' : 'Unmute';
 };
 $('endBtn').onclick = () => { if (gcall) endGroup(); else hangup(); };
-function hangup() { if (callRef) callRef.update({ status: 'ended' }).catch(() => {}); cleanupCall(); }
-function cleanupCall() {
+function hangup() { if (callRef) callRef.update({ status: 'ended' }).catch(() => {}); cleanupLigar(); }
+function cleanupLigar() {
   clearTimeout(callTimer); clearTimeout(fbTimer); clearInterval(durTimer);
   if (callUn) { callUn(); callUn = null; }
   if (dc) { try { dc.close(); } catch (e) {} dc = null; }
   if (pc) { try { pc.close(); } catch (e) {} pc = null; }
   if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
-  $('rau').srcObject = null; $('callbar').classList.add('hide'); $('fbBtn').classList.add('hide'); $('muteBtn').textContent = 'Mute';
+  $('rau').srcObject = null; $('callbar').classList.add('hide'); $('fbBtn').classList.add('hide'); $('muteBtn').textContent = 'Silenciar';
   callRef = null; connected = false; fbShown = false; armed = false; renderDrawer();
 }
 
 /* ================= GROUP CALL: the teacher's phone is the hub and mixes the audio ================= */
-async function startGroupCall() {
+async function startGroupLigar() {
   if (!isT || !room.group) return;
-  if (pc || gcall) { toast('You are already in a call.'); return; }
+  if (pc || gcall) { toast('Já está numa chamada.'); return; }
   if (!(await getMic())) return;
   let ac;
   try { ac = new (window.AudioContext || window.webkitAudioContext)(); await ac.resume(); }
   catch (e) { toast('Audio is not available on this phone.'); if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; } return; }
   gcall = { ac, mic: ac.createMediaStreamSource(localStream), peers: new Map(), rid: roomId, fbShown: false };
-  showCallBar('Calling the group…'); renderDrawer();
+  showLigarBar('Ligaring the group…'); renderDrawer();
   const ice = await iceServers();
   for (const uid of (room.members || [])) { try { await addPeer(uid, ice); } catch (e) { console.warn(e); } }
   if (!gcall.peers.size) endGroup();
@@ -1346,20 +1346,20 @@ async function addPeer(uid, ice) {
   };
   pc2.onconnectionstatechange = () => {
     if (pc2.connectionState === 'connected') { peer.connected = true; updateGroupBar(); }
-    if (pc2.connectionState === 'failed') showFallback('A student could not connect. They can use the backup call.');
+    if (pc2.connectionState === 'failed') showFallback('A aluno could not connect. They can use the backup call.');
   };
   await pc2.setLocalDescription(await pc2.createOffer());
   await waitIceFor(pc2);
-  await ref.set({ fromUid: user.uid, fromName: 'Your teacher', toUid: uid, roomId: g.rid, group: true, status: 'ringing', t: Date.now(),
+  await ref.set({ fromUid: user.uid, fromName: 'O seu professor', toUid: uid, roomId: g.rid, group: true, status: 'ringing', t: Date.now(),
     offer: { type: pc2.localDescription.type, sdp: pc2.localDescription.sdp } });
   peer.un = ref.onSnapshot(s => {
     const c = s.data(); if (!c || !gcall) return;
     if (c.answer && pc2.signalingState === 'have-local-offer') pc2.setRemoteDescription(c.answer).catch(() => {});
     if (c.status === 'accepted' && !peer.accepted) {
       peer.accepted = true;
-      setTimeout(() => { if (gcall && !peer.connected) showFallback('Someone is not connecting. They can use the backup call.'); }, 15000);
+      setTimeout(() => { if (gcall && !peer.connected) showFallback('Alguém não está a conseguir ligar-se. Pode usar a chamada alternativa.'); }, 15000);
     }
-    if (c.fallback && !g.fbShown) { g.fbShown = true; showFallback('A student switched to the backup call. Tap to join.'); }
+    if (c.fallback && !g.fbShown) { g.fbShown = true; showFallback('A aluno switched to the backup call. Tap to join.'); }
     if (['declined', 'missed', 'ended'].includes(c.status)) dropPeer(uid);
   });
   peer.timer = setTimeout(() => { if (!peer.accepted) ref.update({ status: 'missed' }).catch(() => {}); }, 45000);
@@ -1367,7 +1367,7 @@ async function addPeer(uid, ice) {
 function updateGroupBar() {
   if (!gcall) return;
   const n = [...gcall.peers.values()].filter(p => p.connected).length;
-  $('callTxt').textContent = 'Group call · ' + n + ' student' + (n === 1 ? '' : 's');
+  $('callTxt').textContent = 'Chamada de grupo · ' + n + ' aluno' + (n === 1 ? '' : 's');
   $('muteBtn').classList.remove('hide');
 }
 function dropPeer(uid) {
@@ -1389,7 +1389,7 @@ function endGroup() {
   });
   try { g.ac.close(); } catch (e) {}
   if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
-  $('callbar').classList.add('hide'); $('fbBtn').classList.add('hide'); $('muteBtn').textContent = 'Mute';
+  $('callbar').classList.add('hide'); $('fbBtn').classList.add('hide'); $('muteBtn').textContent = 'Silenciar';
   renderDrawer();
 }
 
@@ -1404,51 +1404,51 @@ buildColors(); updateTools(); relayout();
   <script src="paleta.js?v=3"></script>
 <script>
 (function () {
-  if (window.__myClassesAdded) return;
-  window.__myClassesAdded = true;
+  if (window.__myAulaesAdded) return;
+  window.__myAulaesAdded = true;
 
   const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   const style = document.createElement('style');
   style.textContent = `
-    #sClasses .item{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:12px;background:rgba(255,255,255,.07)!important;border-radius:12px;margin-bottom:8px}
-    #sClasses .item b,#sClasses .item span{color:#f6f4ee!important}
-    #sClasses .note{color:#b9c3da!important}
+    #sAulaes .item{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:12px;background:rgba(255,255,255,.07)!important;border-radius:12px;margin-bottom:8px}
+    #sAulaes .item b,#sAulaes .item span{color:#f6f4ee!important}
+    #sAulaes .note{color:#b9c3da!important}
   `;
   document.head.appendChild(style);
 
   function ensureCard() {
-    let card = document.getElementById('sClasses');
+    let card = document.getElementById('sAulaes');
     if (card) return card;
     const sLobby = document.getElementById('sLobby');
     if (!sLobby) return null;
     card = document.createElement('div');
-    card.id = 'sClasses';
+    card.id = 'sAulaes';
     card.className = 'card hide';
-    card.innerHTML = '<h2>My classes</h2><div id="myClassList"><p class="note">Loading…</p></div>';
+    card.innerHTML = '<h2>As minhas aulas</h2><div id="myAulaList"><p class="note">A carregar…</p></div>';
     sLobby.parentNode.insertBefore(card, sLobby.nextSibling);
     return card;
   }
 
-  let myClasses = [], showAll = false, loading = false, currentUid = null;
+  let myAulaes = [], showAll = false, loading = false, currentUid = null;
 
   function render() {
-    const box = document.getElementById('myClassList');
+    const box = document.getElementById('myAulaList');
     if (!box) return;
-    if (!myClasses.length) {
-      box.innerHTML = '<p class="note">No classes yet. They appear here after your teacher saves them.</p>';
+    if (!myAulaes.length) {
+      box.innerHTML = '<p class="note">Ainda não há aulas. Elas aparecerão aqui depois de o professor as guardar.</p>';
       return;
     }
-    const list = showAll ? myClasses : myClasses.slice(0, 3);
+    const list = showAll ? myAulaes : myAulaes.slice(0, 3);
     box.innerHTML = '';
     list.forEach(c => {
       const row = document.createElement('div');
       row.className = 'item';
       const date = c.createdAt ? new Date(c.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
       const left = document.createElement('span');
-      left.innerHTML = '<b>' + esc(c.title || 'Class') + '</b>';
+      left.innerHTML = '<b>' + esc(c.title || 'Aula') + '</b>';
       const right = document.createElement('span');
-      right.style.cssText = 'display:flex;align-items:center;gap:10px;flex-wrap:wrap';
+      right.style.cssTexto = 'display:flex;align-items:center;gap:10px;flex-wrap:wrap';
       const dt = document.createElement('span');
       dt.className = 'note';
       dt.textContent = date;
@@ -1456,7 +1456,7 @@ buildColors(); updateTools(); relayout();
       if (c.hasDoc) {
         const a = document.createElement('button');
         a.className = 'p';
-        a.textContent = 'Open';
+        a.textContent = 'Abrir';
         a.onclick = () => { location.href = 'aula.html?id=' + encodeURIComponent(c.id); };
         right.appendChild(a);
       } else {
@@ -1469,21 +1469,21 @@ buildColors(); updateTools(); relayout();
       row.appendChild(right);
       box.appendChild(row);
     });
-    if (myClasses.length > 3) {
+    if (myAulaes.length > 3) {
       const b = document.createElement('button');
       b.className = 'p';
       b.style.marginTop = '8px';
-      b.textContent = showAll ? 'Show less' : 'See all';
+      b.textContent = showAll ? 'Mostrar menos' : 'Ver todas';
       b.onclick = () => { showAll = !showAll; render(); };
       box.appendChild(b);
     }
   }
 
-  async function loadClasses(uid) {
+  async function loadAulaes(uid) {
     if (loading || !uid) return;
     loading = true;
-    const box = document.getElementById('myClassList');
-    if (box) box.innerHTML = '<p class="note">Loading…</p>';
+    const box = document.getElementById('myAulaList');
+    if (box) box.innerHTML = '<p class="note">A carregar…</p>';
     try {
       const db = firebase.firestore();
       const [s1, s2] = await Promise.all([
@@ -1494,11 +1494,11 @@ buildColors(); updateTools(); relayout();
       try { s3 = await db.collection('aulas').where('uids', 'array-contains', uid).get(); } catch (e) {}
       const map = new Map();
       [...s1.docs, ...s2.docs, ...s3.docs].forEach(d => map.set(d.id, { id: d.id, ...d.data() }));
-      myClasses = [...map.values()].filter(c => c.hasDoc || !c.audioId).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      myAulaes = [...map.values()].filter(c => c.hasDoc || !c.audioId).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       showAll = false;
       render();
     } catch (e) {
-      if (box) box.innerHTML = '<p class="note">Your classes are locked. Your tuition may not be up to date.</p>';
+      if (box) box.innerHTML = '<p class="note">As suas aulas estão bloqueadas. A sua mensalidade pode não estar actualizada.</p>';
     }
     loading = false;
   }
@@ -1509,7 +1509,7 @@ buildColors(); updateTools(); relayout();
     if (!card || !sLobby) return;
     const visible = !sLobby.classList.contains('hide');
     card.classList.toggle('hide', !visible);
-    if (visible && currentUid && !loading) loadClasses(currentUid);
+    if (visible && currentUid && !loading) loadAulaes(currentUid);
   }
 
   ensureCard();
@@ -1527,7 +1527,7 @@ buildColors(); updateTools(); relayout();
 })();
     </script>
 <style>
-#lobby #sClasses #myClassList > button.p{
+#lobby #sAulaes #myAulaList > button.p{
   display:block!important;width:100%!important;margin-top:10px!important;
   background:transparent!important;color:#e6cc84!important;
   border:1px solid #e6cc84!important;border-radius:12px!important;

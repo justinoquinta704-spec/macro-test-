@@ -62,15 +62,100 @@ const SRC = { month: 'Aula do mês', previous: 'Mês anterior', cross: 'Transver
 
 let exam = null, material = [], model = null;
 
+function hasValue(v) {
+  if (v == null || v === false || v === '') return false;
+  if (typeof v === 'string') return v.trim().length > 0;
+  if (typeof v === 'number') return Number.isFinite(v) && v > 0;
+  if (Array.isArray(v)) return v.length > 0;
+  if (typeof v === 'object') return Object.values(v).some(hasValue);
+  return true;
+}
+
 firebase.auth().onAuthStateChanged(async u => {
   if (!u || u.email.toLowerCase() !== 'justinoquinta704@gmail.com') {
     location.href = 'index.html';
     return;
   }
+  say('A carregar alunos com hora marcada…');
   const s = await db.collection('alunos').get();
-  s.docs.map(d => [d.data().name || d.data().email || d.id, d.id])
-    .sort((a, b) => a[0].localeCompare(b[0]))
-    .forEach(([n, id]) => $('stu').add(new Option(n, id)));
+  const studentIds = new Set(s.docs.map(d => d.id));
+  const scheduled = new Set();
+
+  // 1) Campos no próprio documento do aluno
+  s.docs.forEach(d => {
+    const data = d.data() || {};
+    for (const k of Object.keys(data)) {
+      if (/^(seen|createdAt|updatedAt|paidUntil|paidOn|fcm|grupo|name|email|uid|photo|avatar|role)$/i.test(k)) continue;
+      if (/(hora|horario|horário|time|slot|sched|agend|quando|when|provaEm|dataProva|diaProva|exam|prova)/i.test(k) && hasValue(data[k])) {
+        scheduled.add(d.id);
+        break;
+      }
+    }
+  });
+
+  // 2) Coleções onde a hora pode estar guardada
+  const collections = [
+    'horasProva','horaProva','agendamentos','agendamento','provaHoras',
+    'provasHoras','agendaProva','horariosProva','horarioProva','sessoesProva',
+    'escolhasProva','provaAgenda','provasAgendadas','agendamentoProva',
+    'provaMensal','provasMensais','marcacoesProva','escolhaHora','escolhasHoras',
+    'horarios','horas','agenda','exames','provasAgendamento','agendamentosProva'
+  ];
+  await Promise.allSettled(collections.map(async col => {
+    const snap = await db.collection(col).get();
+    snap.docs.forEach(d => {
+      const data = d.data() || {};
+      if (data.canceled || data.cancelled || data.cancelado || data.ativo === false || data.active === false) return;
+      const rawId = String(d.id);
+      const candidates = [
+        rawId,
+        data.uid, data.alunoId, data.aluno, data.userId, data.studentId, data.idAluno, data.alunoUid
+      ].filter(Boolean).map(String);
+      rawId.split('_').forEach(p => candidates.push(p));
+      candidates.forEach(c => {
+        if (studentIds.has(c)) scheduled.add(c);
+        studentIds.forEach(sid => {
+          if (c === sid || rawId.startsWith(sid + '_') || rawId.includes('_' + sid + '_') || rawId.endsWith('_' + sid)) {
+            scheduled.add(sid);
+          }
+        });
+      });
+    });
+  }));
+
+  // 3) Coleção provas (caso a hora fique no doc uid_mes)
+  try {
+    const ps = await db.collection('provas').get();
+    ps.docs.forEach(d => {
+      const data = d.data() || {};
+      const rawId = String(d.id);
+      const match = [...studentIds].find(sid =>
+        data.uid === sid || rawId === sid || rawId.startsWith(sid + '_') || rawId.endsWith('_' + sid)
+      );
+      if (!match) return;
+      const hasTime = Object.keys(data).some(k => {
+        if (/^(createdAt|approvedAt|updatedAt|t|status|uid|month|level|items|pages|ratio|title|roomId|alunoName|hasDoc)$/i.test(k)) return false;
+        return /(hora|horario|horário|time|slot|sched|agend|quando|when|data|dia|date|escolha|marcad)/i.test(k) && hasValue(data[k]);
+      });
+      if (hasTime) scheduled.add(match);
+    });
+  } catch (e) {}
+
+  const list = s.docs
+    .filter(d => scheduled.has(d.id))
+    .map(d => [d.data().name || d.data().email || d.id, d.id])
+    .sort((a, b) => a[0].localeCompare(b[0]));
+
+  $('stu').textContent = '';
+  if (!list.length) {
+    $('stu').add(new Option('Nenhum aluno escolheu hora', ''));
+    $('gen').disabled = true;
+    say('Nenhum aluno escolheu a hora para a prova mensal.');
+  } else {
+    $('gen').disabled = false;
+    list.forEach(([n, id]) => $('stu').add(new Option(n, id)));
+    say('');
+  }
 });
 
 async function getModel() {
@@ -130,7 +215,7 @@ async function ask(slots, level, avoid) {
     'source "month": only THIS MONTH lessons. source "previous": only PREVIOUS MONTH lessons. ' +
     'source "cross": a new situation or topic related to what was studied. ' +
     'Questions must demand real production, with no memorised answers. ' +
-        'Never name the grammar point to be used (do not write "using the verb to be"). ' +
+    'Never name the grammar point to be used (do not write "using the verb to be"). ' +
     'Each question must be complete: include every text, message or fact the student needs. ' +
     'For task "listen", the student answers ONLY by speaking: never ask to write or list in writing. ' +
     'For tasks "experience", "explain", "unexpected", "problem" and "debate", ask for spoken answers about real life, not about grammar rules. ' +
@@ -152,6 +237,7 @@ async function ask(slots, level, avoid) {
 
 $('gen').onclick = async () => {
   const uid = $('stu').value;
+  if (!uid) return;
   $('gen').disabled = true;
   $('list').textContent = '';
   say('A ler as aulas e a criar a prova…');
@@ -163,7 +249,6 @@ $('gen').onclick = async () => {
     if (!found.month.length) throw new Error('Este aluno não tem aulas este mês.');
     material = await readLessons(found);
 
-    // 20 perguntas: 12 do mês, 4 anteriores, 4 transversais
     const sources = ['month', 'month', 'previous', 'month', 'cross'];
     let n = 0;
     const slots = [];
@@ -230,7 +315,7 @@ function draw() {
     ok.disabled = true;
     try {
       await db.collection('provas').doc(exam.uid + '_' + exam.month)
-        .set({ ...exam, status: 'approved', createdAt: Date.now() });
+        .set({ ...exam, status: 'approved', createdAt: Date.now() }, { merge: true });
       ok.textContent = 'Prova aprovada e guardada';
     } catch (e) {
       ok.textContent = 'Não guardou (' + e.code + '). Toca para tentar de novo';
@@ -360,7 +445,6 @@ getModel = async () => {
       const { history = [], ...before } = snap.data() || {};
       const answers = {};
       if (keep) {
-        // respostas vazias voltam a ser perguntadas
         Object.entries(before.answers || {}).forEach(([k, v]) => {
           if (v.audioId || v.text) answers[k] = v;
         });
@@ -439,7 +523,6 @@ const list = Array.isArray(data) ? data : data.scores || Object.values(data).fin
     }
   }
 
-  // Cada parte vale conforme os seus minutos na prova
   function total(items) {
     let sum = 0, min = 0;
     Object.keys(TASKS).forEach(t => {

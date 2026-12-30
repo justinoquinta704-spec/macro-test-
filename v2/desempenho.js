@@ -1,5 +1,39 @@
 const escHtml = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
 
+/* PT/EN — usa o mesmo localStorage.lang do perfil.html (default PT, "en" é EN) */
+const D_LANG = (() => {
+  const en = localStorage.getItem('lang') === 'en';
+  return en ? {
+    locale: 'en-GB',
+    title: 'My performance',
+    loading: 'Loading…',
+    noResults: 'No results yet.',
+    exercises: 'Exercises',
+    monthly: 'Monthly exam',
+    avg: 'average:',
+    level: 'Level',
+    done: '% done',
+    toGo: '% to go',
+    classesLabel: n => n === 1 ? '1 class' : n + ' classes',
+    inMonth: ' in ',
+    cannot: 'Could not load performance.'
+  } : {
+    locale: 'pt-PT',
+    title: 'O meu desempenho',
+    loading: 'A carregar…',
+    noResults: 'Ainda sem resultados.',
+    exercises: 'Exercícios',
+    monthly: 'Prova mensal',
+    avg: 'média:',
+    level: 'Nível',
+    done: '% concluído',
+    toGo: '% para terminar',
+    classesLabel: n => n === 1 ? '1 aula' : n + ' aulas',
+    inMonth: ' em ',
+    cannot: 'Não foi possível carregar o desempenho.'
+  };
+})();
+
 /* Tabela oficial do fluencia.js: [nível, meses, peso%, cor] */
 const FLUENCY_LEVELS = [
   { n: 'A1', meses: 5, w: 18 },
@@ -22,7 +56,7 @@ function calcFluency(m) {
 function performanceChart(tests, exercises, exams = []) {
   const all = [...exercises.map(x => ({ ...x, k: 'e' })), ...exams.map(x => ({ ...x, k: 'm' }))]
     .sort((a, b) => a.when - b.when);
-  if (!all.length) return "<p class='muted'>No results yet.</p>";
+  if (!all.length) return "<p class='muted'>" + D_LANG.noResults + "</p>";
   const X = i => all.length === 1 ? 170 : 40 + i * 260 / (all.length - 1);
   const Y = p => 180 - p * 1.6;
   const grid = [0, 50, 100].map(v =>
@@ -37,8 +71,8 @@ function performanceChart(tests, exercises, exams = []) {
   };
   const avg = a => a.length ? Math.round(a.reduce((s, r) => s + r.pct, 0) / a.length) + '%' : '–';
   return `<svg viewBox="0 0 320 190" style="width:100%">${grid}${line('e', '#f59e0b')}${line('m', '#2fbf71')}</svg>
-    <p><b style="color:#f59e0b">● Exercises</b> <span class="muted">average: ${avg(exercises)}</span><br>
-    <b style="color:#2fbf71">● Monthly exam</b> <span class="muted">average: ${avg(exams)}</span></p>`;
+    <p><b style="color:#f59e0b">● ${D_LANG.exercises}</b> <span class="muted">${D_LANG.avg} ${avg(exercises)}</span><br>
+    <b style="color:#2fbf71">● ${D_LANG.monthly}</b> <span class="muted">${D_LANG.avg} ${avg(exams)}</span></p>`;
 }
 
 let perfUnsubs = [];
@@ -65,7 +99,7 @@ function ensurePerfCard() {
   perfCard = document.createElement('div');
   perfCard.className = 'card';
   perfCard.id = 'perfCard';
-  perfCard.innerHTML = '<h3>My performance</h3><div id="perfBody"><p class="muted">Loading…</p></div>';
+  perfCard.innerHTML = '<h3>' + D_LANG.title + '</h3><div id="perfBody"><p class="muted">' + D_LANG.loading + '</p></div>';
   const certs = document.getElementById('myCerts');
   if (certs && certs.parentElement) certs.parentElement.before(perfCard);
   else {
@@ -124,7 +158,7 @@ function renderTopCard() {
   const totalMonths = 27;
   const totalLeftMonths = Math.max(0, totalMonths - mine);
 
-  const monthName = new Date().toLocaleDateString('en-GB', { month: 'long' });
+  const monthName = new Date().toLocaleDateString(D_LANG.locale, { month: 'long' });
   const classes = countClassesMonth();
   const r = 36, c = 2 * Math.PI * r, off = c * (1 - curPct / 100);
   box.innerHTML =
@@ -136,11 +170,11 @@ function renderTopCard() {
         '<text x="46" y="52" text-anchor="middle" fill="#f6f4ee" font-size="18" font-weight="700">' + curPct + '%</text>' +
       '</svg>' +
       '<div>' +
-        '<div style="font-family:Georgia,\'Noto Serif\',serif;font-size:21px;color:#e8cd84">Level ' + escHtml(level) + '</div>' +
-        '<div style="font-size:14px;color:#b9c3da;margin-top:4px">' + curPct + '% done · ' + (100 - curPct) + '% to go</div>' +
+        '<div style="font-family:Georgia,\'Noto Serif\',serif;font-size:21px;color:#e8cd84">' + D_LANG.level + ' ' + escHtml(level) + '</div>' +
+        '<div style="font-size:14px;color:#b9c3da;margin-top:4px">' + curPct + D_LANG.done + ' · ' + (100 - curPct) + D_LANG.toGo + '</div>' +
       '</div>' +
     '</div>' +
-    '<div style="font-size:14px;color:#b9c3da;margin-top:10px">' + classes + ' class' + (classes === 1 ? '' : 'es') + ' in ' + escHtml(monthName) + '</div>';
+    '<div style="font-size:14px;color:#b9c3da;margin-top:10px">' + D_LANG.classesLabel(classes) + D_LANG.inMonth + escHtml(monthName) + '</div>';
   }
 
 function renderPerfChart() {
@@ -165,7 +199,7 @@ async function renderPerformance(uid) {
   topState = { base: 0, exams: {}, classes: { mine: [], all: [], grp: [] } };
   perfExercises = [];
   const body = document.getElementById('perfBody');
-  if (body) body.innerHTML = '<p class="muted">Loading…</p>';
+  if (body) body.innerHTML = '<p class="muted">' + D_LANG.loading + '</p>';
 
   try {
     const { F, db } = await fb();
@@ -227,6 +261,6 @@ async function renderPerformance(uid) {
     renderTopCard();
     renderPerfChart();
   } catch (e) {
-    if (body) body.innerHTML = '<p class="muted">Could not load performance.</p>';
+    if (body) body.innerHTML = '<p class="muted">' + D_LANG.cannot + '</p>';
   }
 }

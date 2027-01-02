@@ -1,4 +1,3 @@
-
 (() => {
 const css = `
 body{background:#081226;color:#f6f4ee;font-family:system-ui,sans-serif;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
@@ -178,35 +177,39 @@ const current=[
 page==='sala.html'?2:
 page==='perfil.html'?3:0;
 
-if(typeof t!=='function'){
-  window.t=k=>({
-    home:'Início',
-    tests:'Testes',
-    classroom:'Sala',
-    profile:'Perfil'
-  })[k]||k;
+/* Nomes do menu: usa a tradução da página; se faltar,
+   usa o último nome traduzido ou o português */
+const PT={home:'Início',tests:'Testes',classroom:'Sala',profile:'Perfil'};
+
+function label(k){
+  const v=typeof t==='function'?t(k):null;
+  if(v&&v!==k){
+    try{localStorage.setItem('vNav_'+k,v)}catch(e){}
+    return v;
+  }
+  try{return localStorage.getItem('vNav_'+k)||PT[k]}catch(e){return PT[k]}
 }
 
 function draw(){
   nav.innerHTML=
     '<a href="home.html">'+
     icon('M3 11 12 3l9 8M5 9.5V21h14V9.5M8.5 11.5h7v5H12l-2.5 2v-2h-1z')+
-    (t('home')&&t('home')!=='home'?t('home'):'Início')+
+    label('home')+
     '</a>'+
 
     '<a href="index.html?tests=1">'+
     icon('M8 4H5v17h14V4h-3M8 2.5h8V6H8zM8.5 13.5l2.5 2.5 4.5-5')+
-    t('tests')+
+    label('tests')+
     '</a>'+
 
     '<a href="sala.html">'+
     icon('M3 4h18v12H3zM12 16v4M7 21h10M9.5 13c0-3 5-3 5 0')+
-    t('classroom')+
+    label('classroom')+
     '</a>'+
 
     '<a href="perfil.html">'+
     icon('M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM4 21c0-4.5 4-6.5 8-6.5s8 2 8 6.5')+
-    t('profile')+
+    label('profile')+
     '</a>';
 
   nav.children[current].classList.add('on');
